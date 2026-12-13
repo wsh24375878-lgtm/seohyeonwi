@@ -48,13 +48,12 @@ window.GB_FACES = (() => {
   ];
   // the maker's tabs: which parts each shows (style tiles, then colour swatches) and the part of the body its tiles show
   const TABS = [
-    { label: '헤어', parts: ['hair', 'hc'], view: [-4, -10, 44, 40] },
-    { label: '얼굴', parts: ['acc', 'skin'], view: [-4, -10, 44, 48] },
-    { label: '눈', parts: ['eyes', 'ec'], view: [2, -2, 32, 30] },
-    { label: '상의', parts: ['top', 'tc'], view: [5, 22, 26, 15] },
-    { label: '하의', parts: ['bottom', 'bc'], view: [5, 29, 26, 14] },
-    { label: '신발', parts: ['shoes', 'sc'], view: [7, 33, 22, 10] },
-    { label: '아이템', parts: ['item'], view: [-2, -6, 42, 48] },
+    // a tab can hold more than one row (the face: its points, then the eyes; items, then shoes) — fewer tabs to go through
+    { label: '헤어', rows: [{ parts: ['hair', 'hc'], view: [-4, -10, 44, 40] }] },
+    { label: '얼굴', rows: [{ parts: ['acc', 'skin'], view: [-4, -10, 44, 48] }, { parts: ['eyes', 'ec'], view: [2, -2, 32, 30] }] },
+    { label: '상의', rows: [{ parts: ['top', 'tc'], view: [5, 22, 26, 15] }] },
+    { label: '하의', rows: [{ parts: ['bottom', 'bc'], view: [5, 29, 26, 14] }] },
+    { label: '아이템', rows: [{ parts: ['item'], view: [-2, -6, 42, 48] }, { parts: ['shoes', 'sc'], view: [7, 33, 22, 10] }] },
   ];
   // face points (part 3) can be worn together: a look holds a list of them there. Ones that would sit on the same spot
   // replace each other — these groups say which.
