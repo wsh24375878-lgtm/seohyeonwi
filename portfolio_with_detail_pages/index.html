@@ -570,8 +570,18 @@ function applyPaint() {
 function caseStep(dt) {
   const co = subject.userData.caseOff; if (!co || co.t === co.target) return;
   co.t = co.target > co.t ? Math.min(co.target, co.t + dt / CASE_DUR) : Math.max(co.target, co.t - dt / CASE_DUR);
+  placeCase(subject, co);
+}
+function placeCase(group, co) {
   const k = easeInOutCubic(co.t) * co.dist;
   co.parts.forEach(m => { m.position.copy(co.dir).multiplyScalar(k); m.visible = co.t < 1; });   // gone once fully out
+  if (!co.fit) return;
+  const on = 1 - easeInOutCubic(co.t), f = 1 + (co.fit.k - 1) * on;   // how far the attachment is on → zoom out to fit it
+  group.children.forEach(m => {
+    if (!co.parts.includes(m)) m.position.set(0, 0, 0);
+    m.position.multiplyScalar(f).addScaledVector(co.fit.shift, on);
+    m.scale.setScalar(f);
+  });
 }
 
 /* surface: see the objects in other finishes (the main view only; the strip thumbnails stay chrome) */
@@ -1102,6 +1112,15 @@ function toSubject(obj, size = 1) {
     const size = db.getSize(new THREE.Vector3()).add(cb.getSize(new THREE.Vector3()));
     const attach = devParts.some(m => m.geometry.userData.attach);
     group.userData.caseOff = { parts: devParts, dir, dist: size[ax] * 1.1, t: 0, target: 0, attach };
+    // an attachment can be much bigger than the piece (the ornament ball under its dome cap): while it is on,
+    // the whole work shrinks and re-centres so both still fit the view
+    if (attach) {
+      const all = new THREE.Box3();
+      group.children.forEach(m => all.union(m.geometry.boundingBox || (m.geometry.computeBoundingBox(), m.geometry.boundingBox)));
+      const allS = all.getBoundingSphere(new THREE.Sphere());
+      const k = Math.min(1, sph.radius * s / allS.radius);
+      group.userData.caseOff.fit = { k, shift: allS.center.clone().multiplyScalar(-k) };
+    }
   }
   return group;
 }
@@ -1147,8 +1166,7 @@ function setSubject(obj) {
   const co = obj.userData.caseOff;
   if (co) {
     co.t = co.target = co.attach ? 1 : 0;   // an attachment starts away (hidden); a device starts inside its case
-    const k = co.t * co.dist;
-    co.parts.forEach(m => { m.position.copy(co.dir).multiplyScalar(k); m.visible = co.t < 1; });
+    placeCase(obj, co);
   }
   caseBtn.hidden = !co; caseBtn.textContent = co && co.attach ? ON_ORNAMENT : CASE_ONLY;
   const kit = obj.userData.kit;
