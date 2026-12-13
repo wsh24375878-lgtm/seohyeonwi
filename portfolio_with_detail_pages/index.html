@@ -1183,16 +1183,21 @@ if (IS_PRODUCT) (() => {
   // (5 projects → the first 3 get a second slot); with more than 8 projects every project still gets one.
   // Product: one slot per product (no repeats)
   const SLOTS = !PROJECTS.length ? 0 : IS_PRODUCT ? PROJECTS.length : Math.max(8, PROJECTS.length);
-  const perProject = PROJECTS.map((p, pi) => Math.floor(SLOTS / PROJECTS.length) + (pi < SLOTS % PROJECTS.length ? 1 : 0));
+  // a work with several different models (e.g. Bone Case — Phone: vase + 16 Pro) gets a slot for each of them,
+  // dealt out in later rounds, so the second model shows up later in the strip
+  const perProject = PROJECTS.map((p, pi) => Math.max(
+    Math.floor(SLOTS / PROJECTS.length) + (pi < SLOTS % PROJECTS.length ? 1 : 0),
+    IS_PRODUCT ? 0 : new Set(p.models.filter(Boolean)).size));
   const ITEMS = [];
-  for (let s = 0; s < SLOTS && PROJECTS.length; s++) {
-    const pi = s % PROJECTS.length, p = PROJECTS[pi], ii = Math.floor(s / PROJECTS.length);
+  for (let ii = 0; ii < Math.max(0, ...perProject); ii++) PROJECTS.forEach((p, pi) => {
+    if (ii >= perProject[pi]) return;
+    const s = ITEMS.length;
     ITEMS.push({
       title: p.title, info: p.info, project: pi, idx: ii + 1, total: perProject[pi], src: '', model: p.models[ii] || '',
       cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size,
       letter: String.fromCharCode(65 + pi), num: String(s + 1).padStart(2, '0'), k: s,
     });
-  }
+  });
   // the strip thumb(s) of the work on show stay at full strength, the rest are faded
   const markCurrent = k => document.querySelectorAll('.carousel .thumb').forEach(t => t.classList.toggle('is-current', k != null && +t.dataset.i === k));
   const liveWork = it => { if (!it && !IS_PRODUCT) it = ITEMS[0] || null;   // 3D: no pebble any more — the first work (the vase) is home
