@@ -48,6 +48,11 @@ window.OTHER_WORKS = {
       images: ['01', '02', '03', '04', '05'].map(n => `images/object/alien-airpods-max/${n}.jpg`),
       // 3D: "airpod max 최종버전.obj" (ZBrush, the finished case), 180k triangles, on the AirPods Max
       models: ['models/object/alien-case-airpods-max-worn.glb'] },
+    { title: 'Ear Cuff', type: '3D · Ear Cuff', year: '2025',
+      desc: 'An ear cuff sculpted in ZBrush — the same organic bone language, wrapped around the curve of the ear.',
+      images: [],
+      // 3D: "이어커프 디자인.stl" (ZBrush), 20M triangles simplified to 200k
+      models: ['models/object/ear-cuff.glb'] },
     { title: 'Ornament Tree', type: '3D · Ornament', year: '2025',
       desc: 'A flat-pack Christmas tree in deep red, slotted together from wavy panels on a black flower-shaped base — hung with hand-beaded hearts, crosses and baubles in crystal, pearl and gold. The domed cap with a ring that finishes each ornament is modelled in 3D, its surface carved with scrolling ornament.',
       images: ['01', '02'].map(n => `images/product/ornament-tree/${n}.jpg`),
