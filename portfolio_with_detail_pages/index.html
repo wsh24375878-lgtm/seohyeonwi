@@ -1328,8 +1328,11 @@ mesh.visible = false;
 {
   const items = window.__stripItems;
   if (items && items[0]) {
-    lastWorkK = 0; curWork = items[0].project;
-    subjectFor(items[0], 0).then(o => { if (subject === mesh) setSubject(o); });
+    // …or, coming back, on the work that was on show (the strip remembers it in this tab)
+    let k0 = 0;
+    try { const v = sessionStorage.getItem(`objWork:${PAGE_CAT}:${KIND}`); k0 = Math.max(0, items.findIndex(it => (it.model || it.title) === v)); } catch (e) {}
+    lastWorkK = k0; curWork = items[k0].project;
+    subjectFor(items[k0], k0).then(o => { if (subject === mesh) setSubject(o); });
   }
 }
 if (window.__objectIntroDone) setTimeout(prebuildAll, 1200);
@@ -1893,6 +1896,11 @@ if (IS_PRODUCT) (() => {
     cells.forEach((c, i) => c.addEventListener('click', () => jump(i)));
     // a sideways swipe on the empty screen steps one object along the strip
     addEventListener('objectswipe', e => jump(Math.max(0, Math.min(cells.length - 1, cur + e.detail))));
+    // coming back (from a work's detail page, or a reload): open on the work that was on show, not the first one
+    const KEEP = `objWork:${PAGE_CAT}:${KIND}`, keyOf = it => it.model || it.title;
+    addEventListener('objectwork', e => { if (e.detail) try { sessionStorage.setItem(KEEP, keyOf(e.detail.it)); } catch (err) {} });
+    let kept = -1; try { const v = sessionStorage.getItem(KEEP); kept = ITEMS.findIndex(it => keyOf(it) === v); } catch (err) {}
+    if (kept > 0) { jump(kept); unlock(); requestAnimationFrame(() => strip.scrollTo({ left: cells[kept].offsetLeft + cells[kept].offsetWidth / 2 - strip.clientWidth / 2 })); }
   }
 
   /* ---------- boot ----------
