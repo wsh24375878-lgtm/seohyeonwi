@@ -867,6 +867,10 @@ snapCam.position.set(0, 0, 10);
 
 const chrome = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: .04, envMapIntensity: 1.2 });
 const chromeFlat = chrome.clone(); chromeFlat.flatShading = true;
+// the device a case is made for (phone, lighter, headphones) — a mesh named "device…" in the .glb —
+// is shown in soft matte grey so the chrome case on it reads as the design
+const deviceMat = new THREE.MeshStandardMaterial({ color: 0xc9c9ce, metalness: 0, roughness: .6, envMapIntensity: .8 });
+const isDevice = m => /^device/i.test(m.name || '') || /^device/i.test((m.parent && m.parent.name) || '');
 const satin = chrome.clone(); satin.roughness = .22;
 
 // push the vertices of a geometry around with a function, then smooth the normals
@@ -922,7 +926,7 @@ let gltfLoader = null;
 async function loadModel(url) {
   if (!gltfLoader) { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); gltfLoader = new GLTFLoader(); }
   const gltf = await gltfLoader.loadAsync(url);
-  gltf.scene.traverse(m => { if (m.isMesh) m.material = chrome; });   // same chrome look as the page
+  gltf.scene.traverse(m => { if (m.isMesh) m.material = isDevice(m) ? deviceMat : chrome; });   // same chrome look as the page
   return gltf.scene;
 }
 
@@ -975,6 +979,7 @@ function toSubject(obj, size = 1) {
     g.applyMatrix4(m.matrixWorld);
     Object.keys(g.attributes).forEach(n => { if (n !== 'position' && n !== 'normal') g.deleteAttribute(n); });
     if (!g.attributes.normal) g.computeVertexNormals();
+    g.userData.device = isDevice(m);
     geos.push(g);
   });
   const box = new THREE.Box3();
@@ -986,7 +991,7 @@ function toSubject(obj, size = 1) {
     g.translate(-sph.center.x, -sph.center.y, -sph.center.z);
     g.scale(s, s, s);
     g.computeBoundingSphere();
-    group.add(new THREE.Mesh(g, material));   // same chrome + water-drop material as the first object
+    group.add(new THREE.Mesh(g, g.userData.device ? deviceMat : material));   // same chrome + water-drop material as the first object; the device stays matte
   });
   return group;
 }
