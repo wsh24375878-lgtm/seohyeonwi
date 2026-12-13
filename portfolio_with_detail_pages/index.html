@@ -1042,7 +1042,9 @@ function toSubject(obj, size = 1) {
     g.applyMatrix4(m.matrixWorld);
     g.userData.own = ownLook(m) ? m.material : null;   // textured device: keep uv + its own material
     g.userData.paint = isPaint(m);                                    // painted part: follows the finish picker unless "Original"
-    g.userData.kit = /_kit/i.test(m.name || '') || /_kit/i.test((m.parent && m.parent.name) || '');   // a piece of a kit (take apart / assemble)
+    // a piece of a kit (take apart / assemble); meshes sharing the number after _kit_ move as one piece
+    const km = /_kit_?(\d*)/i.exec(m.name || '') || /_kit_?(\d*)/i.exec((m.parent && m.parent.name) || '');
+    g.userData.kit = km ? (km[1] || m.uuid) : null;
     Object.keys(g.attributes).forEach(n => { if (n !== 'position' && n !== 'normal' && !(g.userData.own && n === 'uv')) g.deleteAttribute(n); });
     if (!g.attributes.normal) g.computeVertexNormals();
     g.userData.device = isDevice(m);
@@ -1065,14 +1067,21 @@ function toSubject(obj, size = 1) {
   const kitParts = group.children.filter(m => m.geometry.userData.kit);
   if (kitParts.length > 2) {
     const all = new THREE.Box3().setFromObject(group), size = all.getSize(new THREE.Vector3()).length();
-    group.userData.kit = { t: 0, target: 0, parts: kitParts.map(m => {
+    const boxes = new Map();
+    kitParts.forEach(m => {
       m.geometry.computeBoundingBox();
-      const c = m.geometry.boundingBox.getCenter(new THREE.Vector3());
+      const id = m.geometry.userData.kit;
+      boxes.set(id, (boxes.get(id) || new THREE.Box3()).union(m.geometry.boundingBox));
+    });
+    const offs = new Map();
+    boxes.forEach((b, id) => {
+      const c = b.getCenter(new THREE.Vector3());
       const radial = new THREE.Vector3(c.x, 0, c.z);
       const off = radial.clone().multiplyScalar(1.6).add(new THREE.Vector3(0, c.y * .7, 0));
       if (radial.length() > 1e-6) off.add(radial.normalize().multiplyScalar(size * .08));   // a little extra so the pieces clear each other
-      return { m, off };
-    }) };
+      offs.set(id, off);
+    });
+    group.userData.kit = { t: 0, target: 0, parts: kitParts.map(m => ({ m, off: offs.get(m.geometry.userData.kit) })) };
   }
   // a case with its device inside: the device can slide out and vanish, leaving the designed case alone to look at
   // (the "Case only" button), and slide back in
