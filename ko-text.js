@@ -17,7 +17,6 @@ window.KO_TEXT = {
     'Alien Case — AirPods Max': '에일리언의 척추에서 출발해\n기능과 형태를 함께 고민한\n에어팟 맥스 케이스다.\n몸의 구조를 과장해\n살아 있는 생명체가\n기기 위에 붙어 있는 것처럼 보이게 했다.\n익숙하면서도 낯선 형태로\n몸과 사물의 경계를 흐리고,\n생명 없는 물건에 생기를 불어넣고 싶었다.\n레진 출력, 핸드 피니시.',
     'Curve Chair': '철 파이프 하나를 구부려\n의자 전체를 그렸다.\n계단처럼 꺾인 등받이와\n둥글게 말린 팔걸이,\n삼각형 다리가\n광택 있는 검은 좌판을 감싼다.\n불투명 아크릴, 철, 71 × 53 × 74 cm.',
     'Empty Container': '검은 상판 두 장을 엇갈려 놓고\n구부린 파이프 하나로 붙잡았다.\n기울어진 다리와\n고리처럼 돌아가는 받침 사이로\n짧은 기둥이 내려온다.\n불투명 아크릴, 철 밴딩, 30 × 24 × 30 cm.',
-    'Glass Paperweight': '눈 내린 숲을 담은\n투명한 유리 블록이다.\n한쪽 모서리에 가는 홈 두 줄을\n창틀처럼 교차시켜\n숲이 창밖 풍경처럼 보이도록 했다.',
     'Fw2 Logo': 'F, w, 2를 겹쳐 쌓은\nFromW2의 블랙레터 모노그램을\n금속을 잘라 사인으로 만들었다.\n면은 어둡게 브러시 처리하고\n모서리는 은색으로 빛나게 남겼다.',
 
     /* ---------- Product · Living ---------- */
@@ -158,7 +157,7 @@ window.KO_TEXT = {
   titles: {
     'Reconstructing Fear': '공포의 재구성', 'Bone Case — Phone': '본 케이스 — 폰', 'Bone Case — Lighter': '본 케이스 — 라이터',
     'Bone Case — AirPods': '본 케이스 — 에어팟', 'Alien Case — AirPods Max': '에일리언 케이스 — 에어팟 맥스',
-    'Curve Chair': '커브 체어', 'Empty Container': '빈 그릇', 'Glass Paperweight': '유리 문진', 'Fw2 Logo': 'Fw2 로고',
+    'Curve Chair': '커브 체어', 'Empty Container': '빈 그릇', 'Fw2 Logo': 'Fw2 로고',
     'Rose Juicy Fabric': '로즈 쥬시 패브릭', 'Pale Rose Fabric': '페일 로즈 패브릭', 'Goldfish Fabric Poster': '금붕어 패브릭 포스터',
     'Aerial Aquarium Fabric': '공중어항 패브릭', 'Daybreak & Sparkling Fabric Posters': '새벽 & 반짝임 패브릭 포스터',
     'Jellyfish Fabric Poster': '해파리 패브릭 포스터', 'Rose Garden Blanket': '장미 정원 담요', 'Aquarium Paperweight': '어항 문진',
