@@ -16,7 +16,9 @@ window.Guestbook = (() => {
     /^eyJ/.test(cfg().key) ? { Authorization: `Bearer ${cfg().key}` } : {});
   async function list(limit = 60) {
     if (!ready()) return [];
-    const r = await fetch(`${cfg().url}/rest/v1/guestbook?select=id,nickname,message,created_at&order=created_at.desc&limit=${limit}`, { headers: headers() });
+    const get = cols => fetch(`${cfg().url}/rest/v1/guestbook?select=${cols}&order=created_at.desc&limit=${limit}`, { headers: headers() });
+    let r = await get('id,nickname,message,created_at,avatar');
+    if (!r.ok) r = await get('id,nickname,message,created_at');   // table without characters yet (guestbook-avatar.sql not run)
     if (!r.ok) throw new Error('guestbook list ' + r.status);
     return r.json();
   }
@@ -29,13 +31,15 @@ window.Guestbook = (() => {
     const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
     return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
   }
-  async function add(nickname, message) {
+  async function add(nickname, message, avatar) {
     if (!ready()) throw new Error('not connected');
     const key = crypto.randomUUID() + crypto.randomUUID();
     const post = body => fetch(`${cfg().url}/rest/v1/guestbook?select=id`, {
       method: 'POST', headers: { ...headers(), Prefer: 'return=representation' }, body: JSON.stringify(body),
     });
-    let r = await post({ nickname, message, delete_hash: await sha256hex(key) });
+    const delete_hash = await sha256hex(key);
+    let r = await post({ nickname, message, delete_hash, avatar });
+    if (r.status === 400) r = await post({ nickname, message, delete_hash });   // table without characters yet
     if (r.status === 400) r = await post({ nickname, message });   // table without delete support yet: post without a key
     if (!r.ok) throw new Error('guestbook add ' + r.status);
     const rows = await r.json().catch(() => []);
