@@ -44,6 +44,7 @@ window.OTHER_WORKS = {
       desc: 'An earlier take on the lighter case — the alien’s vertebrae climbing one side of the lighter.',
       images: [],
       // 3D: "_2550049_Lighter1_4.stl" (ZBrush), 11M triangles simplified to 150k, its pieces as they are in the file
+      turn: 180,   // the 3D view starts on the lighter's front
       flame: [0.0262, 0.3491, 0.0386],   // the lighter's nozzle (model units): the 3D view can light it
       models: ['models/object/bone-case-lighter-first.glb'] },
     { title: 'Bone Case — AirPods', type: '3D · AirPods Case', year: '2025',
