@@ -1335,18 +1335,18 @@ if (IS_PRODUCT) (() => {
 
   /* ---------- items ---------- */
   // Product: one slot per product. 3D: only real 3D files — one slot per distinct model of a work
-  // (e.g. Bone Case — Phone: vase + 16 Pro), dealt out in later rounds; works without a model stay out
+  // (e.g. Bone Case — Phone: vase + 16 Pro), a work's models side by side so a series (the bone cases and the alien case) runs on unbroken;
+  // works without a model stay out
   const perProject = PROJECTS.map(p => IS_PRODUCT ? 1 : new Set(p.models.filter(Boolean)).size);
   const ITEMS = [];
-  for (let ii = 0; ii < Math.max(0, ...perProject); ii++) PROJECTS.forEach((p, pi) => {
-    if (ii >= perProject[pi]) return;
+  PROJECTS.forEach((p, pi) => { for (let ii = 0; ii < perProject[pi]; ii++) {
     const s = ITEMS.length;
     ITEMS.push({
       title: p.title, info: p.info, project: pi, idx: ii + 1, total: perProject[pi], src: '', model: p.models[ii] || '',
       cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size,
       letter: String.fromCharCode(65 + pi), num: String(s + 1).padStart(2, '0'), k: s,
     });
-  });
+  } });
   // the strip thumb(s) of the work on show stay at full strength, the rest are faded
   const markCurrent = k => document.querySelectorAll('.carousel .thumb').forEach(t => t.classList.toggle('is-current', k != null && +t.dataset.i === k));
   const liveWork = it => { if (!it && !IS_PRODUCT) it = ITEMS[0] || null;   // 3D: no pebble any more — the first work (the vase) is home
