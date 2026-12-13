@@ -56,6 +56,7 @@ window.FASHION_WORKS = [
     desc: 'Design flats, front and back: a hooded long coat with toggles, a ribbed knit cardigan with an asymmetric button line, and a wrapped pleated skirt with a tie belt.' },
   // Renault Korea uniform proposal — cover, concept, then types A / B / C in three colourways, trousers, pocket details
   { project: '19', group: 'Renault Uniform', title: 'Renault Uniform — Cover', src: 'images/fashion/renault/01.jpg', info: 'Design Proposal',
+    thumb: 'images/fashion/renault/01-thumb.jpg',   // the project card: the same cover without the Korean line
     desc: 'Renault Design Proposal — the cover of a uniform proposal for Renault Korea, a car sliced by strips of blue light.' },
   { project: '20', group: 'Renault Uniform', title: 'Renault Uniform — Concept', src: 'images/fashion/renault/02.jpg', info: 'Concept',
     desc: 'Design concept, three colourways, three design types, design points and direction on one board.' },

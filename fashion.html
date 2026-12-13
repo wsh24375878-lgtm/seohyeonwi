@@ -147,7 +147,7 @@
 const PROJECT_CARDS = (() => {
   const seen = new Map();
   window.FASHION_WORKS.forEach(w => { const g = w.group || w.title; if (!seen.has(g)) seen.set(g, w); });
-  return [...seen.values()].map(w => { const p = fashionProjectOf(w); return { project: w.project, group: w.group, src: w.src, title: p.title, meta: [p.kind, p.year].filter(Boolean).join(', ') }; });
+  return [...seen.values()].map(w => { const p = fashionProjectOf(w); return { project: w.project, group: w.group, src: w.thumb || w.src, title: p.title, meta: [p.kind, p.year].filter(Boolean).join(', ') }; });
 })();
 const WORKS = [];
 for (let i = 0; PROJECT_CARDS.length && (WORKS.length < 6 || WORKS.length % PROJECT_CARDS.length); i++) WORKS.push(PROJECT_CARDS[i % PROJECT_CARDS.length]);
