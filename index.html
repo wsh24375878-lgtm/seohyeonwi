@@ -259,26 +259,37 @@ const tickClock=()=>{
 };
 setInterval(tickClock,1000);
 </script>
-<!-- guestbook: a small word drifts around the page in the site's own type; the letters it passes move aside, as they do for the mouse -->
+<!-- guestbook: a small line-drawn notebook drifts around the page; the letters it passes move aside, as they do for the mouse -->
 <style>
-.gb-fly{position:fixed;left:0;top:0;z-index:30;display:inline-flex;align-items:center;gap:9px;padding:8px 4px;
-  color:#050505;font:400 15px/1 Arial,Helvetica,sans-serif;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;
+.gb-fly{position:fixed;left:0;top:0;z-index:30;display:block;padding:6px;color:#050505;text-decoration:none;
   will-change:transform;opacity:0;transition:opacity 1.2s ease}
 .gb-fly.on{opacity:1}
-.gb-fly .orb{width:14px;height:14px;border-radius:50%;background:#050505;flex:none;transition:transform .35s cubic-bezier(.33,1,.68,1)}
-.gb-fly .lbl{position:relative}
-.gb-fly .lbl::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.33,1,.68,1)}
-.gb-fly .arr{color:#8c8c8c;transition:transform .35s cubic-bezier(.33,1,.68,1),color .2s ease}
-.gb-fly:hover .orb{transform:scale(1.6)}
-.gb-fly:hover .lbl::after{transform:scaleX(1)}
-.gb-fly:hover .arr{transform:translate(2px,-2px);color:#050505}
-@media (max-width:700px){.gb-fly{font-size:12px;gap:7px}.gb-fly .orb{width:11px;height:11px}}
+.gb-fly svg{display:block;width:34px;height:40px;overflow:visible}
+.gb-fly svg *{vector-effect:non-scaling-stroke}
+.gb-fly .page-lines{transition:transform .35s cubic-bezier(.33,1,.68,1)}
+.gb-fly .pen{opacity:0;transform:translate(6px,-6px) rotate(8deg);transform-origin:30px 8px;transition:opacity .3s ease,transform .35s cubic-bezier(.33,1,.68,1)}
+.gb-fly:hover .pen{opacity:1;transform:none}
+.gb-fly:hover .page-lines{transform:translateX(1.5px)}
+/* a small label appears only on hover, in the site's type */
+.gb-fly .tip{position:absolute;left:50%;top:100%;transform:translate(-50%,2px);font:400 12px/1 Arial,Helvetica,sans-serif;color:#8c8c8c;white-space:nowrap;
+  opacity:0;transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+.gb-fly:hover .tip{opacity:1;transform:translate(-50%,6px)}
+@media (max-width:700px){.gb-fly svg{width:28px;height:33px}}
 </style>
-<a class="gb-fly" id="gbFly" href="guestbook.html"><span class="orb" aria-hidden="true"></span><span class="lbl">Guestbook</span><span class="arr" aria-hidden="true">↗</span></a>
+<a class="gb-fly" id="gbFly" href="guestbook.html" aria-label="Guestbook — leave a note">
+  <svg viewBox="0 0 34 40" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect class="orb" x="4" y="3" width="24" height="34" rx="2" fill="#fff"/>
+    <path d="M9 3v34" />
+    <g class="page-lines"><path d="M13 12h10M13 17h10M13 22h7" /></g>
+    <g><path d="M2 8h4M2 14h4M2 20h4M2 26h4M2 32h4" /></g>
+    <path class="pen" d="M31 6l2.5 2.5-11 11-3.2.7.7-3.2z" fill="#fff"/>
+  </svg>
+  <span class="tip">방명록</span>
+</a>
 <script>
 (() => {
   const el = document.getElementById('gbFly');
-  const orb = el.querySelector('.orb');
+  const orb = el.querySelector('svg');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let x = innerWidth * .55, y = innerHeight * .62, vx = .5, vy = -.38, ph = 0, hover = false, last = performance.now();
   el.addEventListener('mouseenter', () => hover = true);
@@ -295,7 +306,7 @@ setInterval(tickClock,1000);
     }
     const by = y + Math.sin(ph) * 9;   // a slow bob on top of the drift
     el.style.transform = `translate3d(${x}px,${by}px,0)`;
-    // the dot is what pushes the letters (same strength and reach as the mouse)
+    // the notebook pushes the letters (same strength and reach as the mouse)
     const r = orb.getBoundingClientRect();
     window.gbRepel.x = r.left + r.width / 2; window.gbRepel.y = r.top + r.height / 2;
     requestAnimationFrame(fly);
