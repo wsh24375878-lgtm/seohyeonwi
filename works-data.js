@@ -54,7 +54,8 @@ window.OTHER_WORKS = {
       // 3D: "tree final product for video.obj" (Rhino, the whole tree), full 220k triangles, smooth with sharp edges kept, painted like the real tree (deep red panels, black base); the hearts redesigned as nine ornaments (ruby bauble, emerald crystal, pearl egg, sapphire drop, gold star, amethyst dome, teal top, onyx planet, rose-gold heart);
       // 2nd slot: "돔 고리 디자인.obj" (the ring-topped dome cap at the end of the ornaments), 53M triangles simplified; the ring (sliced, broken in the source) rebuilt as a smooth ring of the same size, with a small smooth collar where each foot meets the cap; turned so the ring faces front
       models: ['models/object/ornament-tree-whitegold.glb', 'models/object/ornament-dome-ball.glb'],
-      kitStay: ['00', '01', '02', '03', '04', '05', '06', '07', '08'] },   // the red body and black legs stay joined on "Take apart"; shelves and ornaments come off
+      // on "Take apart": each black leg panel stays joined to the two red panels in its plane (one panel in the real piece)
+      kitJoin: [['04', '05', '08'], ['00', '01', '07'], ['02', '03', '06']] },
     { title: 'Curve Chair', type: 'Furniture · Chair', year: '2022',
       desc: 'One bent iron tube draws the whole chair — a stepped backrest, a curl at the arm and a triangle at the foot — around a glossy black seat. Opaque acrylic and iron, 71 × 53 × 74 cm.',
       images: ['images/object/tube-chair/01.jpg', 'images/object/tube-chair/02.jpg'], },

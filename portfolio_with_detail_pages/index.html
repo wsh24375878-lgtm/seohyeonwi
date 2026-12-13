@@ -288,7 +288,7 @@ const PROJECTS = ALL_WORKS.map((w, orig) => ({ w, orig })).filter(({ w }) => (!K
   orig,
   size: w.size || 1,                     // Product: display size of the centre photo (1 = normal)
   lid: w.lid || null,                    // 3D: a case whose lid opens (works-data lid: its hinge in model units) — gets an "Open it" button
-  kitStay: w.kitStay || null,            // 3D: kit pieces (by number) that stay together on "Take apart"
+  kitJoin: w.kitJoin || null,            // 3D: kit pieces (by number) that are one panel in the real thing — they come apart together
   flame: w.flame || null,                // 3D: a lighter's nozzle (model units) — its first model gets a "Light it" button
   title: w.title,
   info: [w.type, w.year].filter(Boolean).join(', '),
@@ -1273,6 +1273,24 @@ function lidStep(dt) {
     if (out) m.position.addScaledVector(co.dir, out);
   });
 }
+// pieces that are one panel in the real thing (a red top on its black leg) come apart as one: each joined panel slides
+// out flat, along its own normal, the panels fanning out around the middle
+function joinKit(group, join) {
+  const kit = group.userData.kit, all = new THREE.Box3().setFromObject(group), size = all.getSize(new THREE.Vector3()).length();
+  join.forEach((ids, gi) => {
+    const parts = kit.parts.filter(p => ids.includes(p.m.geometry.userData.kit)); if (!parts.length) return;
+    // the panel's direction across the floor: the main axis of its points seen from above
+    let n = 0, mx = 0, mz = 0, sxx = 0, szz = 0, sxz = 0;
+    parts.forEach(p => { const a = p.m.geometry.attributes.position; for (let i = 0; i < a.count; i += 7) { const x = a.getX(i), z = a.getZ(i); n++; mx += x; mz += z; sxx += x * x; szz += z * z; sxz += x * z; } });
+    mx /= n; mz /= n; sxx = sxx / n - mx * mx; szz = szz / n - mz * mz; sxz = sxz / n - mx * mz;
+    const ang = .5 * Math.atan2(2 * sxz, sxx - szz);           // the panel runs this way…
+    let na = ang + Math.PI / 2;                                  // …and slides out at right angles to it
+    const want = Math.PI / 2 + gi * 2 * Math.PI / join.length;   // the panels fan out evenly around the middle
+    if (Math.cos(na - want) < 0) na += Math.PI;
+    const off = new THREE.Vector3(Math.cos(na), 0, Math.sin(na)).multiplyScalar(size * .3);
+    parts.forEach(p => p.off.copy(off));
+  });
+}
 function subjectFor(it, k) {
   if (!subjectCache.has(k)) subjectCache.set(k, (async () => {
     let obj = null;
@@ -1283,8 +1301,7 @@ function subjectFor(it, k) {
     const sub = toSubject(obj || TEMP_OBJECTS[k % TEMP_OBJECTS.length](), it.size);
     if (obj && it.flame) addFlame(sub, it.flame);
     if (obj && it.lid) addLid(sub, it.lid);
-    // pieces that are one in the real thing (the tree's body on its legs) don't come apart
-    if (sub.userData.kit && it.kitStay) sub.userData.kit.parts = sub.userData.kit.parts.filter(p => !it.kitStay.includes(p.m.geometry.userData.kit));
+    if (sub.userData.kit && it.kitJoin) joinKit(sub, it.kitJoin);
     return warm(sub);
   })());
   return subjectCache.get(k);
@@ -1519,7 +1536,7 @@ if (IS_PRODUCT) (() => {
     const s = ITEMS.length;
     ITEMS.push({
       title: p.title, info: p.info, project: pi, idx: ii + 1, total: perProject[pi], src: '', model: p.models[ii] || '',
-      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null, lid: ii === 0 ? p.lid : null, kitStay: ii === 0 ? p.kitStay : null,
+      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null, lid: ii === 0 ? p.lid : null, kitJoin: ii === 0 ? p.kitJoin : null,
       letter: String.fromCharCode(65 + pi), num: String(s + 1).padStart(2, '0'), k: s,
     });
   } });
