@@ -44,6 +44,7 @@ window.OTHER_WORKS = {
       desc: 'An earlier take on the lighter case — the alien’s vertebrae climbing one side of the lighter.',
       images: [],
       // 3D: "_2550049_Lighter1_4.stl" (ZBrush), 11M triangles simplified to 150k, its pieces as they are in the file
+      flame: [0.0262, 0.3491, 0.0386],   // the lighter's nozzle (model units): the 3D view can light it
       models: ['models/object/bone-case-lighter-first.glb'] },
     { title: 'Bone Case — AirPods', type: '3D · AirPods Case', year: '2025',
       desc: 'The alien’s figure is close to human but subtly foreign — the uncanny valley. A human spine is taken apart and recombined so that the familiar and the unsettling sit together in one AirPods case. Sketch and model. AirPods Pro model in 3D: “Air Pods Pro” by bashoot (Sketchfab), CC BY 4.0.',
