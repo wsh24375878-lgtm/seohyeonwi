@@ -775,7 +775,7 @@ const WARM_TINT = new THREE.Color(1, .84, .6), WARM_GLOW = new THREE.Color(1, .6
 function warmCase(on, n) {
   // Chrome: a real point of warm light — only the faces turned to the flame, nearer ones brighter, the rest keep their shade.
   // The other finishes: the whole case takes a warm gold tint and glow.
-  const chrome = curFinish === 'Chrome';
+  const chrome = true;   // every finish: only the faces near and turned to the flame warm up — no whole-case tint
   WARM_U.on.value = chrome ? on * (1 + n * .12) : 0;
   const base = FINISHES[curFinish] || FINISHES.Chrome;
   if (!chrome || !on) {
