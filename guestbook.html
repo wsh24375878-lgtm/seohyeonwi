@@ -20,7 +20,7 @@ button:disabled{opacity:.35;cursor:default}
 .count{font-size:12px;color:#8c8c8c;margin-top:6px;text-align:right}
 .state{font-size:15px;min-height:1.2em;margin:14px 0 30px;color:#8c8c8c}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
-.note{border:1px solid #e7e7e7;border-radius:18px;padding:18px 20px;background:#fafafa}
+.note{position:relative;border:1px solid #e7e7e7;border-radius:18px;padding:18px 20px;background:#fafafa}
 .note .who{font-size:15px;margin-bottom:10px}
 /* a note with its writer's character standing beside it */
 .note.has-fig{display:grid;grid-template-columns:auto 1fr;column-gap:16px}
@@ -47,8 +47,14 @@ button:disabled{opacity:.35;cursor:default}
 @media (max-width:700px){.maker{grid-template-columns:1fr}.stage{justify-self:start}.opt{grid-template-columns:52px 1fr}}
 .note .msg{font-size:18px;line-height:1.35;letter-spacing:-.02em;white-space:pre-wrap;overflow-wrap:anywhere}
 .note .when{font-size:12px;color:#8c8c8c;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.note .del{all:unset;cursor:pointer;font-size:12px;color:#8c8c8c;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-.note .del:hover{color:#050505}
+/* your own note: a small × in its corner deletes it */
+.note .del{all:unset;position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;cursor:pointer;color:#8c8c8c;
+  display:flex;align-items:center;justify-content:center;transition:color .15s ease,background .15s ease}
+.note .del svg{width:11px;height:11px}
+.note .del:hover{color:#050505;background:#ececec}
+.note .del:focus-visible{outline:1px solid #050505;outline-offset:1px}
+.note .del:disabled{opacity:.35;cursor:default}
+.note .who{padding-right:22px}
 @media (max-width:700px){
   .page{padding:64px 14px 40px}
   .intro{width:100%}
@@ -147,7 +153,7 @@ async function load() {
   try {
     const rows = await Guestbook.list(200);
     // only the writer sees "Delete" on their own messages (their browser keeps each message's secret key)
-    list.innerHTML = rows.map(r => { const fig = F.svg(r.avatar, 92); return `<article class="note${fig ? ' has-fig' : ''}">${fig ? `<div class="fig">${fig}</div>` : ''}<div class="who">${esc(r.nickname)}</div><div class="msg">${esc(r.message)}</div><div class="when"><span>${when(r.created_at)}</span>${Guestbook.isMine(r.id) ? `<button type="button" class="del" data-id="${r.id}">삭제</button>` : ''}</div></article>`; }).join('')
+    list.innerHTML = rows.map(r => { const fig = F.svg(r.avatar, 92); return `<article class="note${fig ? ' has-fig' : ''}">${fig ? `<div class="fig">${fig}</div>` : ''}<div class="who">${esc(r.nickname)}</div><div class="msg">${esc(r.message)}</div><div class="when"><span>${when(r.created_at)}</span></div>${Guestbook.isMine(r.id) ? `<button type="button" class="del" data-id="${r.id}" aria-label="내 글 삭제" title="삭제"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>` : ''}</article>`; }).join('')
       || '<p class="muted">아직 글이 없어요. 첫 번째로 남겨 주세요!</p>';
   } catch (e) { state.textContent = '글을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'; }
 }
