@@ -398,7 +398,7 @@ envTex.dispose(); pmrem.dispose();
 
 /* chrome material with a click "water drop": the spot where you click dips in and springs back,
    then a few wide rings spread out from it and fade — like one drop falling into still water */
-const WARM_U = { on: { value: 0 }, pos: { value: new THREE.Vector3() }, range: { value: 1 }, col: { value: new THREE.Color(1, .62, .26) } };
+const WARM_U = { on: { value: 0 }, pos: { value: new THREE.Vector3() }, range: { value: 1 }, col: { value: new THREE.Color(1, .84, .45) } };
 const material = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0, envMapIntensity: 1.2 });
 const DROPS = 12;                                                  // drops that can ripple at the same time (rubbing makes many)
 const dropC = Array.from({ length: DROPS }, () => new THREE.Vector3());
@@ -423,9 +423,9 @@ material.onBeforeCompile = shader => {
     if (uWarm > 0.0) {
       vec3 toF = uWarmV + vViewPosition; float dF = length(toF); toF /= max(dF, 1e-4);
       float facing = smoothstep(0.0, .6, dot(normal, toF));          // only where the surface looks at the flame
-      float fall = 1.0 / (1.0 + pow(dF / uWarmR, 2.0) * 3.0);        // nearer is brighter
+      float fall = exp(-pow(dF / uWarmR, 2.0));                      // strongest by the flame, fading down the case
       float k = clamp(uWarm * facing * fall, 0.0, 1.0);
-      outgoingLight = mix(outgoingLight, outgoingLight * uWarmCol * 1.1, k * .55) + uWarmCol * k * .1;
+      outgoingLight = mix(outgoingLight, outgoingLight * uWarmCol * 1.15, k * .75) + uWarmCol * k * .16;
     }
     #include <opaque_fragment>`);
   material.userData.shader = shader;
@@ -776,7 +776,7 @@ function warmCase(on, n) {
   // Chrome: a real point of warm light — only the faces turned to the flame, nearer ones brighter, the rest keep their shade.
   // The other finishes: the whole case takes a warm gold tint and glow.
   const chrome = true;   // every finish: only the faces near and turned to the flame warm up — no whole-case tint
-  WARM_U.on.value = 0;   // the flame's light on the case is switched off
+  WARM_U.on.value = curFinish === 'Chrome' ? on * (1 + n * .12) : 0;   // Chrome only: the flame lights the faces near it
   const base = FINISHES[curFinish] || FINISHES.Chrome;
   if (!chrome || !on) {
     material.color.copy(_wc.setHex(base.color)).lerp(WARM_TINT, chrome ? 0 : on * .42);
@@ -784,7 +784,7 @@ function warmCase(on, n) {
   }
   if (!chrome || !on) return;
   const f = subject.userData.flame;
-  if (!f.range) f.range = _wb.setFromObject(subject).getSize(_ws).length() * .28;
+  if (!f.range) f.range = _wb.setFromObject(subject).getSize(_ws).length() * .32;
   f.g.getWorldPosition(_wp);
   WARM_U.pos.value.copy(_wp.applyMatrix4(camera.matrixWorldInverse));
   WARM_U.range.value = f.range;
