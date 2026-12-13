@@ -11,7 +11,7 @@ a{color:inherit;text-decoration:none}
 .page{padding:54px 24px 48px;max-width:1400px}
 .intro{font-size:clamp(26px,3.25vw,56px);line-height:1.05;letter-spacing:-.04em;margin:0 0 40px;width:min(65vw,1080px);font-weight:400}
 .muted{color:#8c8c8c}
-form{display:grid;grid-template-columns:minmax(140px,1fr) 4fr auto;gap:18px 24px;align-items:start;border-top:1px solid #050505;padding:20px 0 24px;border-bottom:1px solid #e7e7e7}
+form{display:grid;grid-template-columns:auto minmax(140px,1fr) 4fr auto;gap:18px 24px;align-items:start;border-top:1px solid #050505;padding:20px 0 24px;border-bottom:1px solid #e7e7e7}
 label{font-size:15px;color:#8c8c8c;display:block;margin-bottom:8px}
 input,textarea{width:100%;border:0;border-bottom:1px solid #050505;font:inherit;font-size:clamp(18px,1.6vw,26px);letter-spacing:-.02em;padding:6px 0;background:none;color:#050505;outline:none;resize:none}
 textarea{display:block;height:auto;min-height:0;overflow:hidden;line-height:1.3}
@@ -32,28 +32,30 @@ button:disabled{opacity:.35;cursor:default}
 .note .head .who{margin:0;padding:0}
 .hint{font-size:12px;color:#8c8c8c;margin:0 0 10px}
 .face{image-rendering:pixelated}
-/* character maker, like a dress-up game: a big preview, tabs for each part, picture tiles, one row of colours */
-.pick{grid-column:1/-1}
-.maker{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start}
-.stage{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 26px 14px;background:#fafafa;border:1px solid #e7e7e7;border-radius:18px}
+/* character: a small preview beside the fields; the maker under them is one row of choices you swipe through */
+.stage{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:4px}
 .stage .fig{line-height:0}
-.stage button{all:unset;cursor:pointer;font-size:12px;color:#8c8c8c;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-.stage button:hover{color:#050505}
-.tabs{display:flex;gap:20px;border-bottom:1px solid #e7e7e7;margin-bottom:14px}
-.tabs button{all:unset;cursor:pointer;font-size:15px;padding:0 0 10px;margin-bottom:-1px;color:#8c8c8c;border-bottom:1px solid transparent;transition:color .15s ease}
+.stage button,.arw{all:unset;cursor:pointer;font-size:12px;color:#8c8c8c;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.stage button:hover,.arw:hover{color:#050505}
+.dress{grid-column:1/-1;min-width:0;border-top:1px solid #e7e7e7;padding-top:14px}
+.dress-head{display:flex;justify-content:space-between;align-items:baseline}
+.arw{text-decoration:none;font-size:20px;line-height:1;padding:0 6px}
+.tabs{display:flex;gap:20px;border-bottom:1px solid #e7e7e7;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{all:unset;cursor:pointer;font-size:15px;padding:0 0 10px;margin-bottom:-1px;color:#8c8c8c;border-bottom:1px solid transparent;white-space:nowrap;transition:color .15s ease}
 .tabs button:hover{color:#050505}
 .tabs button[aria-selected="true"]{color:#050505;border-bottom-color:#050505}
-.tiles{display:flex;flex-wrap:wrap;gap:8px}
-.tile{all:unset;cursor:pointer;box-sizing:border-box;width:78px;height:86px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 2px 7px;
-  border:1px solid #ececec;border-radius:12px;background:#fff;font-size:11px;color:#8c8c8c;transition:border-color .15s ease,transform .15s ease}
+.tiles{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-behavior:smooth;padding:2px 2px 8px;scrollbar-width:thin}
+.tile{all:unset;cursor:pointer;box-sizing:border-box;flex:none;scroll-snap-align:start;width:72px;height:82px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7px 2px 6px;
+  border:1px solid #ececec;border-radius:12px;background:#fff;font-size:11px;color:#8c8c8c;transition:border-color .15s ease}
 .tile .pic{flex:1;display:flex;align-items:center;justify-content:center;line-height:0}
-.tile:hover{border-color:#bdbdbd;transform:translateY(-2px)}
+.tile:hover{border-color:#bdbdbd}
 .tile[aria-checked="true"]{border-color:#050505;color:#050505}
-.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.swatches button{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.swatches{display:flex;flex-wrap:nowrap;gap:8px;margin-top:8px;overflow-x:auto;padding:3px}
+.swatches button{all:unset;cursor:pointer;flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
 .swatches button[aria-checked="true"]{outline:1px solid #050505;outline-offset:2px}
-.tabs button:focus-visible,.tile:focus-visible,.swatches button:focus-visible{outline:1px solid #050505;outline-offset:2px}
-@media (max-width:700px){.maker{grid-template-columns:1fr}.stage{justify-self:start}.tabs{gap:14px}.tile{width:70px;height:80px}}
+.tabs button:focus-visible,.tile:focus-visible,.swatches button:focus-visible,.arw:focus-visible{outline:1px solid #050505;outline-offset:2px}
+.hint{font-size:12px;color:#8c8c8c;margin:0 0 8px}
 .note .msg{font-size:18px;line-height:1.35;letter-spacing:-.02em;white-space:pre-wrap;overflow-wrap:anywhere}
 /* your own note: a small × in its corner deletes it */
 .note .del{all:unset;position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;cursor:pointer;color:#8c8c8c;
@@ -66,8 +68,11 @@ button:disabled{opacity:.35;cursor:default}
 @media (max-width:700px){
   .page{padding:64px 14px 40px}
   .intro{width:100%}
-  form{grid-template-columns:1fr}
-  .send{padding-top:0;min-height:0}
+  form{grid-template-columns:auto 1fr}
+  .stage{grid-row:1/3}
+  .fname{grid-column:2}.fmsg{grid-column:2}
+  .send{grid-column:1/-1;padding-top:0;min-height:0}
+  .arrows{display:none}
 }
 </style>
 <link rel="stylesheet" href="site-nav.css">
@@ -95,27 +100,25 @@ button:disabled{opacity:.35;cursor:default}
   <h1 class="intro">방명록을 남겨 주세요.<br><span class="muted">닉네임, 캐릭터를 정하고 한마디.</span></h1>
 
   <form id="gbForm" autocomplete="off">
-    <div class="pick">
-      <label>Character — 나를 닮은 캐릭터를 꾸며 주세요</label>
-      <div class="maker">
-        <div class="stage"><div class="fig" id="gbFig"></div><button type="button" id="gbShuffle">랜덤으로</button></div>
-        <div class="dress">
-          <div class="tabs" id="gbTabs" role="tablist" aria-label="캐릭터 부위"></div>
-          <div id="gbPanel" role="tabpanel"></div>
-        </div>
-      </div>
-    </div>
-    <div>
+    <div class="stage"><div class="fig" id="gbFig"></div><button type="button" id="gbShuffle">랜덤으로</button></div>
+    <div class="fname">
       <label for="gbName">Nickname</label>
       <input id="gbName" maxlength="20" required placeholder="닉네임">
       <div class="count"><span id="gbNameCount">0</span> / 20</div>
     </div>
-    <div>
+    <div class="fmsg">
       <label for="gbMsg">Message</label>
       <textarea id="gbMsg" maxlength="300" required placeholder="하고 싶은 말" rows="1"></textarea>
       <div class="count"><span id="gbCount">0</span> / 300</div>
     </div>
     <div class="send"><button type="submit" id="gbSend">남기기</button></div>
+    <!-- the character maker: one row of choices you swipe through, under the fields -->
+    <div class="dress">
+      <div class="dress-head"><label>Character — 나를 닮은 캐릭터로 꾸며 주세요</label>
+        <span class="arrows"><button type="button" class="arw" data-d="-1" aria-label="이전">‹</button><button type="button" class="arw" data-d="1" aria-label="다음">›</button></span></div>
+      <div class="tabs" id="gbTabs" role="tablist" aria-label="캐릭터 부위"></div>
+      <div id="gbPanel" role="tabpanel"></div>
+    </div>
   </form>
   <p class="state" id="gbState" aria-live="polite"></p>
 
@@ -136,7 +139,7 @@ const tabsEl = $('gbTabs'), panel = $('gbPanel');
 tabsEl.innerHTML = F.tabs.map((t, i) => `<button type="button" role="tab" data-t="${i}">${t.label}</button>`).join('');
 function showLook() {
   localStorage.setItem('gbLook', F.encode(look));
-  $('gbFig').innerHTML = F.svg(look, 170);
+  $('gbFig').innerHTML = F.svg(look, 112);
   tabsEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', Number(b.dataset.t) === tab));
   const t = F.tabs[tab], [styleK, colorK] = t.parts.map(pIndex), view = t.view;
   const h = Math.min(54, 66 * view[3] / view[2]);   // each tile shows your own character wearing that choice
@@ -149,8 +152,10 @@ function showLook() {
   }).join('');
   const sw = colorK == null || colorK < 0 ? '' : F.parts[colorK].options.map(([name, c], oi) =>
     `<button type="button" role="radio" aria-checked="${look[colorK] === oi}" data-p="${colorK}" data-o="${oi}" aria-label="${name}" title="${name}" style="background:${c}"></button>`).join('');
+  const prev = panel.querySelector('.tiles'), keep = prev && prev.dataset.t === String(tab) ? prev.scrollLeft : 0;   // stay where you'd swiped to
   panel.innerHTML = `${multi ? '<p class="hint">여러 개를 같이 고를 수 있어요</p>' : ''}<div class="tiles" role="${multi ? 'group' : 'radiogroup'}" aria-label="${F.parts[styleK].label}">${tiles}</div>
     ${sw ? `<div class="swatches" role="radiogroup" aria-label="${F.parts[colorK].label}">${sw}</div>` : ''}`;
+  const row = panel.querySelector('.tiles'); row.dataset.t = tab; row.style.scrollBehavior = 'auto'; row.scrollLeft = keep; row.style.scrollBehavior = '';
 }
 tabsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = Number(b.dataset.t); showLook(); });
 panel.addEventListener('click', e => {
@@ -160,6 +165,10 @@ panel.addEventListener('click', e => {
   showLook();
   const again = panel.querySelector(`[data-p="${b.dataset.p}"][data-o="${b.dataset.o}"]`); if (again) again.focus({ preventScroll: true });
 });
+// ‹ › slide the row of choices along (a trackpad or a finger can swipe it too)
+document.querySelectorAll('.arw').forEach(b => b.addEventListener('click', () => {
+  const row = panel.querySelector('.tiles'); if (row) row.scrollBy({ left: Number(b.dataset.d) * row.clientWidth * .8 });
+}));
 $('gbShuffle').addEventListener('click', () => { look = F.random(); showLook(); });
 showLook();
 // one line to start, growing as you write — so it lines up with the nickname
