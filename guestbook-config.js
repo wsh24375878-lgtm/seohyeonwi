@@ -31,7 +31,7 @@ window.Guestbook = (() => {
     const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
     return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
   }
-  async function add(nickname, message, avatar) {
+  async function add(nickname, message, avatar, avatarShort) {
     if (!ready()) throw new Error('not connected');
     const key = crypto.randomUUID() + crypto.randomUUID();
     const post = body => fetch(`${cfg().url}/rest/v1/guestbook?select=id`, {
@@ -39,6 +39,7 @@ window.Guestbook = (() => {
     });
     const delete_hash = await sha256hex(key);
     let r = await post({ nickname, message, delete_hash, avatar });
+    if (r.status === 400 && avatarShort && avatarShort !== avatar) r = await post({ nickname, message, delete_hash, avatar: avatarShort });   // table allowing only the older, shorter code
     if (r.status === 400) r = await post({ nickname, message, delete_hash });   // table without characters yet
     if (r.status === 400) r = await post({ nickname, message });   // table without delete support yet: post without a key
     if (!r.ok) throw new Error('guestbook add ' + r.status);
