@@ -102,6 +102,28 @@ GRAPHIC.forEach((work, k) => (work.posters || []).filter(Boolean).forEach(src =>
 const track = document.getElementById('track');
 // whole sets only (at least 3, about 32 cards), so the strip can loop seamlessly by exactly one set
 const SETS = POSTERS.length ? Math.max(3, Math.ceil(32 / POSTERS.length)) : 0;
+/* wide and tall cards take turns: never two wide ones side by side (each wide card follows a tall one,
+   spread evenly through the set). The image sizes are read first; if that takes too long, the original order is kept. */
+const ratioOf = src => new Promise(res => { const im = new Image(); im.onload = () => res(im.naturalWidth / im.naturalHeight); im.onerror = () => res(.75); im.src = src; });
+Promise.race([
+  Promise.all(POSTERS.map(p => ratioOf(p.src).then(r => { p.wide = r > 1.05; }))),
+  new Promise(res => setTimeout(res, 2500)),
+]).then(() => {
+  const wide = POSTERS.filter(p => p.wide), tall = POSTERS.filter(p => !p.wide);
+  if (wide.length && tall.length) {
+    const out = [];
+    tall.forEach((p, k) => {
+      out.push(p);
+      // after tall card k, a wide one whenever the even share of wide cards ticks over
+      const due = Math.floor((k + 1) * wide.length / tall.length) - Math.floor(k * wide.length / tall.length);
+      for (let n = 0; n < due && wide.length; n++) out.push(wide.shift());
+    });
+    out.push(...wide);
+    POSTERS.splice(0, POSTERS.length, ...out);
+  }
+  buildCards();
+});
+function buildCards() {
 for (let i = 0; POSTERS.length && i < POSTERS.length * SETS; i++) {
   const { work, k, src } = POSTERS[i % POSTERS.length];
   const slot = (i % POSTERS.length) % 8 + 1;   // size / float slot follows the poster, so every set looks the same
@@ -115,6 +137,7 @@ for (let i = 0; POSTERS.length && i < POSTERS.length * SETS; i++) {
   const fit = () => img.naturalWidth && card.style.setProperty('--ar', img.naturalWidth / img.naturalHeight);
   img.complete ? fit() : img.addEventListener('load', fit);
   track.appendChild(card);
+}
 }
 
 /* ---------- gallery motion ---------- */
