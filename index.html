@@ -264,25 +264,26 @@ setInterval(tickClock,1000);
 .gb-fly{position:fixed;left:0;top:0;z-index:30;display:block;padding:6px;color:#050505;text-decoration:none;
   will-change:transform;opacity:0;transition:opacity 1.2s ease}
 .gb-fly.on{opacity:1}
-.gb-fly svg{display:block;width:34px;height:40px;overflow:visible}
+.gb-fly svg{display:block;width:39px;height:40px;overflow:visible}
 .gb-fly svg *{vector-effect:non-scaling-stroke}
 .gb-fly .page-lines{transition:transform .35s cubic-bezier(.33,1,.68,1)}
-.gb-fly .pen{opacity:0;transform:translate(6px,-6px) rotate(8deg);transform-origin:30px 8px;transition:opacity .3s ease,transform .35s cubic-bezier(.33,1,.68,1)}
-.gb-fly:hover .pen{opacity:1;transform:none}
+/* the pen lies beside the notebook; on hover it tips over to write */
+.gb-fly .pen{transform-origin:34px 36px;transition:transform .35s cubic-bezier(.33,1,.68,1)}
+.gb-fly:hover .pen{transform:rotate(-22deg)}
 .gb-fly:hover .page-lines{transform:translateX(1.5px)}
 /* a small label appears only on hover, in the site's type */
 .gb-fly .tip{position:absolute;left:50%;top:100%;transform:translate(-50%,2px);font:400 12px/1 Arial,Helvetica,sans-serif;color:#8c8c8c;white-space:nowrap;
   opacity:0;transition:opacity .25s ease,transform .25s ease;pointer-events:none}
 .gb-fly:hover .tip{opacity:1;transform:translate(-50%,6px)}
-@media (max-width:700px){.gb-fly svg{width:28px;height:33px}.gb-fly svg *{stroke-width:1.8}}
+@media (max-width:700px){.gb-fly svg{width:32px;height:33px}.gb-fly svg *{stroke-width:1.8}}
 </style>
 <a class="gb-fly" id="gbFly" href="guestbook.html" aria-label="Guestbook — leave a note">
-  <svg viewBox="0 0 34 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <svg viewBox="0 0 39 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <rect class="orb" x="4" y="3" width="24" height="34" rx="2" fill="#fff"/>
     <path d="M9 3v34" />
     <g class="page-lines"><path d="M13 12h10M13 17h10M13 22h7" /></g>
     <g><path d="M2 8h4M2 14h4M2 20h4M2 26h4M2 32h4" /></g>
-    <path class="pen" d="M31 6l2.5 2.5-11 11-3.2.7.7-3.2z" fill="#fff"/>
+    <g class="pen"><path d="M32 7h4v23l-2 5-2-5z" fill="#fff"/><path d="M32 11h4" /></g>
   </svg>
   <span class="tip">방명록</span>
 </a>
