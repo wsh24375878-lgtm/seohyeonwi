@@ -322,7 +322,8 @@ const detailUrl = FashionData.detailUrl;
       tween(item, { s: 1 }, { duration: 1, delay: spread + .04 * i });
     });
     const spin = { r: 0 };
-    tween(spin, { r: -(step * 10) }, { duration: 3, delay: spread });
+    // spin whole turns (at least 10 steps) so the ring lands back on the first project, Confusion
+    tween(spin, { r: -(step * n * Math.ceil(10 / n)) }, { duration: 3, delay: spread });
     // keep ring rotation in sync with the spin tween
     (function follow() {
       current = spin.r;
