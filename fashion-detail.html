@@ -131,6 +131,24 @@
 
   :focus-visible { outline: 2px solid #777; outline-offset: 2px; }
 
+  /* ---------- "there's more": arrows at the sides and a row of dots, one per picture ---------- */
+  .step-arrow { position: fixed; z-index: 6; top: calc(50% + 34px); transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%;
+    border: 1px solid #dcdcdc; background: rgba(255,255,255,.92); color: #050505; font: 400 20px/1 Arial, Helvetica, sans-serif;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity .3s ease, background .2s ease, border-color .2s ease; }
+  .step-arrow:hover { background: #050505; color: #fff; border-color: #050505; }
+  .step-arrow.prev { left: 24px; } .step-arrow.next { right: 24px; }
+  .step-arrow[hidden] { display: flex; opacity: 0; pointer-events: none; }
+  .step-arrow.next .lbl { position: absolute; right: 64px; font-size: 13px; color: #8c8c8c; white-space: nowrap; pointer-events: none; transition: opacity .4s ease; }
+  .step-arrow.next.quiet .lbl { opacity: 0; }
+  .step-arrow.next.nudge { animation: nudge 1.1s ease-in-out 3; }
+  @keyframes nudge { 0%,100% { transform: translate(0,-50%); } 50% { transform: translate(8px,-50%); } }
+  .dots { display: inline-flex; gap: 6px; align-items: center; transform: translateY(-2px); pointer-events: auto; }
+  .dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: #d2d2d2; cursor: pointer; transition: background .2s ease, width .25s ease; }
+  .dots button.on { background: #050505; width: 20px; border-radius: 4px; }
+  @media (max-width: 700px) { .step-arrow { width: 40px; height: 40px; font-size: 16px; top: auto; bottom: 46px; transform: none; }
+    .step-arrow.prev { left: 14px; } .step-arrow.next { right: 14px; } .step-arrow.next .lbl { display: none; }
+    @keyframes nudge { 0%,100% { transform: none; } 50% { transform: translateX(6px); } } .dots { gap: 5px; } }
+
   @media (max-width: 700px) {
     .title { left: 14px; top: 64px; }
     /* phones: the story is long and would run over the picture — show 4 lines, tap "More +" for the rest */
@@ -182,9 +200,12 @@
 <div class="bottom-info chrome is-hidden">
   <a class="back" id="back" href="fashion.html">← Fashion</a>
   <span class="swap" id="counter">01 / 08</span>
+  <span class="dots" id="dots" aria-label="Pictures in this project"></span>
   <span class="hint">Drag ← →</span>
 </div>
 
+<button type="button" class="step-arrow prev chrome is-hidden" id="prevBtn" aria-label="Previous picture" hidden>←</button>
+<button type="button" class="step-arrow next chrome is-hidden" id="nextBtn" aria-label="Next picture"><span class="lbl">Next</span>→</button>
 <div class="cursor" aria-hidden="true"></div>
 
 <script src="fashion-data.js"></script>
@@ -294,9 +315,21 @@
     showText.timer = setTimeout(apply, 150);
   }
 
+  // arrows and dots show there are more pictures, and where you are among them
+  const prevBtn = document.getElementById('prevBtn'), nextBtn = document.getElementById('nextBtn'), dotsBox = document.getElementById('dots');
+  function syncSteps() {
+    prevBtn.hidden = index <= 0;
+    nextBtn.hidden = index >= slides.length - 1;
+    [...dotsBox.children].forEach((d, k) => d.classList.toggle('on', k === index));
+  }
+  prevBtn.addEventListener('click', e => { e.stopPropagation(); goTo(index - 1); });
+  nextBtn.addEventListener('click', e => { e.stopPropagation(); goTo(index + 1); nextBtn.classList.add('quiet'); nextBtn.classList.remove('nudge'); });
+  ['pointerdown', 'mousedown', 'touchstart'].forEach(t => [prevBtn, nextBtn, dotsBox].forEach(b => b.addEventListener(t, e => e.stopPropagation())));
+
   function setIndex(i) {
     if (i === index) return;
     index = i;
+    syncSteps();
     showText(i, true);
     history.replaceState(null, '', `fashion-detail.html?project=${WORKS[i].project}`);
   }
@@ -502,6 +535,15 @@
     });
     layout();
     pos = target;
+    dotsBox.innerHTML = '';
+    if (slides.length > 1) slides.forEach((_, k) => {
+      const d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', `Picture ${k + 1}`);
+      d.addEventListener('click', e => { e.stopPropagation(); goTo(k); });
+      dotsBox.appendChild(d);
+    });
+    if (slides.length < 2) { prevBtn.remove(); nextBtn.remove(); }
+    syncSteps();
+    setTimeout(() => { if (index < slides.length - 1) nextBtn.classList.add('nudge'); }, 1400);   // a little nudge: "there's more this way"
     requestAnimationFrame(frame);
     playReveal();
   });
