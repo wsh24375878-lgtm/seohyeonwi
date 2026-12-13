@@ -284,7 +284,7 @@ window.OTHER_WORKS = {
     { title: 'October Wallpapers — Dessert', type: 'Phone Wallpaper', year: '2024',
       desc: '10월 배경화면 — jellies, pudding and soda floats on soft pastel backgrounds, made as free phone wallpapers.',
       images: ['01', '02', '03', '04', '05'].map(n => `images/graphic/wallpaper-dessert/${n}.jpg`),
-      posters: ['01', '02', '03'].map(n => `images/graphic/wallpaper-dessert/${n}.jpg`) },
+      posters: ['images/graphic/wallpaper-dessert/poster-set.jpg'] },   // one card: 01, 02, 03 side by side; clicking opens all 5
     { title: 'Mutant Collection', type: 'Poster · FromW2', year: '2021',
       desc: '突然變異 — a FromW2 poster for the Mutant Collection, January 2021: an inverted blue rose and pale butterflies with a short manifesto — "Don\'t be afraid to be different from others."',
       images: ['images/graphic/mutant-collection/01.jpg'],
