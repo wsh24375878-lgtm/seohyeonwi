@@ -11,10 +11,14 @@ a{color:inherit;text-decoration:none}
 .page{padding:54px 24px 48px;max-width:1400px}
 .intro{font-size:clamp(26px,3.25vw,56px);line-height:1.05;letter-spacing:-.04em;margin:0 0 40px;width:min(65vw,1080px);font-weight:400}
 .muted{color:#8c8c8c}
-form{display:grid;grid-template-columns:minmax(140px,1fr) 4fr auto;gap:18px 24px;align-items:end;border-top:1px solid #050505;padding:20px 0 24px;border-bottom:1px solid #e7e7e7}
+form{display:grid;grid-template-columns:minmax(140px,1fr) 4fr auto;gap:18px 24px;align-items:start;border-top:1px solid #050505;padding:20px 0 24px;border-bottom:1px solid #e7e7e7}
 label{font-size:15px;color:#8c8c8c;display:block;margin-bottom:8px}
 input,textarea{width:100%;border:0;border-bottom:1px solid #050505;font:inherit;font-size:clamp(18px,1.6vw,26px);letter-spacing:-.02em;padding:6px 0;background:none;color:#050505;outline:none;resize:none}
-textarea{height:2.6em}
+textarea{display:block;height:auto;min-height:0;overflow:hidden;line-height:1.3}
+input{display:block;line-height:1.3}
+/* the button sits on the fields' line: under a label-high gap, centred on the field */
+.send{padding-top:calc(15px + 8px);display:flex;align-items:center;min-height:calc(15px + 8px + 1.3em + 13px)}
+.send button{align-self:center}
 button{font:inherit;font-size:15px;border:1px solid #050505;background:#050505;color:#fff;padding:12px 22px;cursor:pointer;border-radius:999px}
 button:disabled{opacity:.35;cursor:default}
 .count{font-size:12px;color:#8c8c8c;margin-top:6px;text-align:right}
@@ -64,7 +68,7 @@ button:disabled{opacity:.35;cursor:default}
   .page{padding:64px 14px 40px}
   .intro{width:100%}
   form{grid-template-columns:1fr}
-  button{justify-self:start}
+  .send{padding-top:0;min-height:0}
 }
 </style>
 <link rel="stylesheet" href="site-nav.css">
@@ -105,13 +109,14 @@ button:disabled{opacity:.35;cursor:default}
     <div>
       <label for="gbName">Nickname</label>
       <input id="gbName" maxlength="20" required placeholder="닉네임">
+      <div class="count"><span id="gbNameCount">0</span> / 20</div>
     </div>
     <div>
       <label for="gbMsg">Message</label>
-      <textarea id="gbMsg" maxlength="300" required placeholder="하고 싶은 말"></textarea>
+      <textarea id="gbMsg" maxlength="300" required placeholder="하고 싶은 말" rows="1"></textarea>
       <div class="count"><span id="gbCount">0</span> / 300</div>
     </div>
-    <button type="submit" id="gbSend">남기기</button>
+    <div class="send"><button type="submit" id="gbSend">남기기</button></div>
   </form>
   <p class="state" id="gbState" aria-live="polite"></p>
 
@@ -153,7 +158,11 @@ panel.addEventListener('click', e => {
 });
 $('gbShuffle').addEventListener('click', () => { look = F.random(); showLook(); });
 showLook();
-msg.addEventListener('input', () => { $('gbCount').textContent = msg.value.length; });
+// one line to start, growing as you write — so it lines up with the nickname
+const grow = () => { msg.style.height = 'auto'; msg.style.height = msg.scrollHeight + 'px'; };
+msg.addEventListener('input', () => { $('gbCount').textContent = msg.value.length; grow(); });
+name.addEventListener('input', () => { $('gbNameCount').textContent = name.value.length; });
+$('gbNameCount').textContent = name.value.length;
 const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const when = t => new Date(t).toLocaleString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -174,7 +183,7 @@ $('gbForm').addEventListener('submit', async e => {
   try {
     await Guestbook.add(n, m, F.encode(look));
     localStorage.setItem('gbNickname', n);
-    msg.value = ''; $('gbCount').textContent = 0;
+    msg.value = ''; $('gbCount').textContent = 0; grow();
     state.textContent = '남겼어요. 고마워요!';
     load();
   } catch (e) { state.textContent = '남기지 못했어요. 잠시 후 다시 시도해 주세요.'; }
