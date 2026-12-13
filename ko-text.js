@@ -71,6 +71,7 @@ window.KO_TEXT = {
     'Columbine': '캘린더 속 푸른 콜럼바인을\n광택 있는 블랙 폰케이스로 옮겼다.',
     '2025 Desk Calendar': '부드러운 크림색 종이에\n굵은 빨간 숫자로 날짜를 표시한\n열두 달 탁상 캘린더다.',
     '2025 Annual Planner': '年間計劃.\nFromW2의 한 장짜리 연간 플래너다.\n하늘색 열두 달 위에\n주말은 핑크, 공휴일은 별로 표시하고\n한 해의 목표를 적는 칸을 두었다.',
+    'Bone Case — Lighter (First Design)': '라이터 케이스의 첫 번째 디자인.\n에일리언의 척추뼈가\n라이터 한쪽을 타고 올라간다.',
     'Ear Cuff': 'ZBrush로 조형한 이어커프.\n같은 유기적인 뼈의 언어를\n귀의 곡선을 따라 감아 올렸다.',
     'CIRCULATION': '성신여자대학교 패션산업학과\n제30회 졸업전시 〈CIRCULATION(순환)〉의\n포스터와 도록 표지를 디자인했다.\n패브릭 위로 빛이 굴절되고,\n타이틀은 계속 되돌아오는 고리처럼\n화면을 가로질러 굴러간다.\n가온갤러리, 2022년 6월 16–19일.\n함께 실린 두 장은 포스터 시안 2, 3이다.',
     'Piece of Cake': '졸업전시 포스터와 피드,\n스티커를 디자인했다.\n24개의 작업이 모여\n하나의 케이크가 된다는 콘셉트다.',
@@ -156,7 +157,7 @@ window.KO_TEXT = {
 
   /* 작품명 (Korean title) — the first line of the exhibition-style caption */
   titles: {
-    'Reconstructing Fear': '공포의 재구성', 'Bone Case — Phone': '본 케이스 — 폰', 'Bone Case — Lighter': '본 케이스 — 라이터', 'Ear Cuff': '이어커프',
+    'Reconstructing Fear': '공포의 재구성', 'Bone Case — Phone': '본 케이스 — 폰', 'Bone Case — Lighter': '본 케이스 — 라이터', 'Ear Cuff': '이어커프', 'Bone Case — Lighter (First Design)': '본 케이스 — 라이터 (첫 디자인)',
     'Bone Case — AirPods': '본 케이스 — 에어팟', 'Alien Case — AirPods Max': '에일리언 케이스 — 에어팟 맥스',
     'Curve Chair': '커브 체어', 'Empty Container': '빈 그릇', 'Fw2 Logo': 'Fw2 로고',
     'Rose Juicy Fabric': '로즈 쥬시 패브릭', 'Pale Rose Fabric': '페일 로즈 패브릭', 'Goldfish Fabric Poster': '금붕어 패브릭 포스터',

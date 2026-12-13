@@ -38,6 +38,11 @@ window.OTHER_WORKS = {
       // 3D: "라이터 케이스.obj" (ZBrush, June 2025), 150k triangles / 3.6 MB
       flame: [-2.2, 8.15, -4.2],   // the lighter's nozzle (model units): the 3D view can light it
       models: ['models/object/bone-case-lighter-front.glb'] },
+    { title: 'Bone Case — Lighter (First Design)', type: '3D · Lighter Case', year: '2025', size: .7,
+      desc: 'An earlier take on the lighter case — the alien’s vertebrae climbing one side of the lighter.',
+      images: [],
+      // 3D: "_2550049_Lighter1_4.stl" (ZBrush), 11M triangles simplified to 150k, its pieces as they are in the file
+      models: ['models/object/bone-case-lighter-first.glb'] },
     { title: 'Bone Case — AirPods', type: '3D · AirPods Case', year: '2025',
       desc: 'The alien’s figure is close to human but subtly foreign — the uncanny valley. A human spine is taken apart and recombined so that the familiar and the unsettling sit together in one AirPods case. Sketch and model.',
       images: ['images/object/bone-case-airpods/01.jpg', 'images/object/bone-case-airpods/02.jpg'],
