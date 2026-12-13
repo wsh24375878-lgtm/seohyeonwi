@@ -69,7 +69,8 @@ window.OTHER_WORKS = {
       // 2nd slot: "돔 고리 디자인.obj" (the ring-topped dome cap at the end of the ornaments), 53M triangles simplified; the ring (sliced, broken in the source) rebuilt as a smooth ring of the same size, with a small smooth collar where each foot meets the cap; turned so the ring faces front
       models: ['models/object/ornament-tree-whitegold.glb', 'models/object/ornament-dome-ball.glb'],
       // on "Take apart": each black leg panel stays joined to the two red panels in its plane (one panel in the real piece)
-      kitJoin: [['04', '05', '08'], ['00', '01', '07'], ['02', '03', '06']] },
+      // take apart: six half-panels (each red half with the half of the black leg under it) slide out from the centre line where they slot together; the round shelves stay put
+      kitJoin: [['00', '06'], ['01', '21'], ['02', '07'], ['03', '22'], ['04', '23'], ['05', '08']], kitStay: ['09', '10', '11'] },
     { title: 'Curve Chair', type: 'Furniture · Chair', year: '2022',
       desc: 'One bent iron tube draws the whole chair — a stepped backrest, a curl at the arm and a triangle at the foot — around a glossy black seat. Opaque acrylic and iron, 71 × 53 × 74 cm.',
       images: ['images/object/tube-chair/01.jpg', 'images/object/tube-chair/02.jpg'], },

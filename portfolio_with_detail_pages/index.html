@@ -288,6 +288,7 @@ const PROJECTS = ALL_WORKS.map((w, orig) => ({ w, orig })).filter(({ w }) => (!K
   orig,
   size: w.size || 1,                     // Product: display size of the centre photo (1 = normal)
   lid: w.lid || null,                    // 3D: a case whose lid opens (works-data lid: its hinge in model units) — gets an "Open it" button
+  kitStay: w.kitStay || null,            // 3D: kit pieces (by number) that stay where they are when the rest comes apart
   kitJoin: w.kitJoin || null,            // 3D: kit pieces (by number) that are one panel in the real thing — they come apart together
   turn: w.turn || 0,                     // 3D: degrees the work starts turned (the vase shows its side)
   pour: w.pour || null,                  // 3D: the vase's mouth (model units) — gets a "Water it" button
@@ -1387,11 +1388,17 @@ function joinKit(group, join) {
     let n = 0, mx = 0, mz = 0, sxx = 0, szz = 0, sxz = 0;
     parts.forEach(p => { const a = p.m.geometry.attributes.position; for (let i = 0; i < a.count; i += 7) { const x = a.getX(i), z = a.getZ(i); n++; mx += x; mz += z; sxx += x * x; szz += z * z; sxz += x * z; } });
     mx /= n; mz /= n; sxx = sxx / n - mx * mx; szz = szz / n - mz * mz; sxz = sxz / n - mx * mz;
-    const ang = .5 * Math.atan2(2 * sxz, sxx - szz);           // the panel runs this way…
-    let na = ang + Math.PI / 2;                                  // …and slides out at right angles to it
-    const want = Math.PI / 2 + gi * 2 * Math.PI / join.length;   // the panels fan out evenly around the middle
-    if (Math.cos(na - want) < 0) na += Math.PI;
-    const off = new THREE.Vector3(Math.cos(na), 0, Math.sin(na)).multiplyScalar(size * .3);
+    let off;
+    if (Math.hypot(mx, mz) > size * .04) {
+      // a half-panel (one side of the centre line): it slides straight out, away from the middle where the halves slot together
+      off = new THREE.Vector3(mx, 0, mz).normalize().multiplyScalar(size * .3);
+    } else {
+      const ang = .5 * Math.atan2(2 * sxz, sxx - szz);           // a whole panel runs this way…
+      let na = ang + Math.PI / 2;                                  // …and slides out at right angles to it
+      const want = Math.PI / 2 + gi * 2 * Math.PI / join.length;   // the panels fan out evenly around the middle
+      if (Math.cos(na - want) < 0) na += Math.PI;
+      off = new THREE.Vector3(Math.cos(na), 0, Math.sin(na)).multiplyScalar(size * .3);
+    }
     parts.forEach(p => p.off.copy(off));
   });
 }
@@ -1409,6 +1416,7 @@ function subjectFor(it, k) {
     if (obj && it.lid) addLid(sub, it.lid);
     if (obj && it.pour) addPour(sub, it.pour);
     if (sub.userData.kit && it.kitJoin) joinKit(sub, it.kitJoin);
+    if (sub.userData.kit && it.kitStay) sub.userData.kit.parts.forEach(p => { if (it.kitStay.includes(p.m.geometry.userData.kit)) p.off.set(0, 0, 0); });
     return warm(sub);
   })());
   return subjectCache.get(k);
@@ -1646,7 +1654,7 @@ if (IS_PRODUCT) (() => {
     const s = ITEMS.length;
     ITEMS.push({
       title: p.title, info: p.info, project: pi, idx: ii + 1, total: perProject[pi], src: '', model: p.models[ii] || '',
-      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null, pour: ii === 0 ? p.pour : null, turn: ii === 0 ? p.turn : 0, lid: ii === 0 ? p.lid : null, kitJoin: ii === 0 ? p.kitJoin : null,
+      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null, pour: ii === 0 ? p.pour : null, turn: ii === 0 ? p.turn : 0, lid: ii === 0 ? p.lid : null, kitJoin: ii === 0 ? p.kitJoin : null, kitStay: ii === 0 ? p.kitStay : null,
       letter: String.fromCharCode(65 + pi), num: String(s + 1).padStart(2, '0'), k: s,
     });
   } });
