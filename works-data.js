@@ -27,10 +27,11 @@ window.OTHER_WORKS = {
       images: ['images/object/reconstructing-fear/01.jpg', 'images/object/reconstructing-fear/02.jpg'] },
     { title: 'Bone Case — Phone', type: '3D · Phone Case', year: '2025',
       desc: 'The organic bone structure seen in the alien, turned into a phone case. The motif is hard bone, but because a phone lives in the hand, the form is finished in soft, organic curves. Sketch (left) and model (right). Phone model in 3D: “iPhone 16 Pro White Titanium” by EV_car2013 (Sketchfab), CC BY 4.0.',
-      images: ['images/object/bone-case-phone/01.jpg', 'images/object/bone-case-phone/02.jpg'],
+      images: ['images/object/bone-case-phone/01.jpg', 'images/object/bone-case-phone/02.jpg', 'images/object/bone-case-phone/03.jpg'],   // 03: the vase with the AirPods case (also on the AirPods page)
       // 3D: vase + flower + stamen from "화병 작업 stl" (Metal Living Design, 2025-1), simplified to a 5 MB .glb
       // 2nd slot: "귀여운 16pro" (iPhone 16 Pro bone case, big cute bones), simplified to 160k triangles, with a textured
       // iPhone 16 Pro inside (sketchfab.com/3d-models/iphone-16-pro-white-titanium-d4f1ae79c6344e97855b5bd3893b2b12, CC BY 4.0)
+      turn: -90,   // the 3D view starts on the vase's side, its best view
       pour: { mouth: [12.8, 0.5, -4.2], r: 4.6 },   // the vase's mouth (model units): the 3D view can water it
       models: ['models/object/vase.glb', 'models/object/bone-case-16pro-back.glb'] },
     { title: 'Bone Case — Lighter', type: '3D · Lighter Case', year: '2025', size: .7,   // 3D shown at 70% so it reads about as big as the vase
@@ -46,12 +47,12 @@ window.OTHER_WORKS = {
       models: ['models/object/bone-case-lighter-first.glb'] },
     { title: 'Bone Case — AirPods', type: '3D · AirPods Case', year: '2025',
       desc: 'The alien’s figure is close to human but subtly foreign — the uncanny valley. A human spine is taken apart and recombined so that the familiar and the unsettling sit together in one AirPods case. Sketch and model.',
-      images: ['images/object/bone-case-airpods/01.jpg', 'images/object/bone-case-airpods/02.jpg'],
+      images: ['images/object/bone-case-airpods/01.jpg', 'images/object/bone-case-airpods/02.jpg', 'images/object/bone-case-phone/03.jpg'],
       // 3D: "에어팟 프로 상.obj" + "에어팟 프로 하.obj" (ZBrush, lid and body of the AirPods Pro case, shared coordinates), 180k triangles, closed onto one AirPods Pro charging case (60.6 × 45.2 × 21.7 mm, lid and body as one), standing upright
       models: ['models/object/bone-case-airpods-pro-belts.glb'], lid: { hinge: [0, 22, -24.3], deg: 100 } },
     { title: 'Alien Case — AirPods Max', type: '3D · Headphone Case', year: '2025',
       desc: 'An AirPods Max case built on the alien’s spine, holding function and form together. The body’s structure is exaggerated so it looks like a creature living on the device — a familiar yet strange form that blurs the line between the body and the object and gives a lifeless thing an organic life. Resin, finished by hand.',
-      images: ['01', '02', '03', '04', '05'].map(n => `images/object/alien-airpods-max/${n}.jpg`),
+      images: ['01', '02', '03'].map(n => `images/object/alien-airpods-max/${n}.jpg`),
       // 3D: "airpod max 최종버전.obj" (ZBrush, the finished case), 180k triangles, on the AirPods Max
       models: ['models/object/alien-case-airpods-max-worn.glb'] },
     { title: 'Ear Cuff', type: '3D · Ear Cuff', year: '2025',

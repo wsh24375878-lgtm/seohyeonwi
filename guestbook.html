@@ -59,7 +59,9 @@ button:disabled{opacity:.35;cursor:default}
 .row-block+.row-block{margin-top:12px;padding-top:12px;border-top:1px dashed #ececec}
 .row-block .swatches{margin-top:8px}
 .note.pinned{border-color:#050505;background:#fff}
-.note .pin{display:inline-block;font-size:12px;color:#8c8c8c;margin-bottom:10px}
+.note.pinned{position:relative}
+.note .pin{position:absolute;top:-19px;left:20px;width:38px;height:38px;color:#9a9a9a;transform:rotate(-18deg);pointer-events:none}
+.note .pin svg{display:block;width:100%;height:100%}
 .sw-slot{grid-column:1/-1;margin-top:-14px;min-width:0}
 .sw-slot .swatches{margin-top:0}
 .note .msg{font-size:18px;line-height:1.35;letter-spacing:-.02em;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -202,7 +204,7 @@ async function load() {
     const PINNED = [6];
     const rows = (await Guestbook.list(200)).sort((a, b) => (PINNED.includes(b.id) ? 1 : 0) - (PINNED.includes(a.id) ? 1 : 0));
     // only the writer sees "Delete" on their own messages (their browser keeps each message's secret key)
-    list.innerHTML = rows.map(r => { const fig = F.svg(r.avatar, 96); return `<article class="note${PINNED.includes(r.id) ? ' pinned' : ''}">${PINNED.includes(r.id) ? '<span class="pin">📌 고정</span>' : ''}<div class="head">${fig ? `<div class="fig">${fig}</div>` : ''}<div class="who">${esc(r.nickname)}</div></div><div class="msg">${esc(r.message)}</div>${Guestbook.isMine(r.id) ? `<button type="button" class="del" data-id="${r.id}" aria-label="내 글 삭제" title="삭제"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>` : ''}</article>`; }).join('')
+    list.innerHTML = rows.map(r => { const fig = F.svg(r.avatar, 96); return `<article class="note${PINNED.includes(r.id) ? ' pinned' : ''}">${PINNED.includes(r.id) ? '<span class="pin" aria-label="고정된 글"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.6 2.4a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4l-.9.9a1 1 0 0 1-1.1.2l-.6-.3-3.5 3.5.4 2.6a1 1 0 0 1-.3.9l-1 1a1 1 0 0 1-1.4 0l-3-3-4.9 4.9a.8.8 0 1 1-1.1-1.1l4.9-4.9-3-3a1 1 0 0 1 0-1.4l1-1a1 1 0 0 1 .9-.3l2.6.4 3.5-3.5-.3-.6a1 1 0 0 1 .2-1.1z"/></svg></span>' : ''}<div class="head">${fig ? `<div class="fig">${fig}</div>` : ''}<div class="who">${esc(r.nickname)}</div></div><div class="msg">${esc(r.message)}</div>${Guestbook.isMine(r.id) ? `<button type="button" class="del" data-id="${r.id}" aria-label="내 글 삭제" title="삭제"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>` : ''}</article>`; }).join('')
       || '<p class="muted">아직 글이 없어요. 첫 번째로 남겨 주세요!</p>';
   } catch (e) { state.textContent = '글을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'; }
 }

@@ -289,6 +289,7 @@ const PROJECTS = ALL_WORKS.map((w, orig) => ({ w, orig })).filter(({ w }) => (!K
   size: w.size || 1,                     // Product: display size of the centre photo (1 = normal)
   lid: w.lid || null,                    // 3D: a case whose lid opens (works-data lid: its hinge in model units) — gets an "Open it" button
   kitJoin: w.kitJoin || null,            // 3D: kit pieces (by number) that are one panel in the real thing — they come apart together
+  turn: w.turn || 0,                     // 3D: degrees the work starts turned (the vase shows its side)
   pour: w.pour || null,                  // 3D: the vase's mouth (model units) — gets a "Water it" button
   flame: w.flame || null,                // 3D: a lighter's nozzle (model units) — its first model gets a "Light it" button
   title: w.title,
@@ -624,7 +625,7 @@ const waterMat = new THREE.MeshStandardMaterial({ color: 0x9cc8f2, metalness: 0,
 function addPour(group, pour) {
   const { c, s } = group.userData.xf;
   const flower = group.children.filter(m => m.geometry.userData.flower);
-  const M = new THREE.Vector3(...pour.mouth).sub(c).multiplyScalar(s), R = pour.r * s;
+  const M = new THREE.Vector3(...pour.mouth).applyAxisAngle(new THREE.Vector3(0, 1, 0), group.userData.xf.turn || 0).sub(c).multiplyScalar(s), R = pour.r * s;
   const H = HERO_R * 3, rs = R * .8;
   const geo = new THREE.CylinderGeometry(rs, rs * .82, H, 28, 40, true);
   geo.translate(0, H / 2, 0);
@@ -1228,6 +1229,7 @@ function slotObject(it, k) {
       try { obj = await loadModel(it.model); }
       catch (e) { console.warn(`could not load ${it.model} — using a temporary object`, e); }
     }
+    if (obj && it.turn) obj.rotation.y = it.turn * Math.PI / 180;   // the thumbnail shows the same side
     return framed(obj || TEMP_OBJECTS[k % TEMP_OBJECTS.length](), k, it.size);
   })());
   return slotCache.get(k);
@@ -1400,7 +1402,9 @@ function subjectFor(it, k) {
       try { obj = await loadModel(it.model); }
       catch (e) { console.warn(`could not load ${it.model} — using a temporary object`, e); }
     }
+    if (obj && it.turn) obj.rotation.y = it.turn * Math.PI / 180;   // a work that looks best from another side starts turned to it
     const sub = toSubject(obj || TEMP_OBJECTS[k % TEMP_OBJECTS.length](), it.size);
+    sub.userData.xf.turn = obj && it.turn ? it.turn * Math.PI / 180 : 0;
     if (obj && it.flame) addFlame(sub, it.flame);
     if (obj && it.lid) addLid(sub, it.lid);
     if (obj && it.pour) addPour(sub, it.pour);
@@ -1642,7 +1646,7 @@ if (IS_PRODUCT) (() => {
     const s = ITEMS.length;
     ITEMS.push({
       title: p.title, info: p.info, project: pi, idx: ii + 1, total: perProject[pi], src: '', model: p.models[ii] || '',
-      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null, pour: ii === 0 ? p.pour : null, lid: ii === 0 ? p.lid : null, kitJoin: ii === 0 ? p.kitJoin : null,
+      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null, pour: ii === 0 ? p.pour : null, turn: ii === 0 ? p.turn : 0, lid: ii === 0 ? p.lid : null, kitJoin: ii === 0 ? p.kitJoin : null,
       letter: String.fromCharCode(65 + pi), num: String(s + 1).padStart(2, '0'), k: s,
     });
   } });
