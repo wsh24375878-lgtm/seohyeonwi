@@ -23,7 +23,9 @@ button:disabled{opacity:.35;cursor:default}
 .note{border:1px solid #e7e7e7;border-radius:18px;padding:18px 20px;background:#fafafa}
 .note .who{font-size:15px;margin-bottom:10px}
 .note .msg{font-size:18px;line-height:1.35;letter-spacing:-.02em;white-space:pre-wrap;overflow-wrap:anywhere}
-.note .when{font-size:12px;color:#8c8c8c;margin-top:12px}
+.note .when{font-size:12px;color:#8c8c8c;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.note .del{all:unset;cursor:pointer;font-size:12px;color:#8c8c8c;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.note .del:hover{color:#050505}
 @media (max-width:700px){
   .page{padding:64px 14px 40px}
   .intro{width:100%}
@@ -53,7 +55,7 @@ button:disabled{opacity:.35;cursor:default}
 </header>
 
 <main class="page">
-  <h1 class="intro">방명록을 남겨 주세요.<br><span class="muted">닉네임을 정하고 한마디 — 남긴 글은 첫 페이지에 둥실둥실 떠다녀요.</span></h1>
+  <h1 class="intro">방명록을 남겨 주세요.<br><span class="muted">닉네임을 정하고 한마디 — 내가 남긴 글은 이 기기에서 언제든 지울 수 있어요.</span></h1>
 
   <form id="gbForm" autocomplete="off">
     <div>
@@ -85,7 +87,8 @@ async function load() {
   if (!Guestbook.ready()) { state.textContent = '방명록 준비 중이에요. 곧 열릴게요!'; send.disabled = true; return; }
   try {
     const rows = await Guestbook.list(200);
-    list.innerHTML = rows.map(r => `<article class="note"><div class="who">${esc(r.nickname)}</div><div class="msg">${esc(r.message)}</div><div class="when">${when(r.created_at)}</div></article>`).join('')
+    // only the writer sees "Delete" on their own messages (their browser keeps each message's secret key)
+    list.innerHTML = rows.map(r => `<article class="note"><div class="who">${esc(r.nickname)}</div><div class="msg">${esc(r.message)}</div><div class="when"><span>${when(r.created_at)}</span>${Guestbook.isMine(r.id) ? `<button type="button" class="del" data-id="${r.id}">삭제</button>` : ''}</div></article>`).join('')
       || '<p class="muted">아직 글이 없어요. 첫 번째로 남겨 주세요!</p>';
   } catch (e) { state.textContent = '글을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'; }
 }
@@ -102,6 +105,16 @@ $('gbForm').addEventListener('submit', async e => {
     load();
   } catch (e) { state.textContent = '남기지 못했어요. 잠시 후 다시 시도해 주세요.'; }
   send.disabled = false;
+});
+list.addEventListener('click', async e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  if (!confirm('이 글을 지울까요? 지우면 되돌릴 수 없어요.')) return;
+  b.disabled = true;
+  try {
+    const ok = await Guestbook.remove(Number(b.dataset.id));
+    state.textContent = ok ? '지웠어요.' : '지우지 못했어요.';
+    load();
+  } catch (err) { state.textContent = '지우지 못했어요. 잠시 후 다시 시도해 주세요.'; b.disabled = false; }
 });
 load();
 </script>
