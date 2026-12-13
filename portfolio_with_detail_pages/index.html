@@ -1071,6 +1071,8 @@ function setSubject(obj) {
   // every work arrives facing front, upright: no leftover drag turn or mouse lean from the one before
   viewY = viewX = viewVY = viewVX = 0;
   if (obj !== mesh) rx = ry = 0;
+  // …and at its own size: no zoom (wheel / pinch) carried over from the work before
+  wheelAcc = 0; sc = 1; scV = 0; driftY = 0; driftV = 0;
   dropT.fill(-1);
   const co = obj.userData.caseOff;
   if (co) { co.t = co.target = 0; co.parts.forEach(m => m.position.set(0, 0, 0)); }
