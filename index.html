@@ -226,15 +226,19 @@ function animate(){
    const rect=letter.getBoundingClientRect();
    const centerX=rect.left+rect.width/2;
    const centerY=rect.top+rect.height/2;
-   const dx=centerX-mouse.x, dy=centerY-mouse.y;
-   const distance=Math.hypot(dx,dy);
    const radius=180;
-   if(distance<radius){
-     const force=Math.pow((radius-distance)/radius,1.5);
-     const angle=Math.atan2(dy,dx);
-     const push=force*PUSH;
-     states[i].vx+=Math.cos(angle)*push;
-     states[i].vy+=Math.sin(angle)*push;
+   // pushed away by the mouse, and by the floating guestbook button (window.gbRepel) the same way
+   for(const p of [mouse, window.gbRepel]){
+     if(!p) continue;
+     const dx=centerX-p.x, dy=centerY-p.y;
+     const distance=Math.hypot(dx,dy);
+     if(distance<radius){
+       const force=Math.pow((radius-distance)/radius,1.5);
+       const angle=Math.atan2(dy,dx);
+       const push=force*PUSH;
+       states[i].vx+=Math.cos(angle)*push;
+       states[i].vy+=Math.sin(angle)*push;
+     }
    }
    // the spring pulls toward the scattered spot while scattering, otherwise home
    states[i].vx+=-(states[i].x-states[i].sx*scatter)*SPRING;
@@ -255,36 +259,45 @@ const tickClock=()=>{
 };
 setInterval(tickClock,1000);
 </script>
-<!-- guestbook: one button drifts gently around the page; click it to open the guestbook -->
+<!-- guestbook: a small word drifts around the page in the site's own type; the letters it passes move aside, as they do for the mouse -->
 <style>
-.gb-fly{position:fixed;left:0;top:0;z-index:30;display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;
-  background:#050505;color:#fff;font:400 15px/1 Arial,Helvetica,sans-serif;text-decoration:none;white-space:nowrap;
-  box-shadow:0 10px 30px rgba(0,0,0,.18);will-change:transform;opacity:0;transition:opacity 1s ease,background .2s ease}
+.gb-fly{position:fixed;left:0;top:0;z-index:30;display:inline-flex;align-items:center;gap:9px;padding:8px 4px;
+  color:#050505;font:400 15px/1 Arial,Helvetica,sans-serif;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;
+  will-change:transform;opacity:0;transition:opacity 1.2s ease}
 .gb-fly.on{opacity:1}
-.gb-fly:hover{background:#2a2a2a}
-.gb-fly .dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:gbPulse 1.6s ease-in-out infinite}
-@keyframes gbPulse{0%,100%{opacity:1}50%{opacity:.25}}
-@media (max-width:700px){.gb-fly{font-size:13px;padding:10px 14px}}
+.gb-fly .orb{width:14px;height:14px;border-radius:50%;background:#050505;flex:none;transition:transform .35s cubic-bezier(.33,1,.68,1)}
+.gb-fly .lbl{position:relative}
+.gb-fly .lbl::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.33,1,.68,1)}
+.gb-fly .arr{color:#8c8c8c;transition:transform .35s cubic-bezier(.33,1,.68,1),color .2s ease}
+.gb-fly:hover .orb{transform:scale(1.6)}
+.gb-fly:hover .lbl::after{transform:scaleX(1)}
+.gb-fly:hover .arr{transform:translate(2px,-2px);color:#050505}
+@media (max-width:700px){.gb-fly{font-size:12px;gap:7px}.gb-fly .orb{width:11px;height:11px}}
 </style>
-<a class="gb-fly" id="gbFly" href="guestbook.html"><span class="dot" aria-hidden="true"></span>Guestbook ✎</a>
+<a class="gb-fly" id="gbFly" href="guestbook.html"><span class="orb" aria-hidden="true"></span><span class="lbl">Guestbook</span><span class="arr" aria-hidden="true">↗</span></a>
 <script>
 (() => {
   const el = document.getElementById('gbFly');
+  const orb = el.querySelector('.orb');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let x = innerWidth * .62, y = innerHeight * .58, vx = .55, vy = -.4, ph = 0, hover = false, last = performance.now();
+  let x = innerWidth * .55, y = innerHeight * .62, vx = .5, vy = -.38, ph = 0, hover = false, last = performance.now();
   el.addEventListener('mouseenter', () => hover = true);
   el.addEventListener('mouseleave', () => hover = false);
   setTimeout(() => el.classList.add('on'), 600);
+  window.gbRepel = { x: -9999, y: -9999 };
   (function fly(now) {
     const dt = Math.min((now - last) / 16.67, 3); last = now;
-    const w = el.offsetWidth, h = el.offsetHeight, pad = 16, top = 70;
+    const w = el.offsetWidth, h = el.offsetHeight, pad = 14, top = 40, bottom = 56;
     if (!still && !hover) {
-      x += vx * dt; y += vy * dt; ph += .03 * dt;
+      x += vx * dt; y += vy * dt; ph += .025 * dt;
       if (x < pad) { x = pad; vx = Math.abs(vx); } else if (x > innerWidth - w - pad) { x = innerWidth - w - pad; vx = -Math.abs(vx); }
-      if (y < top) { y = top; vy = Math.abs(vy); } else if (y > innerHeight - h - pad) { y = innerHeight - h - pad; vy = -Math.abs(vy); }
+      if (y < top) { y = top; vy = Math.abs(vy); } else if (y > innerHeight - h - bottom) { y = innerHeight - h - bottom; vy = -Math.abs(vy); }
     }
-    // a slow bob and sway on top of the drift: "둥실둥실"
-    el.style.transform = `translate3d(${x}px,${y + Math.sin(ph) * 10}px,0) rotate(${Math.sin(ph * .7) * 4}deg)`;
+    const by = y + Math.sin(ph) * 9;   // a slow bob on top of the drift
+    el.style.transform = `translate3d(${x}px,${by}px,0)`;
+    // the dot is what pushes the letters (same strength and reach as the mouse)
+    const r = orb.getBoundingClientRect();
+    window.gbRepel.x = r.left + r.width / 2; window.gbRepel.y = r.top + r.height / 2;
     requestAnimationFrame(fly);
   })(last);
 })();
