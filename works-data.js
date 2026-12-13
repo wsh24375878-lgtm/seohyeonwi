@@ -44,20 +44,15 @@ window.OTHER_WORKS = {
       // 3D: "airpod max salple.obj" (ZBrush export of final bone airpod mas.ztl), simplified to 180k triangles / 4.3 MB
       // 2nd slot: "뼈 에어팟 맥스.3dm" (Rhino, April 2025), meshes as saved, 190k triangles / 3.4 MB
       models: ['models/object/alien-case-airpods-max.glb', 'models/object/alien-case-airpods-max-2.glb'] },
-    // furniture — 3D files rebuilt from the product photos (bent black tube + black panels)
     { title: 'Curve Chair', type: 'Furniture · Chair', year: '2022',
       desc: 'One bent iron tube draws the whole chair — a stepped backrest, a curl at the arm and a triangle at the foot — around a glossy black seat. Opaque acrylic and iron, 71 × 53 × 74 cm.',
-      images: ['images/object/tube-chair/01.jpg', 'images/object/tube-chair/02.jpg'],
-      models: ['models/object/tube-chair.glb', 'models/object/tube-chair.glb'] },
+      images: ['images/object/tube-chair/01.jpg', 'images/object/tube-chair/02.jpg'], },
     { title: 'Empty Container', type: 'Furniture · Side Table', year: '2022',
       desc: 'Two offset black tops held by a single bent tube — a leaning leg, a looping base and a short post stepping down between the tiers. Opaque acrylic and iron, made with iron banding, 30 × 24 × 30 cm.',
-      images: ['01', '02', '03'].map(n => `images/object/side-table/${n}.jpg`),
-      models: ['models/object/side-table.glb', 'models/object/side-table.glb', 'models/object/side-table.glb'] },
+      images: ['01', '02', '03'].map(n => `images/object/side-table/${n}.jpg`), },
     { title: 'Glass Paperweight', type: 'Glass · Paperweight', year: '2025',
       desc: 'A clear glass block holding a snowy forest — two thin grooves cross near one corner like a window frame, so the scene reads as a view through a window.',
-      images: ['01', '02', '03'].map(n => `images/object/glass-paperweight/${n}.jpg`),
-      // every photo slot in the strip shows the same 3D block
-      models: ['models/object/glass-paperweight.glb', 'models/object/glass-paperweight.glb', 'models/object/glass-paperweight.glb'] },
+      images: ['01', '02', '03'].map(n => `images/object/glass-paperweight/${n}.jpg`), },
     { title: 'Fw2 Logo', type: '3D · Logo', year: '2024',
       desc: 'The FromW2 blackletter monogram — F, w and 2 stacked into one mark — rendered as a cut metal sign: dark brushed faces on polished silver edges.',
       images: ['images/object/fw2-logo/01.jpg'] },

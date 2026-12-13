@@ -1179,15 +1179,9 @@ if (IS_PRODUCT) (() => {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- items ---------- */
-  // at least 8 slots in the strip, one object each. Projects are dealt out in turn
-  // (5 projects → the first 3 get a second slot); with more than 8 projects every project still gets one.
-  // Product: one slot per product (no repeats)
-  const SLOTS = !PROJECTS.length ? 0 : IS_PRODUCT ? PROJECTS.length : Math.max(8, PROJECTS.length);
-  // a work with several different models (e.g. Bone Case — Phone: vase + 16 Pro) gets a slot for each of them,
-  // dealt out in later rounds, so the second model shows up later in the strip
-  const perProject = PROJECTS.map((p, pi) => Math.max(
-    Math.floor(SLOTS / PROJECTS.length) + (pi < SLOTS % PROJECTS.length ? 1 : 0),
-    IS_PRODUCT ? 0 : new Set(p.models.filter(Boolean)).size));
+  // Product: one slot per product. 3D: only real 3D files — one slot per distinct model of a work
+  // (e.g. Bone Case — Phone: vase + 16 Pro), dealt out in later rounds; works without a model stay out
+  const perProject = PROJECTS.map(p => IS_PRODUCT ? 1 : new Set(p.models.filter(Boolean)).size);
   const ITEMS = [];
   for (let ii = 0; ii < Math.max(0, ...perProject); ii++) PROJECTS.forEach((p, pi) => {
     if (ii >= perProject[pi]) return;
