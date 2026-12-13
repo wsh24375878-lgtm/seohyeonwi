@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guestbook — SEOHYEON WI™</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:#050505;font-family:Arial,Helvetica,sans-serif;font-weight:400}
+a{color:inherit;text-decoration:none}
+.page{padding:54px 24px 48px;max-width:1400px}
+.intro{font-size:clamp(26px,3.25vw,56px);line-height:1.05;letter-spacing:-.04em;margin:0 0 40px;width:min(65vw,1080px);font-weight:400}
+.muted{color:#8c8c8c}
+form{display:grid;grid-template-columns:minmax(140px,1fr) 4fr auto;gap:18px 24px;align-items:end;border-top:1px solid #050505;padding:20px 0 24px;border-bottom:1px solid #e7e7e7}
+label{font-size:15px;color:#8c8c8c;display:block;margin-bottom:8px}
+input,textarea{width:100%;border:0;border-bottom:1px solid #050505;font:inherit;font-size:clamp(18px,1.6vw,26px);letter-spacing:-.02em;padding:6px 0;background:none;color:#050505;outline:none;resize:none}
+textarea{height:2.6em}
+button{font:inherit;font-size:15px;border:1px solid #050505;background:#050505;color:#fff;padding:12px 22px;cursor:pointer;border-radius:999px}
+button:disabled{opacity:.35;cursor:default}
+.count{font-size:12px;color:#8c8c8c;margin-top:6px;text-align:right}
+.state{font-size:15px;min-height:1.2em;margin:14px 0 30px;color:#8c8c8c}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.note{border:1px solid #e7e7e7;border-radius:18px;padding:18px 20px;background:#fafafa}
+.note .who{font-size:15px;margin-bottom:10px}
+.note .msg{font-size:18px;line-height:1.35;letter-spacing:-.02em;white-space:pre-wrap;overflow-wrap:anywhere}
+.note .when{font-size:12px;color:#8c8c8c;margin-top:12px}
+@media (max-width:700px){
+  .page{padding:64px 14px 40px}
+  .intro{width:100%}
+  form{grid-template-columns:1fr}
+  button{justify-self:start}
+}
+</style>
+<link rel="stylesheet" href="site-nav.css">
+<link rel="stylesheet" href="site-cursor.css">
+<script src="site-lang.js"></script>
+</head>
+<body>
+<header class="site-top">
+  <a class="site-name" href="index.html">SEOHYEON WI™</a>
+  <nav class="site-cats" aria-label="Work categories">
+    <a href="fashion.html">Fashion</a>
+    <a href="portfolio_with_detail_pages/index.html">3D</a>
+    <a href="portfolio_with_detail_pages/index.html?cat=product">Product</a>
+    <a href="graphic.html">Graphic</a>
+    <a href="seohyeon_wi_projects_interactive_v2.html">Archive</a>
+  </nav>
+  <nav class="site-info" aria-label="About and contact">
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="guestbook.html" class="is-active" aria-current="page">Guestbook</a>
+  </nav>
+</header>
+
+<main class="page">
+  <h1 class="intro">방명록을 남겨 주세요.<br><span class="muted">닉네임을 정하고 한마디 — 남긴 글은 첫 페이지에 둥실둥실 떠다녀요.</span></h1>
+
+  <form id="gbForm" autocomplete="off">
+    <div>
+      <label for="gbName">Nickname</label>
+      <input id="gbName" maxlength="20" required placeholder="닉네임">
+    </div>
+    <div>
+      <label for="gbMsg">Message</label>
+      <textarea id="gbMsg" maxlength="300" required placeholder="하고 싶은 말"></textarea>
+      <div class="count"><span id="gbCount">0</span> / 300</div>
+    </div>
+    <button type="submit" id="gbSend">남기기</button>
+  </form>
+  <p class="state" id="gbState" aria-live="polite"></p>
+
+  <section class="list" id="gbList" aria-label="Messages"></section>
+</main>
+
+<script src="guestbook-config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const name = $('gbName'), msg = $('gbMsg'), send = $('gbSend'), state = $('gbState'), list = $('gbList');
+name.value = localStorage.getItem('gbNickname') || '';
+msg.addEventListener('input', () => { $('gbCount').textContent = msg.value.length; });
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const when = t => new Date(t).toLocaleString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+async function load() {
+  if (!Guestbook.ready()) { state.textContent = '방명록 준비 중이에요. 곧 열릴게요!'; send.disabled = true; return; }
+  try {
+    const rows = await Guestbook.list(200);
+    list.innerHTML = rows.map(r => `<article class="note"><div class="who">${esc(r.nickname)}</div><div class="msg">${esc(r.message)}</div><div class="when">${when(r.created_at)}</div></article>`).join('')
+      || '<p class="muted">아직 글이 없어요. 첫 번째로 남겨 주세요!</p>';
+  } catch (e) { state.textContent = '글을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'; }
+}
+$('gbForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const n = name.value.trim(), m = msg.value.trim();
+  if (!n || !m) return;
+  send.disabled = true; state.textContent = '남기는 중…';
+  try {
+    await Guestbook.add(n, m);
+    localStorage.setItem('gbNickname', n);
+    msg.value = ''; $('gbCount').textContent = 0;
+    state.textContent = '남겼어요. 고마워요!';
+    load();
+  } catch (e) { state.textContent = '남기지 못했어요. 잠시 후 다시 시도해 주세요.'; }
+  send.disabled = false;
+});
+load();
+</script>
+<script src="site-cursor.js"></script>
+</body>
+</html>
