@@ -425,7 +425,7 @@ material.onBeforeCompile = shader => {
       float facing = smoothstep(0.0, .6, dot(normal, toF));          // only where the surface looks at the flame
       float fall = 1.0 / (1.0 + pow(dF / uWarmR, 2.0) * 3.0);        // nearer is brighter
       float k = clamp(uWarm * facing * fall, 0.0, 1.0);
-      outgoingLight = mix(outgoingLight, outgoingLight * uWarmCol * 1.15, k * .9) + uWarmCol * k * .22;
+      outgoingLight = mix(outgoingLight, outgoingLight * uWarmCol * 1.1, k * .55) + uWarmCol * k * .1;
     }
     #include <opaque_fragment>`);
   material.userData.shader = shader;
@@ -784,7 +784,7 @@ function warmCase(on, n) {
   }
   if (!chrome || !on) return;
   const f = subject.userData.flame;
-  if (!f.range) f.range = _wb.setFromObject(subject).getSize(_ws).length() * .45;
+  if (!f.range) f.range = _wb.setFromObject(subject).getSize(_ws).length() * .28;
   f.g.getWorldPosition(_wp);
   WARM_U.pos.value.copy(_wp.applyMatrix4(camera.matrixWorldInverse));
   WARM_U.range.value = f.range;
