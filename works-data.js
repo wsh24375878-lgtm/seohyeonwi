@@ -42,7 +42,7 @@ window.OTHER_WORKS = {
     { title: 'Alien Case — AirPods Max', type: '3D · Headphone Case', year: '2025',
       desc: 'An AirPods Max case built on the alien’s spine, holding function and form together. The body’s structure is exaggerated so it looks like a creature living on the device — a familiar yet strange form that blurs the line between the body and the object and gives a lifeless thing an organic life. Resin, finished by hand.',
       images: ['01', '02', '03', '04', '05'].map(n => `images/object/alien-airpods-max/${n}.jpg`),
-      // 3D: "airpod max salple.obj" (ZBrush export of final bone airpod mas.ztl), 180k triangles, on the AirPods Max (waiting for the finished symmetric model)
+      // 3D: "airpod max 최종버전.obj" (ZBrush, the finished case), 180k triangles, on the AirPods Max
       models: ['models/object/alien-case-airpods-max-worn.glb'] },
     { title: 'Ornament Tree', type: '3D · Ornament', year: '2025',
       desc: 'A flat-pack Christmas tree in deep red, slotted together from wavy panels on a black flower-shaped base — hung with hand-beaded hearts, crosses and baubles in crystal, pearl and gold. The domed cap with a ring that finishes each ornament is modelled in 3D, its surface carved with scrolling ornament.',
