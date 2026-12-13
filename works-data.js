@@ -42,7 +42,8 @@ window.OTHER_WORKS = {
       images: ['01', '02', '03', '04', '05'].map(n => `images/object/alien-airpods-max/${n}.jpg`),
       // 3D: "airpod max salple.obj" (ZBrush export of final bone airpod mas.ztl), simplified to 180k triangles / 4.3 MB
       // 2nd slot: "뼈 에어팟 맥스.3dm" (Rhino, April 2025), meshes as saved, 190k triangles / 3.4 MB
-      models: ['models/object/alien-case-airpods-max.glb', 'models/object/alien-case-airpods-max-2.glb'] },
+      // 3rd slot: "기성품 버전 에어팟 맥스.obj" (ZBrush, ready-made version), 100k triangles / 2.4 MB
+      models: ['models/object/alien-case-airpods-max.glb', 'models/object/alien-case-airpods-max-2.glb', 'models/object/alien-case-airpods-max-3.glb'] },
     { title: 'Curve Chair', type: 'Furniture · Chair', year: '2022',
       desc: 'One bent iron tube draws the whole chair — a stepped backrest, a curl at the arm and a triangle at the foot — around a glossy black seat. Opaque acrylic and iron, 71 × 53 × 74 cm.',
       images: ['images/object/tube-chair/01.jpg', 'images/object/tube-chair/02.jpg'], },
