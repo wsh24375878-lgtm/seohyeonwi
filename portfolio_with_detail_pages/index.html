@@ -115,6 +115,8 @@
   .sw-satin .sw-dot  { background: #a9a9a9; --glow: rgba(120,120,120,.5); }
   .sw-black .sw-dot  { background: #141414; --glow: rgba(0,0,0,.45); }
   .sw-glass .sw-dot  { background: #e9f1f5; --glow: rgba(140,185,210,.6); box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); }
+  .sw-original .sw-dot { background: conic-gradient(#6b1424 0 50%, #c9a45c 0 75%, #141414 0); --glow: rgba(140,40,60,.45); }
+  .sw[hidden] { display: none; }
   @media (max-width: 700px) { .mat-row { top: 70px; left: 50%; transform: translateX(-50%); gap: 12px; } .sw-dot { width: 22px; height: 22px; } }
   .p-kinds button:hover, .p-kinds button.is-active { color: #050505; }
   .p-kinds button.is-active { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
@@ -541,6 +543,28 @@ caseBtn.addEventListener('click', e => {
 });
 document.body.appendChild(caseBtn);
 const CASE_DUR = .9;
+/* "Take apart" button: only for a kit — the pieces fly apart, and back together */
+const KIT_APART = 'Take apart ✳', KIT_TOGETHER = 'Assemble ✳';
+const kitBtn = document.createElement('button');
+kitBtn.type = 'button'; kitBtn.className = 'fx-btn case-btn'; kitBtn.hidden = true; kitBtn.textContent = KIT_APART;
+kitBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  const k = subject.userData.kit; if (!k) return;
+  k.target = k.target ? 0 : 1;
+  kitBtn.textContent = k.target ? KIT_TOGETHER : KIT_APART;
+});
+document.body.appendChild(kitBtn);
+function kitStep(dt) {
+  const k = subject.userData.kit; if (!k || k.t === k.target) return;
+  k.t = k.target > k.t ? Math.min(k.target, k.t + dt / 1.2) : Math.max(k.target, k.t - dt / 1.2);
+  const e = easeInOutCubic(k.t);
+  k.parts.forEach(p => p.m.position.copy(p.off).multiplyScalar(e));
+}
+/* painted works (the tree) arrive in their own colours ("Original"); any other finish repaints them too */
+let paintOn = true;
+function applyPaint() {
+  subject.traverse(m => { if (m.userData && m.userData.paintMat) m.material = paintOn ? m.userData.paintMat : material; });
+}
 function caseStep(dt) {
   const co = subject.userData.caseOff; if (!co || co.t === co.target) return;
   co.t = co.target > co.t ? Math.min(co.target, co.t + dt / CASE_DUR) : Math.max(co.target, co.t - dt / CASE_DUR);
@@ -555,8 +579,16 @@ const FINISHES = {
   Black:  { color: 0x343434, metalness: .6, roughness: .2, env: 1.6 },   // a little lighter so the inner details still read
   Glass:  { color: 0xffffff, metalness: .05, roughness: 0, env: 1.6, opacity: .38 },
 };
+let curFinish = 'Chrome';
 function setFinish(name) {
+  if (name === 'Original') {
+    paintOn = true; applyPaint();
+    document.querySelectorAll('.mat-row button').forEach(x => x.classList.toggle('is-active', x.dataset.name === name));
+    return;
+  }
   const f = FINISHES[name]; if (!f) return;
+  curFinish = name;
+  if (paintOn) { paintOn = false; applyPaint(); }
   material.color.setHex(f.color); material.metalness = f.metalness; material.roughness = f.roughness;
   material.envMapIntensity = f.env;
   const glass = f.opacity !== undefined;
@@ -567,7 +599,7 @@ function setFinish(name) {
 {
   const row = document.createElement('nav');
   row.className = 'mat-row'; row.setAttribute('aria-label', 'Surface finish');
-  Object.keys(FINISHES).forEach(name => {
+  ['Original', ...Object.keys(FINISHES)].forEach(name => {
     const b = document.createElement('button');
     // a small round swatch that looks like the finish; its name shows on hover
     b.type = 'button'; b.className = 'sw sw-' + name.toLowerCase(); b.dataset.name = name;
@@ -577,6 +609,7 @@ function setFinish(name) {
   });
   document.querySelector('.site-top').after(row);
   setFinish('Chrome');
+  row.querySelector('.sw-original').hidden = true;   // only shown for painted works
 }
 
 /* mouse over the object's edge (where a click spins it): a small "spin" tag follows the cursor */
@@ -777,6 +810,7 @@ let time = 0, introT = 0;
 function tick() {
   const dt = Math.min(clock.getDelta(), .05);
   caseStep(dt);
+  kitStep(dt);
   time += dt;
 
   let spin = 0;
@@ -1007,6 +1041,8 @@ function toSubject(obj, size = 1) {
     const g = m.geometry.clone();
     g.applyMatrix4(m.matrixWorld);
     g.userData.own = ownLook(m) ? m.material : null;   // textured device: keep uv + its own material
+    g.userData.paint = isPaint(m);                                    // painted part: follows the finish picker unless "Original"
+    g.userData.kit = /_kit/i.test(m.name || '') || /_kit/i.test((m.parent && m.parent.name) || '');   // a piece of a kit (take apart / assemble)
     Object.keys(g.attributes).forEach(n => { if (n !== 'position' && n !== 'normal' && !(g.userData.own && n === 'uv')) g.deleteAttribute(n); });
     if (!g.attributes.normal) g.computeVertexNormals();
     g.userData.device = isDevice(m);
@@ -1021,8 +1057,23 @@ function toSubject(obj, size = 1) {
     g.translate(-sph.center.x, -sph.center.y, -sph.center.z);
     g.scale(s, s, s);
     g.computeBoundingSphere();
-    group.add(new THREE.Mesh(g, g.userData.own || (g.userData.device ? deviceMat : material)));   // same chrome + water-drop material as the first object; the device stays matte
+    const mm = new THREE.Mesh(g, g.userData.own || (g.userData.device ? deviceMat : material));   // same chrome + water-drop material as the first object; the device stays matte
+    if (g.userData.paint) mm.userData.paintMat = g.userData.own;
+    group.add(mm);
   });
+  // a kit (e.g. the flat-pack Ornament Tree): every piece can fly apart from the centre and come back together
+  const kitParts = group.children.filter(m => m.geometry.userData.kit);
+  if (kitParts.length > 2) {
+    const all = new THREE.Box3().setFromObject(group), size = all.getSize(new THREE.Vector3()).length();
+    group.userData.kit = { t: 0, target: 0, parts: kitParts.map(m => {
+      m.geometry.computeBoundingBox();
+      const c = m.geometry.boundingBox.getCenter(new THREE.Vector3());
+      const radial = new THREE.Vector3(c.x, 0, c.z);
+      const off = radial.clone().multiplyScalar(1.6).add(new THREE.Vector3(0, c.y * .7, 0));
+      if (radial.length() > 1e-6) off.add(radial.normalize().multiplyScalar(size * .08));   // a little extra so the pieces clear each other
+      return { m, off };
+    }) };
+  }
   // a case with its device inside: the device can slide out and vanish, leaving the designed case alone to look at
   // (the "Case only" button), and slide back in
   const caseParts = group.children.filter(m => !m.geometry.userData.device);
@@ -1082,6 +1133,16 @@ function setSubject(obj) {
   const co = obj.userData.caseOff;
   if (co) { co.t = co.target = 0; co.parts.forEach(m => { m.position.set(0, 0, 0); m.visible = true; }); }
   caseBtn.hidden = !co; caseBtn.textContent = CASE_ONLY;
+  const kit = obj.userData.kit;
+  if (kit) { kit.t = kit.target = 0; kit.parts.forEach(p => p.m.position.set(0, 0, 0)); }
+  kitBtn.hidden = !kit; kitBtn.textContent = KIT_APART;
+  // each work arrives in its own look: painted parts in their colours
+  let painted = false; obj.traverse(m => { if (m.userData && m.userData.paintMat) painted = true; });
+  paintOn = true; applyPaint();
+  const orig = document.querySelector('.mat-row .sw-original');
+  if (orig) orig.hidden = !painted;
+  document.querySelectorAll('.mat-row button').forEach(x => x.classList.toggle('is-active',
+    painted ? x.dataset.name === 'Original' : x.dataset.name === curFinish));
   // (no size pop on arrival — works keep the same size while switching)
 }
 let subjectToken = 0, lastWorkK = null, prefetchTimer = 0;
