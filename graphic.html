@@ -19,7 +19,7 @@ a{color:inherit;text-decoration:none}
 /* card sizes after hirotos.com/projects: a strip of cropped cards in three shapes repeating every 8 —
    landscape (1,3,7), portrait (2,4,6,8) and wide (5), centred on one line. Sizes scale with the screen
    and stop at a minimum on phones. */
-.page{--card-tall:max(196px,min(18.2vw,calc(205.4px + 6.37vw)))}
+.page{--card-tall:max(232px,min(21.5vw,calc(242px + 7.5vw)))}
 .gallery{position:absolute;left:0;right:0;top:calc(50% - var(--card-tall) / 2 - 20px);height:calc(var(--card-tall) + 40px);overflow:hidden;z-index:4}
 .track{position:absolute;left:-90px;top:20px;height:var(--card-tall);display:flex;align-items:center;gap:clamp(14px,2.1vw,32px);width:max-content;will-change:transform}
 .card{flex:0 0 auto;position:relative;overflow:hidden;background:#ebebeb;
@@ -36,6 +36,10 @@ a{color:inherit;text-decoration:none}
 .card:hover .art{transform:scale(1.055)}
 .art img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;-webkit-user-drag:none}
 .card-label{z-index:1;background:#fff;padding:3px 5px}
+/* two sizes only: every tall card is the same big 0.72 box, every wide card the same smaller 1.5 box (filled, centred) */
+.track .card.is-tall{height:var(--card-tall)!important;aspect-ratio:.72}
+.track .card.is-wide{height:calc(var(--card-tall) * .56)!important;aspect-ratio:1.5}
+.track .card.is-tall .art img,.track .card.is-wide .art img{object-fit:cover}
 .card[data-slot="1"]{animation:floatA 6.6s ease-in-out infinite}
 .card[data-slot="2"]{animation:floatB 7.4s ease-in-out infinite}
 .card[data-slot="3"]{animation:floatC 6.9s ease-in-out infinite}
@@ -134,7 +138,12 @@ for (let i = 0; POSTERS.length && i < POSTERS.length * SETS; i++) {
   card.setAttribute('aria-label', `View ${work.title}`);
   card.innerHTML = `<div class="art"><img src="${src}" alt=""></div><span class="card-label">${work.title}</span>`;
   const img = card.querySelector('img');
-  const fit = () => img.naturalWidth && card.style.setProperty('--ar', img.naturalWidth / img.naturalHeight);
+  const fit = () => {
+    if (!img.naturalWidth) return;
+    const ar = img.naturalWidth / img.naturalHeight;
+    card.style.setProperty('--ar', ar);
+    card.classList.add(ar > 1.05 ? 'is-wide' : 'is-tall');
+  };
   img.complete ? fit() : img.addEventListener('load', fit);
   track.appendChild(card);
 }
