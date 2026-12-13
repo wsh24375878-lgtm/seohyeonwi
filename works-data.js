@@ -23,10 +23,11 @@ window.OTHER_WORKS = {
       desc: 'A living-design project, "Reconstructing fear into techwear." The fear in the film Alien is not just a parasite but the fear of what we cannot know — like the future, unseen one step ahead. Instead of avoiding it, the alien’s design is taken apart and rebuilt into objects you carry every day, so the fear becomes something you can hold. Sketched, modelled to the millimetre in Rhino and ZBrush to fit real devices, printed in resin, filled and hand-sanded, then lit and photographed.',
       images: ['images/object/reconstructing-fear/01.jpg', 'images/object/reconstructing-fear/02.jpg'] },
     { title: 'Bone Case — Phone', type: '3D · Phone Case', year: '2025',
-      desc: 'The organic bone structure seen in the alien, turned into a phone case. The motif is hard bone, but because a phone lives in the hand, the form is finished in soft, organic curves. Sketch (left) and model (right).',
+      desc: 'The organic bone structure seen in the alien, turned into a phone case. The motif is hard bone, but because a phone lives in the hand, the form is finished in soft, organic curves. Sketch (left) and model (right). Phone model in 3D: “iPhone 16 Pro White Titanium” by EV_car2013 (Sketchfab), CC BY 4.0.',
       images: ['images/object/bone-case-phone/01.jpg', 'images/object/bone-case-phone/02.jpg'],
       // 3D: vase + flower + stamen from "화병 작업 stl" (Metal Living Design, 2025-1), simplified to a 5 MB .glb
-      // 2nd slot: "귀여운 16pro" (iPhone 16 Pro bone case, big cute bones), simplified to 160k triangles / 3.8 MB
+      // 2nd slot: "귀여운 16pro" (iPhone 16 Pro bone case, big cute bones), simplified to 160k triangles, with a textured
+      // iPhone 16 Pro inside (sketchfab.com/3d-models/iphone-16-pro-white-titanium-d4f1ae79c6344e97855b5bd3893b2b12, CC BY 4.0)
       models: ['models/object/vase.glb', 'models/object/bone-case-16pro.glb'] },
     { title: 'Bone Case — Lighter', type: '3D · Lighter Case', year: '2025', size: .7,   // 3D shown at 70% so it reads about as big as the vase
       desc: 'The same alien bone structure applied to a lighter case. To keep it light, the inside is hollowed out while the outer form stays intact. Sketch and model.',
