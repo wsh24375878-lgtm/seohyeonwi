@@ -247,11 +247,12 @@ window.OTHER_WORKS = {
       desc: 'A 2025 poster calendar in two editions, Columbine and Iris — flowers floating on black, styled into everyday spaces.',
       images: ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'].map(n => `images/graphic/wall-calendar/${n}.jpg`),
       // posters = the calendars cropped to the print itself (no white margin / caption) so they fill their card
-      posters: ['images/graphic/wall-calendar/poster-09.jpg', 'images/graphic/wall-calendar/poster-10.jpg'] },
+      // + 06 (landscape: the calendar laid on a café table) so the strip mixes wide cards in with the tall ones
+      posters: ['images/graphic/wall-calendar/poster-09.jpg', 'images/graphic/wall-calendar/06.jpg'] },
     { title: 'Phone Booth Aquarium', type: 'Poster · Phone Case', year: '2025',
       desc: '"From W2 sells fantasy" — goldfish drifting through an old phone booth, made into a poster, phone cases and AirPods cases.',
       images: ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14'].map(n => `images/graphic/phone-booth/${n}.jpg`),
-      posters: ['images/graphic/phone-booth/poster-01.jpg'] },
+      posters: ['images/graphic/phone-booth/poster-01.jpg', 'images/graphic/phone-booth/03.jpg'] },   // 03 = wide shot of the poster beside a real phone booth
     { title: 'Columbine', type: 'Phone Case', year: '2025',
       desc: 'A blue columbine on glossy black, carried over from the calendar onto phone cases.',
       images: ['01', '02', '03', '04', '05'].map(n => `images/graphic/columbine/${n}.jpg`) },
@@ -288,11 +289,11 @@ window.OTHER_WORKS = {
     { title: 'October Wallpapers — Sea', type: 'Phone Wallpaper', year: '2024',
       desc: '10월 배경화면 — free phone wallpapers of jellyfish, goldfish, waves and sky reflected on still water. "Be the sea for me."',
       images: Array.from({ length: 12 }, (_, i) => `images/graphic/wallpaper-sea/${String(i + 1).padStart(2, '0')}.jpg`),
-      posters: ['images/graphic/wallpaper-sea/poster-set.jpg'] },   // one card: 01, 03, 04, 11 in a 2×2 grid; clicking opens all 12
+      posters: ['images/graphic/wallpaper-sea/poster-set.jpg'] },   // one wide card: 01, 03, 04, 11 overlapping at staggered heights; clicking opens all 12
     { title: 'October Wallpapers — Dessert', type: 'Phone Wallpaper', year: '2024',
       desc: '10월 배경화면 — jellies, pudding and soda floats on soft pastel backgrounds, made as free phone wallpapers.',
       images: ['01', '02', '03', '04', '05'].map(n => `images/graphic/wallpaper-dessert/${n}.jpg`),
-      posters: ['images/graphic/wallpaper-dessert/poster-set.jpg'] },   // one card: 01–04 in a 2×2 grid; clicking opens all 5
+      posters: ['images/graphic/wallpaper-dessert/poster-set.jpg'] },   // one wide card: 01–03 overlapping at staggered heights; clicking opens all 5
     { title: 'Mutant Collection', type: 'Poster · FromW2', year: '2021',
       desc: '突然變異 — a FromW2 poster for the Mutant Collection, January 2021: an inverted blue rose and pale butterflies with a short manifesto — "Don\'t be afraid to be different from others."',
       images: ['images/graphic/mutant-collection/01.jpg'],
