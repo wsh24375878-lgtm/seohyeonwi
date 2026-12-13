@@ -280,7 +280,7 @@ window.OTHER_WORKS = {
     { title: 'October Wallpapers — Sea', type: 'Phone Wallpaper', year: '2024',
       desc: '10월 배경화면 — free phone wallpapers of jellyfish, goldfish, waves and sky reflected on still water. "Be the sea for me."',
       images: Array.from({ length: 12 }, (_, i) => `images/graphic/wallpaper-sea/${String(i + 1).padStart(2, '0')}.jpg`),
-      posters: ['01', '03', '04', '11'].map(n => `images/graphic/wallpaper-sea/${n}.jpg`) },
+      posters: ['images/graphic/wallpaper-sea/poster-set.jpg'] },   // one card: 01, 03, 04, 11 side by side; clicking opens all 12
     { title: 'October Wallpapers — Dessert', type: 'Phone Wallpaper', year: '2024',
       desc: '10월 배경화면 — jellies, pudding and soda floats on soft pastel backgrounds, made as free phone wallpapers.',
       images: ['01', '02', '03', '04', '05'].map(n => `images/graphic/wallpaper-dessert/${n}.jpg`),
