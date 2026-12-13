@@ -269,9 +269,9 @@ window.OTHER_WORKS = {
       images: ['images/graphic/annual-planner/01.jpg'],
       posters: ['images/graphic/annual-planner/01.jpg'] },
     { title: 'CIRCULATION', type: 'Exhibition Poster', year: '2022',
-      desc: 'Poster and catalogue cover for CIRCULATION (순환), the 30th graduation exhibition of SSWU Fashion Industry — light refracting over fabric, with the title rolling across the sheet like a loop that keeps returning. Gaon Gallery, June 16–19, 2022.',
-      // 01 = exhibition poster (cover); 02 = the catalogue cover
-      images: ['images/graphic/circulation/01.jpg', 'images/graphic/circulation/02.jpg'],
+      desc: 'Poster and catalogue cover for CIRCULATION (순환), the 30th graduation exhibition of SSWU Fashion Industry — light refracting over fabric, with the title rolling across the sheet like a loop that keeps returning. Gaon Gallery, June 16–19, 2022. Also shown: two earlier poster drafts — the title coiling through the dark, and a light, airy version ringed by an orbit.',
+      // 01 = exhibition poster (cover); 02 = the catalogue cover; 03, 04 = poster drafts 2 and 3
+      images: ['images/graphic/circulation/01.jpg', 'images/graphic/circulation/02.jpg', 'images/graphic/circulation/03.jpg', 'images/graphic/circulation/04.jpg'],
       posters: ['images/graphic/circulation/01.jpg'] },
     { title: 'Piece of Cake', type: 'Exhibition Poster', year: '2025',
       desc: 'Graduation exhibition poster, feed and sticker design — 24 works gathering into one cake.',
