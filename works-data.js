@@ -273,7 +273,7 @@ window.OTHER_WORKS = {
       desc: 'Graduation exhibition poster, feed and sticker design — 24 works gathering into one cake.',
       // 01 = poster (original file); 04–05 = feed graphics; 02–03 = the Instagram feed grids (cut from screenshots, white made transparent)
       images: ['01.jpg', '04.jpg', '05.jpg', '02.png', '03.png'].map(f => `images/graphic/piece-of-cake/${f}`),
-      posters: ['images/graphic/piece-of-cake/poster-wide.jpg'] },   // one wide card: the poster between the two feed graphics; clicking opens all 5
+      posters: ['images/graphic/piece-of-cake/poster-wide2.jpg'] },   // one wide card: the poster between the two feed graphics; clicking opens all 5
     // phone case posters (Love glass bumper, flower epoxy, retro epoxy, Ftendo) — one work; the Graphic main page
     // shows just two of them (Love Beta and Retro Epoxy "Wish"), the rest are in the detail page
     { title: 'Phone Case Posters', type: 'Poster · Phone Case · FromW2', year: '2024',
@@ -288,11 +288,11 @@ window.OTHER_WORKS = {
     { title: 'October Wallpapers — Sea', type: 'Phone Wallpaper', year: '2024',
       desc: '10월 배경화면 — free phone wallpapers of jellyfish, goldfish, waves and sky reflected on still water. "Be the sea for me."',
       images: Array.from({ length: 12 }, (_, i) => `images/graphic/wallpaper-sea/${String(i + 1).padStart(2, '0')}.jpg`),
-      posters: ['images/graphic/wallpaper-sea/poster-wide.jpg'] },   // one wide card: 01, 03, 04, 11 overlapping at staggered heights; clicking opens all 12
+      posters: ['images/graphic/wallpaper-sea/poster-wide2.jpg'] },   // one wide card: 01, 03, 04, 11 overlapping at staggered heights; clicking opens all 12
     { title: 'October Wallpapers — Dessert', type: 'Phone Wallpaper', year: '2024',
       desc: '10월 배경화면 — jellies, pudding and soda floats on soft pastel backgrounds, made as free phone wallpapers.',
       images: ['01', '02', '03', '04', '05'].map(n => `images/graphic/wallpaper-dessert/${n}.jpg`),
-      posters: ['images/graphic/wallpaper-dessert/poster-wide.jpg'] },   // one wide card: 01–03 overlapping at staggered heights; clicking opens all 5
+      posters: ['images/graphic/wallpaper-dessert/poster-wide2.jpg'] },   // one wide card: 01–03 overlapping at staggered heights; clicking opens all 5
     { title: 'Mutant Collection', type: 'Poster · FromW2', year: '2021',
       desc: '突然變異 — a FromW2 poster for the Mutant Collection, January 2021: an inverted blue rose and pale butterflies with a short manifesto — "Don\'t be afraid to be different from others."',
       images: ['images/graphic/mutant-collection/01.jpg'],
