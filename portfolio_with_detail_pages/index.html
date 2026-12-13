@@ -288,6 +288,7 @@ const PROJECTS = ALL_WORKS.map((w, orig) => ({ w, orig })).filter(({ w }) => (!K
   orig,
   size: w.size || 1,                     // Product: display size of the centre photo (1 = normal)
   lid: w.lid || null,                    // 3D: a case whose lid opens (works-data lid: its hinge in model units) — gets an "Open it" button
+  kitStay: w.kitStay || null,            // 3D: kit pieces (by number) that stay together on "Take apart"
   flame: w.flame || null,                // 3D: a lighter's nozzle (model units) — its first model gets a "Light it" button
   title: w.title,
   info: [w.type, w.year].filter(Boolean).join(', '),
@@ -1282,6 +1283,8 @@ function subjectFor(it, k) {
     const sub = toSubject(obj || TEMP_OBJECTS[k % TEMP_OBJECTS.length](), it.size);
     if (obj && it.flame) addFlame(sub, it.flame);
     if (obj && it.lid) addLid(sub, it.lid);
+    // pieces that are one in the real thing (the tree's body on its legs) don't come apart
+    if (sub.userData.kit && it.kitStay) sub.userData.kit.parts = sub.userData.kit.parts.filter(p => !it.kitStay.includes(p.m.geometry.userData.kit));
     return warm(sub);
   })());
   return subjectCache.get(k);
@@ -1516,7 +1519,7 @@ if (IS_PRODUCT) (() => {
     const s = ITEMS.length;
     ITEMS.push({
       title: p.title, info: p.info, project: pi, idx: ii + 1, total: perProject[pi], src: '', model: p.models[ii] || '',
-      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null, lid: ii === 0 ? p.lid : null,
+      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null, lid: ii === 0 ? p.lid : null, kitStay: ii === 0 ? p.kitStay : null,
       letter: String.fromCharCode(65 + pi), num: String(s + 1).padStart(2, '0'), k: s,
     });
   } });
