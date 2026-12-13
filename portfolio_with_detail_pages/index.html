@@ -533,13 +533,15 @@ function playEffect() {
 /* "Case only" button: only for a case shown with its device — the device slides out and vanishes so the designed case
    can be seen on its own; pressed again, the device slides back in */
 const CASE_ONLY = 'Case only ↗', WITH_DEVICE = 'With device ↙';
+// a piece that fits onto something (the ornament dome): it arrives alone, and the button brings its ornament in
+const ON_ORNAMENT = 'On the ornament ↙', DOME_ONLY = 'Dome only ↗';
 const caseBtn = document.createElement('button');
 caseBtn.type = 'button'; caseBtn.className = 'fx-btn case-btn'; caseBtn.hidden = true; caseBtn.textContent = CASE_ONLY;
 caseBtn.addEventListener('click', e => {
   e.stopPropagation();
   const co = subject.userData.caseOff; if (!co) return;
   co.target = co.target ? 0 : 1;
-  caseBtn.textContent = co.target ? WITH_DEVICE : CASE_ONLY;
+  caseBtn.textContent = co.attach ? (co.target ? ON_ORNAMENT : DOME_ONLY) : (co.target ? WITH_DEVICE : CASE_ONLY);
 });
 document.body.appendChild(caseBtn);
 const CASE_DUR = .9;
@@ -1047,11 +1049,13 @@ function toSubject(obj, size = 1) {
     g.userData.kit = km ? (km[1] || m.uuid) : null;
     Object.keys(g.attributes).forEach(n => { if (n !== 'position' && n !== 'normal' && !(g.userData.own && n === 'uv')) g.deleteAttribute(n); });
     if (!g.attributes.normal) g.computeVertexNormals();
-    g.userData.device = isDevice(m);
+    g.userData.attach = /attach/i.test(m.name || '') || /attach/i.test((m.parent && m.parent.name) || '');
+    g.userData.device = isDevice(m) || g.userData.attach;
     geos.push(g);
   });
   const box = new THREE.Box3();
-  geos.forEach(g => { g.computeBoundingBox(); box.union(g.boundingBox); });
+  // framed on the work itself: a piece it attaches to (shown only on request) doesn't shrink it
+  geos.forEach(g => { g.computeBoundingBox(); if (!g.userData.attach) box.union(g.boundingBox); });
   const sph = box.getBoundingSphere(new THREE.Sphere());
   const s = HERO_R * 2.0 * size / (sph.radius || 1);     // starts at the bigger, zoomed-in size; size = the work's own scale (works-data)
   const group = new THREE.Group();
@@ -1096,7 +1100,8 @@ function toSubject(obj, size = 1) {
     const ax = ['x', 'y', 'z'].reduce((a, b) => Math.abs(d[b]) > Math.abs(d[a]) ? b : a);
     const dir = new THREE.Vector3(); dir[ax] = Math.sign(d[ax]) || 1;
     const size = db.getSize(new THREE.Vector3()).add(cb.getSize(new THREE.Vector3()));
-    group.userData.caseOff = { parts: devParts, dir, dist: size[ax] * 1.1, t: 0, target: 0 };
+    const attach = devParts.some(m => m.geometry.userData.attach);
+    group.userData.caseOff = { parts: devParts, dir, dist: size[ax] * 1.1, t: 0, target: 0, attach };
   }
   return group;
 }
@@ -1140,8 +1145,12 @@ function setSubject(obj) {
   wheelAcc = 0; sc = 1; scV = 0; driftY = 0; driftV = 0;
   dropT.fill(-1);
   const co = obj.userData.caseOff;
-  if (co) { co.t = co.target = 0; co.parts.forEach(m => { m.position.set(0, 0, 0); m.visible = true; }); }
-  caseBtn.hidden = !co; caseBtn.textContent = CASE_ONLY;
+  if (co) {
+    co.t = co.target = co.attach ? 1 : 0;   // an attachment starts away (hidden); a device starts inside its case
+    const k = co.t * co.dist;
+    co.parts.forEach(m => { m.position.copy(co.dir).multiplyScalar(k); m.visible = co.t < 1; });
+  }
+  caseBtn.hidden = !co; caseBtn.textContent = co && co.attach ? ON_ORNAMENT : CASE_ONLY;
   const kit = obj.userData.kit;
   if (kit) { kit.t = kit.target = 0; kit.parts.forEach(p => p.m.position.set(0, 0, 0)); }
   kitBtn.hidden = !kit; kitBtn.textContent = KIT_APART;
