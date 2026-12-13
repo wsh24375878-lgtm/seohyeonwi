@@ -98,7 +98,10 @@
   .fx-btn { position: fixed; z-index: 7; right: var(--pad); top: calc(50% + 46px); padding: 0; border: 0; background: none;
     font: 400 15px/1.3 Arial, Helvetica, sans-serif; color: #8c8c8c; cursor: pointer; transition: color .2s ease; }
   .fx-btn:hover { color: #050505; }
-  @media (max-width: 700px) { .fx-btn { top: auto; right: 14px; bottom: calc(18px + 56px + 44px + env(safe-area-inset-bottom)); font-size: 12px; } }
+  .fx-btn.case-btn { top: calc(50% + 74px); }
+  .fx-btn[hidden] { display: none; }
+  @media (max-width: 700px) { .fx-btn { top: auto; right: 14px; bottom: calc(18px + 56px + 44px + env(safe-area-inset-bottom)); font-size: 12px; }
+    .fx-btn.case-btn { top: auto; bottom: calc(18px + 56px + 66px + env(safe-area-inset-bottom)); } }
   /* 3D: finish picker under the menu (same place as the Product kind row) — plain flat squares in the finish's colour, no words.
      The chosen one is "lit": full strength with a soft glow; the others are dimmed. No size change. */
   .mat-row { position: fixed; z-index: 99; top: 49px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; }
@@ -525,12 +528,29 @@ function playEffect() {
   b.addEventListener('click', e => { e.stopPropagation(); playEffect(); });
   document.body.appendChild(b);
 }
+/* "Case off / on" button: only for a case shown with its device — the case slides off the device, and back on */
+const caseBtn = document.createElement('button');
+caseBtn.type = 'button'; caseBtn.className = 'fx-btn case-btn'; caseBtn.hidden = true; caseBtn.textContent = 'Case off ↗';
+caseBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  const co = subject.userData.caseOff; if (!co) return;
+  co.target = co.target ? 0 : 1;
+  caseBtn.textContent = co.target ? 'Case on ↙' : 'Case off ↗';
+});
+document.body.appendChild(caseBtn);
+const CASE_DUR = .9;
+function caseStep(dt) {
+  const co = subject.userData.caseOff; if (!co || co.t === co.target) return;
+  co.t = co.target > co.t ? Math.min(co.target, co.t + dt / CASE_DUR) : Math.max(co.target, co.t - dt / CASE_DUR);
+  const k = easeInOutCubic(co.t) * co.dist;
+  co.parts.forEach(m => m.position.copy(co.dir).multiplyScalar(k));
+}
 
 /* surface: see the objects in other finishes (the main view only; the strip thumbnails stay chrome) */
 const FINISHES = {
   Chrome: { color: 0xffffff, metalness: 1, roughness: 0, env: 1.2 },
   Satin:  { color: 0xf2f2f2, metalness: 1, roughness: .32, env: 1.1 },
-  Black:  { color: 0x141414, metalness: .6, roughness: .18, env: 1.2 },
+  Black:  { color: 0x343434, metalness: .6, roughness: .2, env: 1.6 },   // a little lighter so the inner details still read
   Glass:  { color: 0xffffff, metalness: .05, roughness: 0, env: 1.6, opacity: .38 },
 };
 function setFinish(name) {
@@ -754,6 +774,7 @@ const clock = new THREE.Clock();
 let time = 0, introT = 0;
 function tick() {
   const dt = Math.min(clock.getDelta(), .05);
+  caseStep(dt);
   time += dt;
 
   let spin = 0;
@@ -996,6 +1017,20 @@ function toSubject(obj, size = 1) {
     g.computeBoundingSphere();
     group.add(new THREE.Mesh(g, g.userData.own || (g.userData.device ? deviceMat : material)));   // same chrome + water-drop material as the first object; the device stays matte
   });
+  // a case with its device inside: the case can be slid off and back on (the "Case off / on" button)
+  const caseParts = group.children.filter(m => !m.geometry.userData.device);
+  const devParts = group.children.filter(m => m.geometry.userData.device);
+  if (caseParts.length && devParts.length) {
+    const cb = new THREE.Box3(), db = new THREE.Box3();
+    caseParts.forEach(m => cb.union(m.geometry.boundingBox || (m.geometry.computeBoundingBox(), m.geometry.boundingBox)));
+    devParts.forEach(m => db.union(m.geometry.boundingBox || (m.geometry.computeBoundingBox(), m.geometry.boundingBox)));
+    // slide away from the device: from the device's centre toward the case's centre, along the axis where they differ most
+    const d = cb.getCenter(new THREE.Vector3()).sub(db.getCenter(new THREE.Vector3()));
+    const ax = ['x', 'y', 'z'].reduce((a, b) => Math.abs(d[b]) > Math.abs(d[a]) ? b : a);
+    const dir = new THREE.Vector3(); dir[ax] = Math.sign(d[ax]) || 1;
+    const size = db.getSize(new THREE.Vector3());
+    group.userData.caseOff = { parts: caseParts, dir, dist: size[ax] * 1.05 + cb.getSize(new THREE.Vector3())[ax] * .15, t: 0, target: 0 };
+  }
   return group;
 }
 const subjectCache = new Map();
@@ -1032,6 +1067,9 @@ function setSubject(obj) {
   holder.add(obj);
   ripT = -1;
   dropT.fill(-1);
+  const co = obj.userData.caseOff;
+  if (co) { co.t = co.target = 0; co.parts.forEach(m => m.position.set(0, 0, 0)); }
+  caseBtn.hidden = !co; caseBtn.textContent = 'Case off ↗';
   // (no size pop on arrival — works keep the same size while switching)
 }
 let subjectToken = 0, lastWorkK = null, prefetchTimer = 0;
