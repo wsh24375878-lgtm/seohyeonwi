@@ -38,7 +38,10 @@ window.OTHER_WORKS = {
       images: ['images/object/bone-case-airpods/01.jpg', 'images/object/bone-case-airpods/02.jpg'] },
     { title: 'Alien Case — AirPods Max', type: '3D · Headphone Case', year: '2025',
       desc: 'An AirPods Max case built on the alien’s spine, holding function and form together. The body’s structure is exaggerated so it looks like a creature living on the device — a familiar yet strange form that blurs the line between the body and the object and gives a lifeless thing an organic life. Resin, finished by hand.',
-      images: ['01', '02', '03', '04', '05'].map(n => `images/object/alien-airpods-max/${n}.jpg`) },    // furniture — 3D files rebuilt from the product photos (bent black tube + black panels)
+      images: ['01', '02', '03', '04', '05'].map(n => `images/object/alien-airpods-max/${n}.jpg`),
+      // 3D: "airpod max salple.obj" (ZBrush export of final bone airpod mas.ztl), simplified to 180k triangles / 4.3 MB
+      models: ['models/object/alien-case-airpods-max.glb'] },
+    // furniture — 3D files rebuilt from the product photos (bent black tube + black panels)
     { title: 'Curve Chair', type: 'Furniture · Chair', year: '2022',
       desc: 'One bent iron tube draws the whole chair — a stepped backrest, a curl at the arm and a triangle at the foot — around a glossy black seat. Opaque acrylic and iron, 71 × 53 × 74 cm.',
       images: ['images/object/tube-chair/01.jpg', 'images/object/tube-chair/02.jpg'],
