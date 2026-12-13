@@ -756,11 +756,11 @@ function flameStep(dt) {
   // the flame's warm light on the chrome case: a soft yellow tint and glow that flickers with it
   warmCase(on, n); f.warm = true;
 }
-const WARM_TINT = new THREE.Color(1, .84, .6), WARM_GLOW = new THREE.Color(1, .6, .28), _wc = new THREE.Color();
+const WARM_TINT = new THREE.Color(1, .74, .4), WARM_GLOW = new THREE.Color(1, .6, .28), _wc = new THREE.Color();
 function warmCase(on, n) {
   const base = FINISHES[curFinish] || FINISHES.Chrome;
-  material.color.copy(_wc.setHex(base.color)).lerp(WARM_TINT, on * .42);
-  material.emissive.copy(WARM_GLOW).multiplyScalar(on * (.07 + n * .012));
+  material.color.copy(_wc.setHex(base.color)).lerp(WARM_TINT, on * (.82 + n * .05));
+  material.emissive.copy(WARM_GLOW).multiplyScalar(on * (.16 + n * .03));
 }
 function kitStep(dt) {
   const k = subject.userData.kit; if (!k || k.t === k.target) return;
@@ -1350,7 +1350,7 @@ const subjectCache = new Map();
 function addFlame(group, at) {
   const { c, s } = group.userData.xf;
   const pos = new THREE.Vector3(...at).applyAxisAngle(new THREE.Vector3(0, 1, 0), group.userData.xf.turn || 0).sub(c).multiplyScalar(s);
-  const host = group.children.find(m => m.geometry.userData.device) || group;
+  const host = group.children.find(m => m.geometry.userData.device && !m.geometry.userData.button) || group;
   const box = new THREE.Box3().setFromObject(group), h = box.getSize(new THREE.Vector3()).y * .42;
   const g = makeFlame(h); g.position.copy(pos); g.position.y -= h * .06;   // its base just inside the nozzle
   host.add(g);

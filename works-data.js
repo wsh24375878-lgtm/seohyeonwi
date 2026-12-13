@@ -38,14 +38,14 @@ window.OTHER_WORKS = {
       desc: 'The same alien bone structure applied to a lighter case. To keep it light, the inside is hollowed out while the outer form stays intact. Sketch and model.',
       images: ['images/object/bone-case-lighter/01.jpg', 'images/object/bone-case-lighter/02.jpg'],
       // 3D: "라이터 케이스.obj" (ZBrush, June 2025), 150k triangles / 3.6 MB
-      flame: [-2.2, 8.15, -4.2],   // the lighter's nozzle (model units): the 3D view can light it
+      flame: [-3.0, 7.97, -4.2],   // the lighter's nozzle (model units): the 3D view can light it
       models: ['models/object/bone-case-lighter-front.glb'] },
     { title: 'Bone Case — Lighter (First Design)', type: '3D · Lighter Case', year: '2025', size: .7,
       desc: 'An earlier take on the lighter case — the alien’s vertebrae climbing one side of the lighter.',
       images: [],
       // 3D: "_2550049_Lighter1_4.stl" (ZBrush), 11M triangles simplified to 150k, its pieces as they are in the file
       turn: 180,   // the 3D view starts on the lighter's front
-      flame: [0.0262, 0.3491, 0.0386],   // the lighter's nozzle (model units): the 3D view can light it
+      flame: [0.0514, 0.3358, 0.0384],   // the lighter's nozzle (model units): the 3D view can light it
       models: ['models/object/bone-case-lighter-first.glb'] },
     { title: 'Bone Case — AirPods', type: '3D · AirPods Case', year: '2025',
       desc: 'The alien’s figure is close to human but subtly foreign — the uncanny valley. A human spine is taken apart and recombined so that the familiar and the unsettling sit together in one AirPods case. Sketch and model. AirPods Pro model in 3D: “Air Pods Pro” by bashoot (Sketchfab), CC BY 4.0.',
