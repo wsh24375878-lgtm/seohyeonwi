@@ -3,15 +3,17 @@
    The anon key is meant to be public; the table's row-level-security rules (guestbook.sql)
    only let visitors read messages and add new ones — not change or delete them. */
 window.GUESTBOOK = {
-  url: '',   // e.g. 'https://abcdefgh.supabase.co'
-  key: '',   // the anon public key
+  url: 'https://qfbbmarzbpawixdjznuc.supabase.co',
+  key: 'sb_publishable_MA6vq7xN0GFLaOhSEe2gkw_JLrRH-5c',   // publishable (public) key — safe in a web page
 };
 
 /* tiny client: list the latest messages, add one */
 window.Guestbook = (() => {
   const cfg = () => window.GUESTBOOK || {};
   const ready = () => !!(cfg().url && cfg().key);
-  const headers = () => ({ apikey: cfg().key, Authorization: `Bearer ${cfg().key}`, 'Content-Type': 'application/json' });
+  // a new publishable key (sb_publishable_…) goes in apikey only; an old anon JWT (eyJ…) also as a Bearer token
+  const headers = () => Object.assign({ apikey: cfg().key, 'Content-Type': 'application/json' },
+    /^eyJ/.test(cfg().key) ? { Authorization: `Bearer ${cfg().key}` } : {});
   async function list(limit = 60) {
     if (!ready()) return [];
     const r = await fetch(`${cfg().url}/rest/v1/guestbook?select=nickname,message,created_at&order=created_at.desc&limit=${limit}`, { headers: headers() });
