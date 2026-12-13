@@ -927,7 +927,7 @@ async function loadModel(url) {
 }
 
 // centre and size an object for the 4:5 frame; the pivot is what turns
-function framed(obj, k) {
+function framed(obj, k, size = 1) {
   const wrap = new THREE.Group(), pivot = new THREE.Group(), tilt = new THREE.Group();
   tilt.add(obj); pivot.add(tilt); wrap.add(pivot);
   tilt.rotation.set(.3 + (k % 3) * .22, 0, (k % 2 ? -.18 : .12));   // each slot leans a little differently
@@ -935,7 +935,7 @@ function framed(obj, k) {
   const sphere = new THREE.Box3().setFromObject(tilt).getBoundingSphere(new THREE.Sphere());
   tilt.position.sub(sphere.center);
   const visH = 2 * snapCam.position.z * Math.tan(THREE.MathUtils.degToRad(snapCam.fov / 2)), visW = visH * snapCam.aspect;
-  wrap.scale.setScalar(Math.min(visW, visH) * .36 / sphere.radius);
+  wrap.scale.setScalar(Math.min(visW, visH) * .36 * size / sphere.radius);
   return { wrap, pivot, spin0: k * .85 };
 }
 
@@ -947,7 +947,7 @@ function slotObject(it, k) {
       try { obj = await loadModel(it.model); }
       catch (e) { console.warn(`could not load ${it.model} — using a temporary object`, e); }
     }
-    return framed(obj || TEMP_OBJECTS[k % TEMP_OBJECTS.length](), k);
+    return framed(obj || TEMP_OBJECTS[k % TEMP_OBJECTS.length](), k, it.size);
   })());
   return slotCache.get(k);
 }
@@ -966,7 +966,7 @@ function snapshot(slot, k) {
 
 /* the hovered / open work: its object takes the first object's place in the main view (white background),
    so it follows the mouse, turns by drag, zooms with the wheel and drops a water drop on click — no auto-turning */
-function toSubject(obj) {
+function toSubject(obj, size = 1) {
   obj.updateMatrixWorld(true);
   const geos = [];
   obj.traverse(m => {
@@ -980,7 +980,7 @@ function toSubject(obj) {
   const box = new THREE.Box3();
   geos.forEach(g => { g.computeBoundingBox(); box.union(g.boundingBox); });
   const sph = box.getBoundingSphere(new THREE.Sphere());
-  const s = HERO_R * 2.0 / (sph.radius || 1);     // starts at the bigger, zoomed-in size
+  const s = HERO_R * 2.0 * size / (sph.radius || 1);     // starts at the bigger, zoomed-in size; size = the work's own scale (works-data)
   const group = new THREE.Group();
   geos.forEach(g => {
     g.translate(-sph.center.x, -sph.center.y, -sph.center.z);
@@ -998,7 +998,7 @@ function subjectFor(it, k) {
       try { obj = await loadModel(it.model); }
       catch (e) { console.warn(`could not load ${it.model} — using a temporary object`, e); }
     }
-    return warm(toSubject(obj || TEMP_OBJECTS[k % TEMP_OBJECTS.length]()));
+    return warm(toSubject(obj || TEMP_OBJECTS[k % TEMP_OBJECTS.length](), it.size));
   })());
   return subjectCache.get(k);
 }
