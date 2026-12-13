@@ -15,6 +15,9 @@
    - images 에 경로를 적으면 실제 이미지가 쓰이고,
      비워두면('') 회색 임시 이미지가 표시됩니다.
    ========================================================= */
+// the 3D page's strip opens in this order (by model file name); every other model follows in its usual order
+window.STRIP_ORDER_3D = ['vase', 'alien-case-airpods-max', 'bone-case-airpods-pro', 'bone-case-lighter', 'bone-case-16pro'];
+
 window.OTHER_WORKS = {
   // Living Design — "Reconstructing fear into techwear." (3D / resin, June 2025)
   object: [

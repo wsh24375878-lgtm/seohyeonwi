@@ -571,40 +571,67 @@ flameBtn.addEventListener('click', e => {
   flameBtn.textContent = f.target ? PUT_OUT : LIGHT_IT;
 });
 document.body.appendChild(flameBtn);
+const FLAME_VS = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const FLAME_NOISE = `
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+  float fbm(vec2 p) { return noise(p) * .55 + noise(p * 2.1 + 3.7) * .3 + noise(p * 4.3 + 7.1) * .15; }`;
+// the flame itself: a soft teardrop that wavers — pale yellow-white heart, warm orange skin, a little blue at the root
+const FLAME_FS = `uniform float uTime, uOn; varying vec2 vUv;` + FLAME_NOISE + `
+  void main() {
+    float y = vUv.y;
+    float sway = (fbm(vec2(y * 2.2 - uTime * 1.9, uTime * .6)) - .5) * .32 * y * y;
+    float x = vUv.x - .5 - sway;
+    float w = .3 * pow(clamp(y * 5.0, 0.0, 1.0), .55) * pow(1.0 - y, .75);
+    float n = fbm(vec2(vUv.x * 5.0, y * 4.0 - uTime * 3.4));
+    float d = abs(x) / max(w, 1e-3) + (n - .5) * .45 * y;
+    float body = smoothstep(1.0, .45, d) * smoothstep(1.0, .62, y + (n - .5) * .25);
+    float heart = smoothstep(.75, .05, d) * smoothstep(.78, .2, y);
+    vec3 skin = mix(vec3(.93, .33, .07), vec3(1.0, .63, .2), smoothstep(1.0, .45, d));
+    vec3 col = mix(skin, vec3(1.0, .9, .58), heart);
+    float root = smoothstep(.24, .02, y);
+    col = mix(col, vec3(.22, .42, 1.0), root * smoothstep(.15, .9, d) * .85);
+    float a = body * mix(.62, 1.0, heart) * (1.0 - root * .35);
+    gl_FragColor = vec4(col, a * uOn);
+  }`;
+// a faint warm glow around it, as a flame tints the air
+const GLOW_FS = `uniform float uTime, uOn; varying vec2 vUv;` + FLAME_NOISE + `
+  void main() {
+    vec2 p = (vUv - .5) * vec2(1.0, .8);
+    float r = length(p) * 2.0;
+    float f = .85 + .15 * noise(vec2(uTime * 6.0, 1.3));
+    gl_FragColor = vec4(1.0, .62, .25, exp(-r * r * 3.6) * smoothstep(1.0, .55, r) * .17 * f * uOn);   // gone well before the edge: no square
+  }`;
 function makeFlame(h) {
-  // a teardrop turned on a lathe: round at the base, drawn up to a point
-  const drop = (w, ht, n = 28) => {
-    const pts = [];
-    for (let i = 0; i <= n; i++) {
-      const t = i / n, y = t * ht;
-      pts.push(new THREE.Vector2(w * Math.sin(Math.PI * Math.min(1, t * 1.6 + .02)) * Math.pow(1 - t, .55) * (t < .3 ? .55 + 1.5 * t : 1), y));
-    }
-    return new THREE.LatheGeometry(pts, 32);
-  };
-  const glow = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, toneMapped: false });   // plain blending: an additive glow vanishes on the white page
+  const uni = { uTime: { value: 0 }, uOn: { value: 0 } };
+  const mat = fs => new THREE.ShaderMaterial({ uniforms: uni, vertexShader: FLAME_VS, fragmentShader: fs, transparent: true, depthWrite: false });
   const g = new THREE.Group();
-  const outer = new THREE.Mesh(drop(h * .2, h), glow(0xff6a10, .55));
-  const mid = new THREE.Mesh(drop(h * .14, h * .72), glow(0xffb020, .75));
-  const core = new THREE.Mesh(drop(h * .07, h * .3), glow(0x3f7dff, .85));
-  mid.position.y = h * .02; core.position.y = h * .01;
-  [outer, mid, core].forEach(m => { m.renderOrder = 10; m.raycast = () => {}; g.add(m); });   // clicks and drops pass through the flame
-  const light = new THREE.PointLight(0xff9a3c, 0, h * 14, 1.6);
-  light.position.y = h * .45; g.add(light);
-  g.userData = { light, outer, mid };
-  g.visible = false; g.scale.setScalar(.001);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(h * 1.9, h * 1.9), mat(GLOW_FS));
+  glow.position.y = h * .42; glow.renderOrder = 9;
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(h * .62, h * 1.1), mat(FLAME_FS));
+  fl.position.y = h * .5; fl.renderOrder = 10;
+  [glow, fl].forEach(m => { m.raycast = () => {}; g.add(m); });   // clicks and drops pass through the flame
+  const light = new THREE.PointLight(0xff9440, 0, h * 14, 1.6);
+  light.position.y = h * .4; g.add(light);
+  g.userData = { light, uni };
+  g.visible = false;
   return g;
 }
+const _fq = new THREE.Quaternion();
 function flameStep(dt) {
   const f = subject.userData.flame; if (!f) return;
-  if (f.t !== f.target) f.t = f.target > f.t ? Math.min(1, f.t + dt / .25) : Math.max(0, f.t - dt / .35);
+  if (f.t !== f.target) f.t = f.target > f.t ? Math.min(1, f.t + dt / .3) : Math.max(0, f.t - dt / .4);
   const g = f.g, on = f.t;
   g.visible = on > 0;
   if (!on) return;
-  // flicker: a few out-of-step waves, so it never repeats too plainly
+  // always faces the camera, upright in the work's own frame
+  g.parent.getWorldQuaternion(_fq);
+  g.quaternion.copy(_fq.invert().multiply(camera.quaternion));
   const n = Math.sin(time * 13.1) * .5 + Math.sin(time * 7.3 + 1.7) * .35 + Math.sin(time * 23.7) * .15;
-  g.scale.set(on * (1 - n * .04), on * (1 + n * .09), on * (1 - n * .04));
-  g.rotation.z = Math.sin(time * 3.1) * .05 + n * .02;
-  g.userData.mid.scale.y = 1 + Math.sin(time * 17.9) * .06;
+  g.userData.uni.uTime.value = time;
+  g.userData.uni.uOn.value = on;
+  g.scale.set(.85 + on * .15, (.6 + on * .4) * (1 + n * .04), 1);
   g.userData.light.intensity = on * (2.2 + n * .5) * f.k;
 }
 function kitStep(dt) {
@@ -1415,6 +1442,12 @@ if (IS_PRODUCT) (() => {
       letter: String.fromCharCode(65 + pi), num: String(s + 1).padStart(2, '0'), k: s,
     });
   } });
+  // 3D: the strip opens in a set order (works-data STRIP_ORDER_3D, by model file name); the rest keep their order after
+  if (!IS_PRODUCT && window.STRIP_ORDER_3D) {
+    const rank = it => { const r = window.STRIP_ORDER_3D.findIndex(n => it.model.includes(n)); return r < 0 ? 999 : r; };
+    ITEMS.sort((a, b) => rank(a) - rank(b) || a.k - b.k);
+    ITEMS.forEach((it, s) => { it.k = s; it.num = String(s + 1).padStart(2, '0'); });
+  }
   // the strip thumb(s) of the work on show stay at full strength, the rest are faded
   const markCurrent = k => document.querySelectorAll('.carousel .thumb').forEach(t => t.classList.toggle('is-current', k != null && +t.dataset.i === k));
   const liveWork = it => { if (!it && !IS_PRODUCT) it = ITEMS[0] || null;   // 3D: no pebble any more — the first work (the vase) is home
