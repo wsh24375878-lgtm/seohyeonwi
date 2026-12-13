@@ -771,7 +771,7 @@ function flameStep(dt) {
   warmCase(on, n); f.warm = true;
 }
 const _wp = new THREE.Vector3(), _wb = new THREE.Box3(), _ws = new THREE.Vector3(), _wc = new THREE.Color();
-const WARM_TINT = new THREE.Color(1, .74, .4), WARM_GLOW = new THREE.Color(1, .6, .28);
+const WARM_TINT = new THREE.Color(1, .84, .6), WARM_GLOW = new THREE.Color(1, .6, .28);
 function warmCase(on, n) {
   // Chrome: a real point of warm light — only the faces turned to the flame, nearer ones brighter, the rest keep their shade.
   // The other finishes: the whole case takes a warm gold tint and glow.
@@ -779,8 +779,8 @@ function warmCase(on, n) {
   WARM_U.on.value = chrome ? on * (1 + n * .12) : 0;
   const base = FINISHES[curFinish] || FINISHES.Chrome;
   if (!chrome || !on) {
-    material.color.copy(_wc.setHex(base.color)).lerp(WARM_TINT, chrome ? 0 : on * (.82 + n * .05));
-    material.emissive.copy(WARM_GLOW).multiplyScalar(chrome ? 0 : on * (.16 + n * .03));
+    material.color.copy(_wc.setHex(base.color)).lerp(WARM_TINT, chrome ? 0 : on * .42);
+    material.emissive.copy(WARM_GLOW).multiplyScalar(chrome ? 0 : on * (.07 + n * .012));
   }
   if (!chrome || !on) return;
   const f = subject.userData.flame;
