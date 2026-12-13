@@ -273,7 +273,7 @@ window.OTHER_WORKS = {
       desc: 'Graduation exhibition poster, feed and sticker design — 24 works gathering into one cake.',
       // 01 = poster (original file); 04–05 = feed graphics; 02–03 = the Instagram feed grids (cut from screenshots, white made transparent)
       images: ['01.jpg', '04.jpg', '05.jpg', '02.png', '03.png'].map(f => `images/graphic/piece-of-cake/${f}`),
-      posters: ['01.jpg', '04.jpg', '05.jpg', '02.png', '03.png'].map(f => `images/graphic/piece-of-cake/${f}`) },
+      posters: ['images/graphic/piece-of-cake/poster-wide.jpg'] },   // one wide card: the poster between the two feed graphics; clicking opens all 5
     // phone case posters (Love glass bumper, flower epoxy, retro epoxy, Ftendo) — one work; the Graphic main page
     // shows just two of them (Love Beta and Retro Epoxy "Wish"), the rest are in the detail page
     { title: 'Phone Case Posters', type: 'Poster · Phone Case · FromW2', year: '2024',
