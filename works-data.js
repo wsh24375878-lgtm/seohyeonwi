@@ -26,10 +26,13 @@ window.OTHER_WORKS = {
       desc: 'The organic bone structure seen in the alien, turned into a phone case. The motif is hard bone, but because a phone lives in the hand, the form is finished in soft, organic curves. Sketch (left) and model (right).',
       images: ['images/object/bone-case-phone/01.jpg', 'images/object/bone-case-phone/02.jpg'],
       // 3D: vase + flower + stamen from "화병 작업 stl" (Metal Living Design, 2025-1), simplified to a 5 MB .glb
-      models: ['models/object/vase.glb'] },
+      // 2nd slot: "귀여운 16pro" (iPhone 16 Pro bone case, big cute bones), simplified to 160k triangles / 3.8 MB
+      models: ['models/object/vase.glb', 'models/object/bone-case-16pro.glb'] },
     { title: 'Bone Case — Lighter', type: '3D · Lighter Case', year: '2025',
       desc: 'The same alien bone structure applied to a lighter case. To keep it light, the inside is hollowed out while the outer form stays intact. Sketch and model.',
-      images: ['images/object/bone-case-lighter/01.jpg', 'images/object/bone-case-lighter/02.jpg'] },
+      images: ['images/object/bone-case-lighter/01.jpg', 'images/object/bone-case-lighter/02.jpg'],
+      // 3D: "final lighter case.obj" (ZBrush), simplified to 150k triangles / 3.6 MB
+      models: ['models/object/bone-case-lighter.glb', 'models/object/bone-case-lighter.glb'] },
     { title: 'Bone Case — AirPods', type: '3D · AirPods Case', year: '2025',
       desc: 'The alien’s figure is close to human but subtly foreign — the uncanny valley. A human spine is taken apart and recombined so that the familiar and the unsettling sit together in one AirPods case. Sketch and model.',
       images: ['images/object/bone-case-airpods/01.jpg', 'images/object/bone-case-airpods/02.jpg'] },
