@@ -895,7 +895,9 @@ const chromeFlat = chrome.clone(); chromeFlat.flatShading = true;
 const deviceMat = new THREE.MeshStandardMaterial({ color: 0xc9c9ce, metalness: 0, roughness: .6, envMapIntensity: .8 });
 const isDevice = m => /^device/i.test(m.name || '') || /^device/i.test((m.parent && m.parent.name) || '');
 // a device that comes with its own textures (e.g. the iPhone in Bone Case — Phone) keeps them, so it looks like the real thing
-const ownLook = m => isDevice(m) && m.material && !!(m.material.map || m.material.normalMap || m.material.emissiveMap);
+// parts named paint… (e.g. the Ornament Tree's red panels and black base) keep their painted colours too, whatever the finish
+const isPaint = m => /^paint/i.test(m.name || '') || /^paint/i.test((m.parent && m.parent.name) || '');
+const ownLook = m => !!m.material && (isPaint(m) || (isDevice(m) && !!(m.material.map || m.material.normalMap || m.material.emissiveMap)));
 const satin = chrome.clone(); satin.roughness = .22;
 
 // push the vertices of a geometry around with a function, then smooth the normals
