@@ -32,9 +32,8 @@ window.OTHER_WORKS = {
       desc: 'The same alien bone structure applied to a lighter case. To keep it light, the inside is hollowed out while the outer form stays intact. Sketch and model.',
       images: ['images/object/bone-case-lighter/01.jpg', 'images/object/bone-case-lighter/02.jpg'],
       // 3D: "final lighter case.obj" (ZBrush), simplified to 150k triangles / 3.6 MB;
-      // 2nd slot: "lighter case 2.obj" — the second, real-size design, 150k triangles / 3.6 MB
-      // 3rd slot: "라이터 케이스.obj" (ZBrush, June 2025), 150k triangles / 3.6 MB
-      models: ['models/object/bone-case-lighter.glb', 'models/object/bone-case-lighter-2.glb', 'models/object/bone-case-lighter-3.glb'] },
+      // 2nd slot: "라이터 케이스.obj" (ZBrush, June 2025), 150k triangles / 3.6 MB
+      models: ['models/object/bone-case-lighter.glb', 'models/object/bone-case-lighter-3.glb'] },
     { title: 'Bone Case — AirPods', type: '3D · AirPods Case', year: '2025',
       desc: 'The alien’s figure is close to human but subtly foreign — the uncanny valley. A human spine is taken apart and recombined so that the familiar and the unsettling sit together in one AirPods case. Sketch and model.',
       images: ['images/object/bone-case-airpods/01.jpg', 'images/object/bone-case-airpods/02.jpg'] },
