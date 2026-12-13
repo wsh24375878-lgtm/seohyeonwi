@@ -289,6 +289,7 @@ const PROJECTS = ALL_WORKS.map((w, orig) => ({ w, orig })).filter(({ w }) => (!K
   size: w.size || 1,                     // Product: display size of the centre photo (1 = normal)
   lid: w.lid || null,                    // 3D: a case whose lid opens (works-data lid: its hinge in model units) — gets an "Open it" button
   kitJoin: w.kitJoin || null,            // 3D: kit pieces (by number) that are one panel in the real thing — they come apart together
+  pour: w.pour || null,                  // 3D: the vase's mouth (model units) — gets a "Water it" button
   flame: w.flame || null,                // 3D: a lighter's nozzle (model units) — its first model gets a "Light it" button
   title: w.title,
   info: [w.type, w.year].filter(Boolean).join(', '),
@@ -585,6 +586,105 @@ lidBtn.addEventListener('click', e => {
   lidBtn.textContent = L.target ? CLOSE_IT : OPEN_IT;
 });
 document.body.appendChild(lidBtn);
+/* "Water it" button: only for the vase (works-data pour: its mouth in model units) — the flower lifts out, a thin stream
+   of water pours into the vase with a few splashing drops until it's full to the brim, and the flower goes back in */
+const WATER_IT = 'Water it 💧';
+const pourBtn = document.createElement('button');
+pourBtn.type = 'button'; pourBtn.className = 'fx-btn flame-btn'; pourBtn.hidden = true; pourBtn.textContent = WATER_IT;
+pourBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  const P = subject.userData.pour; if (!P || P.t >= 0) return;   // one pour at a time
+  P.t = 0;
+});
+document.body.appendChild(pourBtn);
+// the stream: a soft tube of pale water, streaks running down it, brighter at its edges, wobbling a little as it falls
+const STREAM_VS = `uniform float uTime, uK; varying vec2 vUv; varying vec3 vN, vV;
+  void main() {
+    vUv = uv;
+    vec3 p = position;
+    p.xz *= 1.0 + .14 * sin(p.y * uK + uTime * 23.0) * (1.0 - uv.y * .6);
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
+    gl_Position = projectionMatrix * mv;
+  }`;
+const STREAM_FS = () => `uniform float uTime, uHead, uTail; varying vec2 vUv; varying vec3 vN, vV;` + FLAME_NOISE + `
+  void main() {
+    float v = vUv.y;
+    if (v < 1.0 - uHead || v > 1.0 - uTail) discard;
+    float rim = 1.0 - abs(dot(vN, vV));
+    float streak = noise(vec2(vUv.x * 14.0, v * 26.0 + uTime * 16.0));
+    // on a white page water reads by its edges: soft sky-blue rims, a clearer middle with light running down it
+    vec3 col = mix(vec3(.86, .94, 1.0), vec3(.5, .7, .95), clamp(rim * 1.1, 0.0, 1.0));
+    col = mix(col, vec3(1.0), smoothstep(.55, .9, streak) * (1.0 - rim) * .7);
+    float a = clamp(.38 + rim * .55 + streak * .12, 0.0, .95);
+    a *= smoothstep(0.0, .03, v - (1.0 - uHead) + .001) * smoothstep(0.0, .03, (1.0 - uTail) - v + .001);   // soft ends
+    gl_FragColor = vec4(col, a);
+  }`;
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x9cc8f2, metalness: 0, roughness: .03, transparent: true, opacity: .85, envMapIntensity: 1.8 });
+function addPour(group, pour) {
+  const { c, s } = group.userData.xf;
+  const flower = group.children.filter(m => m.geometry.userData.flower);
+  const M = new THREE.Vector3(...pour.mouth).sub(c).multiplyScalar(s), R = pour.r * s;
+  const H = HERO_R * 3, rs = R * .8;
+  const geo = new THREE.CylinderGeometry(rs, rs * .82, H, 28, 40, true);
+  geo.translate(0, H / 2, 0);
+  const uni = { uTime: { value: 0 }, uHead: { value: 0 }, uTail: { value: 0 }, uK: { value: 1.4 / rs } };
+  const stream = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: uni, vertexShader: STREAM_VS, fragmentShader: STREAM_FS(), transparent: true, depthWrite: false }));
+  stream.position.copy(M); stream.renderOrder = 10; stream.visible = false;
+  const drops = [];
+  for (let i = 0; i < 18; i++) {
+    const d = new THREE.Mesh(new THREE.SphereGeometry(rs * (.4 + Math.random() * .45), 12, 10), waterMat);
+    d.visible = false; d.userData.v = new THREE.Vector3(); d.userData.born = -1;
+    drops.push(d);
+  }
+  const level = new THREE.Mesh(new THREE.CircleGeometry(R * .95, 40), waterMat);
+  level.rotation.x = -Math.PI / 2; level.visible = false;
+  [stream, level, ...drops].forEach(m => { m.raycast = () => {}; group.add(m); });
+  group.userData.pour = { flower, M, R, H, uni, stream, drops, level, t: -1, lift: HERO_R * 1.15, G: HERO_R * 6 };
+}
+function pourReset(P) {
+  P.t = -1; P.stream.visible = false; P.level.visible = false; P.drops.forEach(d => { d.visible = false; d.userData.born = -1; });
+  P.flower.forEach(m => { m.position.y = 0; m.visible = true; if (m.userData.pourMat) { m.material = m.userData.pourMat; m.userData.pourMat = null; } });
+}
+function pourStep(dt) {
+  const P = subject.userData.pour; if (!P || P.t < 0) return;
+  const t = P.t += dt;
+  const T_HEAD = .6, T_TAIL = 3.9, T_BACK = 5.0, T_END = 6.1;
+  // the flower: lifts out and fades, then comes back down into the vase
+  const up = t < T_BACK ? easeInOutCubic(Math.min(1, t / .9)) : 1 - easeInOutCubic(Math.min(1, (t - T_BACK) / 1.0));
+  P.flower.forEach(m => {
+    if (!m.userData.pourMat) { m.userData.pourMat = m.material; m.material = m.material.clone(); m.material.transparent = true; }
+    m.position.y = up * P.lift;
+    m.material.opacity = 1 - up;
+    m.visible = up < .99;
+  });
+  // the stream: its head falls from above under gravity, pours, then its tail falls in after it
+  const fall = x => x <= 0 ? 0 : Math.min(1, .5 * P.G * x * x / P.H);
+  const head = fall(t - T_HEAD), tail = fall(t - T_TAIL);
+  P.uni.uTime.value = time; P.uni.uHead.value = head; P.uni.uTail.value = tail;
+  P.stream.visible = head > 0 && tail < 1;
+  const tIn = T_HEAD + Math.sqrt(2 * P.H / P.G), tOut = T_TAIL + Math.sqrt(2 * P.H / P.G);   // when the water reaches / leaves the mouth
+  const pouring = t > tIn && t < tOut;
+  // the water rises in the neck until it's full to the brim (and stays there)
+  const fill = Math.max(0, Math.min(1, (t - tIn) / (tOut - tIn)));
+  P.level.visible = t > tIn;
+  P.level.position.set(P.M.x, P.M.y - P.R * (1.3 - fill * 1.15), P.M.z);
+  // splashing drops at the mouth while it pours
+  P.drops.forEach((d, i) => {
+    const u = d.userData;
+    if (u.born < 0 || d.position.y < P.M.y - P.R * 2.5) {
+      if (pouring && Math.random() < dt * 9) {
+        const a = Math.random() * Math.PI * 2, sp = HERO_R * (.18 + Math.random() * .28);
+        u.v.set(Math.cos(a) * sp, HERO_R * (.45 + Math.random() * .5), Math.sin(a) * sp);
+        d.position.copy(P.M).add(new THREE.Vector3(Math.cos(a) * P.R * .3, P.R * .2, Math.sin(a) * P.R * .3));
+        u.born = t; d.visible = true;
+      } else { d.visible = false; u.born = -1; return; }
+    }
+    u.v.y -= P.G * dt;
+    d.position.addScaledVector(u.v, dt);
+  });
+  if (t >= T_END) { const keep = P.level.visible; pourReset(P); P.level.visible = keep; }
+}
 const FLAME_VS = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const FLAME_NOISE = `
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -921,6 +1021,7 @@ function tick() {
   kitStep(dt);
   time += dt;
   flameStep(dt);
+  pourStep(dt);
 
   let spin = 0;
   if (spinT >= 0) {
@@ -1164,6 +1265,7 @@ function toSubject(obj, size = 1) {
     g.userData.button = /button/i.test(m.name || '') || /button/i.test((m.parent && m.parent.name) || '');   // a lighter's thumb lever
     g.userData.device = isDevice(m) || g.userData.attach;
     g.userData.lid = /lid/i.test(m.name || '') || /lid/i.test((m.parent && m.parent.name) || '');   // swings open on "Open it"
+    g.userData.flower = /flower/i.test(m.name || '') || /flower/i.test((m.parent && m.parent.name) || '');   // lifts out on "Water it"
     const nm = (m.name || '') + ' ' + ((m.parent && m.parent.name) || '');
     g.userData.hole = /well|grille/i.test(nm);
     g.userData.inner = /_tip/i.test(nm) ? tipMat : /pods/i.test(nm) ? podMat : /_led/i.test(nm) ? ledMat : null;
@@ -1301,6 +1403,7 @@ function subjectFor(it, k) {
     const sub = toSubject(obj || TEMP_OBJECTS[k % TEMP_OBJECTS.length](), it.size);
     if (obj && it.flame) addFlame(sub, it.flame);
     if (obj && it.lid) addLid(sub, it.lid);
+    if (obj && it.pour) addPour(sub, it.pour);
     if (sub.userData.kit && it.kitJoin) joinKit(sub, it.kitJoin);
     return warm(sub);
   })());
@@ -1349,6 +1452,9 @@ function setSubject(obj) {
   if (lid) { lid.t = lid.target = 0; }
   obj.rotation.x = 0;
   lidBtn.hidden = !lid; lidBtn.textContent = OPEN_IT;
+  const pr = obj.userData.pour;   // the vase arrives with its flower in, not yet watered
+  if (pr) pourReset(pr);
+  pourBtn.hidden = !pr;
   // each work arrives in its own look: painted parts in their colours
   let painted = false; obj.traverse(m => { if (m.userData && m.userData.paintMat) painted = true; });
   paintOn = true; applyPaint();
@@ -1536,7 +1642,7 @@ if (IS_PRODUCT) (() => {
     const s = ITEMS.length;
     ITEMS.push({
       title: p.title, info: p.info, project: pi, idx: ii + 1, total: perProject[pi], src: '', model: p.models[ii] || '',
-      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null, lid: ii === 0 ? p.lid : null, kitJoin: ii === 0 ? p.kitJoin : null,
+      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null, pour: ii === 0 ? p.pour : null, lid: ii === 0 ? p.lid : null, kitJoin: ii === 0 ? p.kitJoin : null,
       letter: String.fromCharCode(65 + pi), num: String(s + 1).padStart(2, '0'), k: s,
     });
   } });
