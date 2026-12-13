@@ -66,6 +66,7 @@ window.KO_TEXT = {
     'Spine Bracelet': '둥글게 말린 척추 모양으로\n골드 팔찌를 주조했다.\n에일리언 케이스와 같은 뼈의 언어를\n손목을 감싸는 고리로 이어 붙였다.',
 
     /* ---------- Graphic ---------- */
+    'Love Is True Pop-up': '이태원에서 열린\nLove Is True 디스코 팝업의 포스터다.\n핑크 CD와 흩뿌린 별,\n크롬 필기체 타이틀을\n플래시로 찍은 스냅 사진 위에 겹치고,\n‘love · is · true’를\n라벨처럼 사진 곳곳에 붙였다.',
     '2025 Wall Calendar': '콜럼바인과 아이리스,\n두 가지 에디션으로 만든\n2025 포스터 캘린더다.\n검은 바탕 위에 떠 있는 꽃을\n일상 공간에 걸어 스타일링했다.',
     'Phone Booth Aquarium': '“From W2 sells fantasy”.\n오래된 전화부스 안을\n금붕어가 떠다니는 장면을 그려\n포스터, 폰케이스, 에어팟 케이스로\n만들었다.',
     'Columbine': '캘린더 속 푸른 콜럼바인을\n광택 있는 블랙 폰케이스로 옮겼다.',
@@ -174,6 +175,7 @@ window.KO_TEXT = {
     '2025 Wall Calendar': '2025 벽걸이 캘린더', 'Phone Booth Aquarium': '전화부스 어항', 'Columbine': '콜럼바인',
     '2025 Desk Calendar': '2025 탁상 캘린더', '2025 Annual Planner': '2025 연간 플래너', 'CIRCULATION': '순환', 'Piece of Cake': '피스 오브 케이크',
     'Phone Case Posters': '폰케이스 포스터', 'October Wallpapers — Sea': '10월 배경화면 — 바다', 'October Wallpapers — Dessert': '10월 배경화면 — 디저트',
+    'Love Is True Pop-up': '러브 이즈 트루 팝업',
     'Mutant Collection': '돌연변이 컬렉션', 'FromW2': '프롬더블유투', 'Renault Uniform': '르노 유니폼',
   },
 
@@ -185,7 +187,7 @@ window.KO_TEXT = {
     'FromW2': 'FromW2', 'Furniture': '가구', 'Glass': '유리', 'Headphone Case': '헤드폰 케이스', 'Lighter': '라이터',
     'Lighter Case': '라이터 케이스', 'Logo': '로고', 'Masking Tape': '마스킹 테이프', 'Metal': '금속', 'Operation': '운영',
     'Ornaments': '오너먼트', 'Packaging': '패키지', 'Paperweight': '문진', 'Phone Case': '폰케이스', 'Phone Wallpaper': '폰 배경화면',
-    'Poster': '포스터', 'Poster Calendar': '포스터 캘린더', 'Pouch': '파우치', 'Resin': '레진', 'Side Table': '사이드 테이블',
+    'Poster': '포스터', 'Pop-up Poster': '팝업 포스터', 'Poster Calendar': '포스터 캘린더', 'Pouch': '파우치', 'Resin': '레진', 'Side Table': '사이드 테이블',
     'Sticker': '스티커', 'Tote Bag': '토트백', 'Umbrella': '우산', 'Wall Planner': '벽걸이 플래너', 'iPad & Phone Case': '아이패드 & 폰케이스',
     'iPad Case': '아이패드 케이스',
   },

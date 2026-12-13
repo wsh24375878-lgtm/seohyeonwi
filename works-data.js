@@ -236,6 +236,10 @@ window.OTHER_WORKS = {
     (hidden for now — remove the comment marks to show them again) */
   ],
   graphic: [
+    { title: 'Love Is True Pop-up', type: 'Pop-up Poster', year: '2026',
+      desc: 'Poster for the Love Is True disco pop-up in Itaewon, Seoul — a pink CD, scattered stars and chrome script over a flash-lit snapshot, with "love · is · true" tagged across the photo like labels.',
+      images: ['images/graphic/love-is-true/01.jpg'],
+      posters: ['images/graphic/love-is-true/01.jpg'] },
     // FromW2 — goods & graphics
     { title: '2025 Wall Calendar', type: 'Poster Calendar', year: '2025',
       desc: 'A 2025 poster calendar in two editions, Columbine and Iris — flowers floating on black, styled into everyday spaces.',
