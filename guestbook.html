@@ -125,7 +125,7 @@ opts.innerHTML = F.parts.map((p, pi) => `<div class="opt"><span class="k" id="gb
     `<button type="button" role="radio" data-p="${pi}" data-o="${oi}" aria-label="${name}" title="${name}"${p.color ? ` style="background:${val};--c:${val}"` : ''}>${p.color ? '' : name}</button>`).join('')}</div></div>`).join('');
 function showLook() {
   localStorage.setItem('gbLook', F.encode(look));
-  $('gbFig').innerHTML = F.svg(look, 184);
+  $('gbFig').innerHTML = F.svg(look, 150);
   opts.querySelectorAll('button').forEach(b => {
     const on = look[b.dataset.p] === Number(b.dataset.o);
     b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1;
@@ -153,7 +153,7 @@ async function load() {
   try {
     const rows = await Guestbook.list(200);
     // only the writer sees "Delete" on their own messages (their browser keeps each message's secret key)
-    list.innerHTML = rows.map(r => { const fig = F.svg(r.avatar, 92); return `<article class="note${fig ? ' has-fig' : ''}">${fig ? `<div class="fig">${fig}</div>` : ''}<div class="who">${esc(r.nickname)}</div><div class="msg">${esc(r.message)}</div><div class="when"><span>${when(r.created_at)}</span></div>${Guestbook.isMine(r.id) ? `<button type="button" class="del" data-id="${r.id}" aria-label="내 글 삭제" title="삭제"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>` : ''}</article>`; }).join('')
+    list.innerHTML = rows.map(r => { const fig = F.svg(r.avatar, 78); return `<article class="note${fig ? ' has-fig' : ''}">${fig ? `<div class="fig">${fig}</div>` : ''}<div class="who">${esc(r.nickname)}</div><div class="msg">${esc(r.message)}</div><div class="when"><span>${when(r.created_at)}</span></div>${Guestbook.isMine(r.id) ? `<button type="button" class="del" data-id="${r.id}" aria-label="내 글 삭제" title="삭제"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>` : ''}</article>`; }).join('')
       || '<p class="muted">아직 글이 없어요. 첫 번째로 남겨 주세요!</p>';
   } catch (e) { state.textContent = '글을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'; }
 }

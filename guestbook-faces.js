@@ -1,9 +1,9 @@
-/* Guestbook characters: small full-body pixel people (20 × 46 pixels). A visitor builds one from parts —
+/* Guestbook characters: small, short and chubby pixel people (20 × 30 pixels, a big head on a little body). A visitor builds one from parts —
    hairstyle and colour, skin, glasses or beard, top, bottoms, shoes and their colours — and it is drawn
    outlined in a darker shade of what it borders and lightly shaded, like a dress-up game sprite.
    The character is saved with the message as a 10-character code (guestbook-avatar.sql). */
 window.GB_FACES = (() => {
-  const W = 20, H = 46;
+  const W = 20, H = 30;
   // the parts a visitor combines; a character is saved as one short code: one base-36 digit per part, in this order
   const CLOTH = [
     ['블랙', '#151515'], ['화이트', '#f2f2ee'], ['그레이', '#9da0a6'], ['연청', '#a9c3dc'], ['진청', '#5f86b5'], ['네이비', '#24304f'],
@@ -52,61 +52,61 @@ window.GB_FACES = (() => {
     if (p.hair === 'long') rect(5, 3, 14, 13, HC, 'hair');
     if (p.hair === 'bob') rect(5, 3, 14, 12, HC, 'hair');
     if (p.hair === 'curly') { rect(4, 3, 15, 12, HC, 'hair'); }
-    if (p.hair === 'pony') { rect(14, 4, 15, 5, dark(HC, .3), 'hair'); rect(15, 6, 16, 15, HC, 'hair'); put(15, 16, HC, 'hair'); }
-    if (p.hair === 'cat') rect(5, 4, 14, 16, HC, 'hair');
+    if (p.hair === 'pony') { rect(14, 4, 15, 5, dark(HC, .3), 'hair'); rect(15, 6, 16, 13, HC, 'hair'); put(15, 14, HC, 'hair'); }
+    if (p.hair === 'cat') rect(5, 4, 14, 14, HC, 'hair');
 
-    // body: arms and legs first (clothes go over them)
-    rect(3, 15, 4, 27, S, 'skin'); rect(15, 15, 16, 27, S, 'skin');
-    rect(6, 25, 8, 39, S, 'skin'); rect(11, 25, 13, 39, S, 'skin');
-    rect(8, 14, 11, 14, S, 'skin');   // neck
+    // body: short and chubby under a big head — arms and legs first (clothes go over them)
+    rect(2, 14, 3, 20, S, 'skin'); rect(16, 14, 17, 20, S, 'skin');
+    rect(5, 20, 8, 25, S, 'skin'); rect(11, 20, 14, 25, S, 'skin');
     // head
     rect(7, 3, 12, 3, S, 'skin'); rect(6, 4, 13, 11, S, 'skin'); rect(7, 12, 12, 12, S, 'skin'); rect(8, 13, 11, 13, S, 'skin');
     put(5, 8, S, 'skin'); put(14, 8, S, 'skin');   // ears
 
     // top
-    const torso = (y1) => { rect(5, 15, 14, y1, T, 'top'); };
-    if (p.top === 'tee') { torso(24); rect(3, 15, 4, 18, T, 'top'); rect(15, 15, 16, 18, T, 'top'); }
-    if (p.top === 'long') { torso(24); rect(3, 15, 4, 25, T, 'top'); rect(15, 15, 16, 25, T, 'top'); }
+    const torso = y1 => rect(4, 14, 15, y1, T, 'top');
+    if (p.top === 'tee') { torso(19); rect(2, 14, 3, 15, T, 'top'); rect(16, 14, 17, 15, T, 'top'); }
+    if (p.top === 'long') { torso(19); rect(2, 14, 3, 19, T, 'top'); rect(16, 14, 17, 19, T, 'top'); }
     if (p.top === 'hoodie') {
-      torso(25); rect(3, 15, 4, 25, T, 'top'); rect(15, 15, 16, 25, T, 'top');
-      rect(7, 14, 12, 14, dark(T, .25), 'top');            // hood around the neck
-      put(8, 16, light(T, .5), 'top'); put(11, 16, light(T, .5), 'top'); put(8, 17, light(T, .5), 'top'); put(11, 17, light(T, .5), 'top');   // strings
-      rect(7, 21, 12, 22, dark(T, .15), 'top');            // pocket
+      torso(20); rect(2, 14, 3, 19, T, 'top'); rect(16, 14, 17, 19, T, 'top');
+      rect(6, 14, 13, 14, dark(T, .25), 'top');            // hood around the neck
+      put(8, 15, light(T, .5), 'top'); put(11, 15, light(T, .5), 'top'); put(8, 16, light(T, .5), 'top'); put(11, 16, light(T, .5), 'top');   // strings
+      rect(7, 18, 12, 19, dark(T, .15), 'top');            // pocket
     }
-    if (p.top === 'crop') { rect(5, 15, 14, 21, T, 'top'); rect(3, 15, 4, 17, T, 'top'); rect(15, 15, 16, 17, T, 'top'); rect(6, 22, 13, 23, S, 'skin'); }
-    if (p.top === 'tank') { rect(6, 16, 13, 24, T, 'top'); put(7, 15, T, 'top'); put(12, 15, T, 'top'); rect(5, 15, 5, 15, S, 'skin'); rect(14, 15, 14, 15, S, 'skin'); }
+    if (p.top === 'crop') { rect(4, 14, 15, 17, T, 'top'); rect(2, 14, 3, 15, T, 'top'); rect(16, 14, 17, 15, T, 'top'); rect(5, 18, 14, 18, S, 'skin'); }
+    if (p.top === 'tank') { rect(5, 15, 14, 19, T, 'top'); put(6, 14, T, 'top'); put(13, 14, T, 'top'); rect(4, 14, 4, 15, S, 'skin'); rect(15, 14, 15, 15, S, 'skin'); }
     if (p.logo) {   // a small heart and a scribbled word on the chest
-      put(9, 17, '#c8323a', 'top'); put(10, 17, '#2a4fa0', 'top'); put(9, 18, '#c8323a', 'top'); put(10, 18, '#c8323a', 'top');
-      [[7, 20], [8, 20], [9, 21], [10, 20], [11, 21], [12, 20], [7, 22], [9, 22], [10, 22], [12, 22]].forEach(([x, y]) => put(x, y, '#d8d8d8', 'top'));
+      put(9, 15, '#c8323a', 'top'); put(10, 15, '#2a4fa0', 'top'); put(9, 16, '#c8323a', 'top'); put(10, 16, '#c8323a', 'top');
+      [[6, 18], [7, 17], [8, 18], [9, 17], [10, 18], [11, 17], [12, 18], [13, 17]].forEach(([x, y]) => put(x, y, '#d8d8d8', 'top'));
     }
 
     // bottoms
-    const legs = (c, part, top = 25) => {
-      rect(5, top, 14, 32, c, part);
-      rect(4, 33, 8, 39, c, part); rect(11, 33, 15, 39, c, part);
+    const legs = (c, part, top = 20) => {
+      rect(4, top, 15, 22, c, part);
+      rect(4, 23, 8, 25, c, part); rect(11, 23, 15, 25, c, part);
     };
+    const btop = p.top === 'crop' ? 19 : 20;
     if (p.bottom === 'wide') {
-      legs(B, 'bottom', p.top === 'crop' ? 24 : 25);
-      put(9, 27, dark(B, .25), 'bottom'); put(9, 28, dark(B, .25), 'bottom'); rect(9, 29, 10, 32, dark(B, .2), 'bottom');   // fly and seam
-      if (p.rips) { put(5, 34, light(B, .65), 'bottom'); put(6, 34, light(B, .65), 'bottom'); put(13, 35, light(B, .65), 'bottom'); put(14, 35, light(B, .6), 'bottom'); put(6, 35, '#c98a5a', 'bottom'); }
+      legs(B, 'bottom', btop);
+      put(9, 21, dark(B, .25), 'bottom'); rect(9, 22, 10, 22, dark(B, .2), 'bottom');   // fly and seam
+      if (p.rips) { put(5, 23, light(B, .65), 'bottom'); put(6, 23, light(B, .65), 'bottom'); put(13, 24, light(B, .65), 'bottom'); put(14, 24, light(B, .6), 'bottom'); put(6, 24, '#c98a5a', 'bottom'); }
     }
     if (p.bottom === 'cargo') {
-      legs(B, 'bottom', p.top === 'crop' ? 24 : 25);
-      rect(4, 31, 5, 33, dark(B, .25), 'bottom'); rect(14, 31, 15, 33, dark(B, .25), 'bottom');   // side pockets
-      rect(9, 29, 10, 32, dark(B, .2), 'bottom');
+      legs(B, 'bottom', btop);
+      rect(4, 22, 4, 23, dark(B, .25), 'bottom'); rect(15, 22, 15, 23, dark(B, .25), 'bottom');   // side pockets
+      rect(9, 22, 10, 22, dark(B, .2), 'bottom');
     }
-    if (p.bottom === 'skirt') { rect(5, 25, 14, 28, B, 'bottom'); rect(4, 29, 15, 30, B, 'bottom'); rect(5, 29, 5, 29, dark(B, .2), 'bottom'); put(9, 29, dark(B, .2), 'bottom'); put(13, 29, dark(B, .2), 'bottom'); }
+    if (p.bottom === 'skirt') { rect(4, btop, 15, 21, B, 'bottom'); rect(3, 22, 16, 22, B, 'bottom'); put(6, 22, dark(B, .2), 'bottom'); put(10, 22, dark(B, .2), 'bottom'); put(13, 22, dark(B, .2), 'bottom'); }
 
     // shoes
     const SC = p.sc;
-    if (p.shoes === 'sneaker') { rect(4, 40, 8, 41, SC, 'shoe'); rect(11, 40, 15, 41, SC, 'shoe'); rect(4, 41, 8, 41, dark(SC, .35), 'shoe'); rect(11, 41, 15, 41, dark(SC, .35), 'shoe'); }
-    if (p.shoes === 'sandal') { rect(5, 40, 8, 40, S, 'skin'); rect(11, 40, 14, 40, S, 'skin'); rect(4, 41, 8, 41, SC, 'shoe'); rect(11, 41, 15, 41, SC, 'shoe'); put(6, 40, SC, 'shoe'); put(13, 40, SC, 'shoe'); }
-    if (p.shoes === 'boot') { rect(5, 34, 8, 41, SC, 'shoe'); rect(11, 34, 14, 41, SC, 'shoe'); put(4, 41, SC, 'shoe'); put(15, 41, SC, 'shoe'); }
+    if (p.shoes === 'sneaker') { rect(4, 26, 8, 27, SC, 'shoe'); rect(11, 26, 15, 27, SC, 'shoe'); rect(4, 27, 8, 27, dark(SC, .35), 'shoe'); rect(11, 27, 15, 27, dark(SC, .35), 'shoe'); }
+    if (p.shoes === 'sandal') { rect(5, 26, 8, 26, S, 'skin'); rect(11, 26, 14, 26, S, 'skin'); rect(4, 27, 8, 27, SC, 'shoe'); rect(11, 27, 15, 27, SC, 'shoe'); put(6, 26, SC, 'shoe'); put(13, 26, SC, 'shoe'); }
+    if (p.shoes === 'boot') { rect(5, 24, 8, 27, SC, 'shoe'); rect(11, 24, 14, 27, SC, 'shoe'); put(4, 27, SC, 'shoe'); put(15, 27, SC, 'shoe'); }
 
     // hair in front: fringe and strands that fall over the shoulders
     if (p.hair === 'long') {
       rect(7, 2, 12, 2, HC, 'hair'); rect(6, 3, 13, 5, HC, 'hair'); put(6, 6, HC, 'hair'); put(13, 6, HC, 'hair'); put(7, 6, HC, 'hair');
-      rect(5, 6, 5, 21, HC, 'hair'); rect(6, 13, 6, 20, HC, 'hair'); rect(14, 6, 14, 21, HC, 'hair'); rect(13, 13, 13, 20, HC, 'hair');
+      rect(5, 6, 5, 17, HC, 'hair'); rect(6, 13, 6, 16, HC, 'hair'); rect(14, 6, 14, 17, HC, 'hair'); rect(13, 13, 13, 16, HC, 'hair');
       put(9, 2, dark(HC, .45), 'hair'); put(9, 3, dark(HC, .3), 'hair');   // darker roots at the parting
     }
     if (p.hair === 'bob') { rect(7, 2, 12, 2, HC, 'hair'); rect(6, 3, 13, 6, HC, 'hair'); rect(5, 5, 5, 12, HC, 'hair'); rect(14, 5, 14, 12, HC, 'hair'); put(6, 12, HC, 'hair'); put(13, 12, HC, 'hair'); }
@@ -133,7 +133,7 @@ window.GB_FACES = (() => {
     if (p.hair === 'cat') {
       rect(5, 2, 14, 5, p.hat, 'hat'); rect(5, 5, 14, 5, light(p.hat, .2), 'hat');   // beanie with a folded cuff
       put(5, 0, p.hat, 'hat'); put(5, 1, p.hat, 'hat'); put(6, 1, p.hat, 'hat'); put(14, 0, p.hat, 'hat'); put(14, 1, p.hat, 'hat'); put(13, 1, p.hat, 'hat');   // ears
-      rect(6, 6, 13, 6, HC, 'hair'); rect(5, 6, 5, 18, HC, 'hair'); rect(14, 6, 14, 18, HC, 'hair');
+      rect(6, 6, 13, 6, HC, 'hair'); rect(5, 6, 5, 15, HC, 'hair'); rect(14, 6, 14, 15, HC, 'hair');
     }
 
     // face
