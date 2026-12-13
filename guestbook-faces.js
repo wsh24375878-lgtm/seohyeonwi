@@ -7,7 +7,7 @@
 window.GB_FACES = (() => {
   const W = 36, H = 43;
   // the head is drawn bigger than the body (HEAD times, grown from the neck at PX, PY); the canvas runs past 0..W, 0..H to fit it
-  const HEAD = 1.2, PX = 18, PY = 26, X0 = -2, X1 = 38, Y0 = -5;
+  const HEAD = 1.36, PX = 18, PY = 26, X0 = -4, X1 = 40, Y0 = -10;
   const CLOTH = [
     ['블랙', '#1c1c1f'], ['화이트', '#f2f2ee'], ['그레이', '#9da0a6'], ['연청', '#a9c3dc'], ['진청', '#5f86b5'], ['네이비', '#24304f'],
     ['레드', '#c8332c'], ['핑크', '#f3a6bf'], ['그린', '#8fc957'], ['카키', '#8a8456'], ['베이지', '#d9cdb4'], ['브라운', '#6b4a32'],
@@ -43,12 +43,12 @@ window.GB_FACES = (() => {
   ];
   // the maker's tabs: which parts each shows (style tiles, then colour swatches) and the part of the body its tiles show
   const TABS = [
-    { label: '헤어', parts: ['hair', 'hc'], view: [-1, -5, 38, 34] },
-    { label: '얼굴', parts: ['acc', 'skin'], view: [-1, -5, 38, 41] },
+    { label: '헤어', parts: ['hair', 'hc'], view: [-4, -10, 44, 40] },
+    { label: '얼굴', parts: ['acc', 'skin'], view: [-4, -10, 44, 48] },
     { label: '상의', parts: ['top', 'tc'], view: [5, 22, 26, 15] },
     { label: '하의', parts: ['bottom', 'bc'], view: [5, 29, 26, 14] },
     { label: '신발', parts: ['shoes', 'sc'], view: [7, 33, 22, 10] },
-    { label: '아이템', parts: ['item'], view: [6, 4, 32, 39] },
+    { label: '아이템', parts: ['item'], view: [-2, -6, 42, 48] },
   ];
   // face points (part 3) can be worn together: a look holds a list of them there. Ones that would sit on the same spot
   // replace each other — these groups say which.
