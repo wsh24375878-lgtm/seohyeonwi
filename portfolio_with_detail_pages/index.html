@@ -588,11 +588,11 @@ const FLAME_FS = `uniform float uTime, uOn; varying vec2 vUv;` + FLAME_NOISE + `
     float d = abs(x) / max(w, 1e-3) + (n - .5) * .45 * y;
     float body = smoothstep(1.0, .45, d) * smoothstep(1.0, .62, y + (n - .5) * .25);
     float heart = smoothstep(.75, .05, d) * smoothstep(.78, .2, y);
-    vec3 skin = mix(vec3(.93, .33, .07), vec3(1.0, .63, .2), smoothstep(1.0, .45, d));
-    vec3 col = mix(skin, vec3(1.0, .9, .58), heart);
+    vec3 skin = mix(vec3(1.0, .6, .58), vec3(1.0, .79, .6), smoothstep(1.0, .45, d));   // pastel: rosy peach outside
+    vec3 col = mix(skin, vec3(1.0, .93, .74), heart);                                     // a creamy heart
     float root = smoothstep(.24, .02, y);
-    col = mix(col, vec3(.22, .42, 1.0), root * smoothstep(.15, .9, d) * .85);
-    float a = body * mix(.62, 1.0, heart) * (1.0 - root * .35);
+    col = mix(col, vec3(.55, .7, 1.0), root * smoothstep(.15, .9, d) * .9);             // a powder-blue root
+    float a = body * mix(.8, 1.0, heart) * (1.0 - root * .3);
     gl_FragColor = vec4(col, a * uOn);
   }`;
 // a faint warm glow around it, as a flame tints the air
@@ -601,7 +601,7 @@ const GLOW_FS = `uniform float uTime, uOn; varying vec2 vUv;` + FLAME_NOISE + `
     vec2 p = (vUv - .5) * vec2(1.0, .8);
     float r = length(p) * 2.0;
     float f = .85 + .15 * noise(vec2(uTime * 6.0, 1.3));
-    gl_FragColor = vec4(1.0, .62, .25, exp(-r * r * 3.6) * smoothstep(1.0, .55, r) * .17 * f * uOn);   // gone well before the edge: no square
+    gl_FragColor = vec4(1.0, .8, .74, exp(-r * r * 3.6) * smoothstep(1.0, .55, r) * .17 * f * uOn);   // gone well before the edge: no square
   }`;
 function makeFlame(h) {
   const uni = { uTime: { value: 0 }, uOn: { value: 0 } };
@@ -612,7 +612,7 @@ function makeFlame(h) {
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(h * .62, h * 1.1), mat(FLAME_FS));
   fl.position.y = h * .5; fl.renderOrder = 10;
   [glow, fl].forEach(m => { m.raycast = () => {}; g.add(m); });   // clicks and drops pass through the flame
-  const light = new THREE.PointLight(0xff9440, 0, h * 14, 1.6);
+  const light = new THREE.PointLight(0xffc2a8, 0, h * 14, 1.6);
   light.position.y = h * .4; g.add(light);
   g.userData = { light, uni };
   g.visible = false;
@@ -622,6 +622,9 @@ const _fq = new THREE.Quaternion();
 function flameStep(dt) {
   const f = subject.userData.flame; if (!f) return;
   if (f.t !== f.target) f.t = f.target > f.t ? Math.min(1, f.t + dt / .3) : Math.max(0, f.t - dt / .4);
+  // the lever clicks down at once when lit and springs back when let go
+  f.p += ((f.target ? 1 : 0) - f.p) * Math.min(1, dt * (f.target ? 40 : 18));
+  if (f.btn) f.btn.position.y = -f.press * f.p;
   const g = f.g, on = f.t;
   g.visible = on > 0;
   if (!on) return;
@@ -1139,6 +1142,7 @@ function toSubject(obj, size = 1) {
     Object.keys(g.attributes).forEach(n => { if (n !== 'position' && n !== 'normal' && !(g.userData.own && n === 'uv')) g.deleteAttribute(n); });
     if (!g.attributes.normal) g.computeVertexNormals();
     g.userData.attach = /attach/i.test(m.name || '') || /attach/i.test((m.parent && m.parent.name) || '');
+    g.userData.button = /button/i.test(m.name || '') || /button/i.test((m.parent && m.parent.name) || '');   // a lighter's thumb lever
     g.userData.device = isDevice(m) || g.userData.attach;
     geos.push(g);
   });
@@ -1213,7 +1217,13 @@ function addFlame(group, at) {
   const box = new THREE.Box3().setFromObject(group), h = box.getSize(new THREE.Vector3()).y * .42;
   const g = makeFlame(h); g.position.copy(pos); g.position.y -= h * .06;   // its base just inside the nozzle
   host.add(g);
-  group.userData.flame = { g, t: 0, target: 0, k: h * h };
+  // the thumb lever rides on the lighter, and is held down while it burns
+  const btn = group.children.find(m => m.geometry.userData.button);
+  if (btn && host !== group) {
+    host.add(btn);
+    const co = group.userData.caseOff; if (co) co.parts = co.parts.filter(m => m !== btn);
+  }
+  group.userData.flame = { g, t: 0, target: 0, k: h * h, btn, press: h * .055, p: 0 };
 }
 function subjectFor(it, k) {
   if (!subjectCache.has(k)) subjectCache.set(k, (async () => {
@@ -1272,6 +1282,19 @@ function setSubject(obj) {
   paintOn = true; applyPaint();
   const orig = document.querySelector('.mat-row .sw-original');
   if (orig) orig.hidden = !painted;
+  // the "Original" swatch shows this work's own paint (white gold and red for the dome, red, gold and black for the tree)
+  if (orig && painted) {
+    const tally = new Map();
+    obj.traverse(m => {
+      const pm = m.userData && m.userData.paintMat; if (!pm || !pm.color) return;
+      const c = '#' + pm.color.getHexString(THREE.SRGBColorSpace);
+      tally.set(c, (tally.get(c) || 0) + (m.geometry.userData.attach ? .5 : 1));   // the piece itself counts before what it hangs on
+    });
+    const cs = [...tally].sort((a, b) => b[1] - a[1]).map(([c]) => c).slice(0, 3);
+    const stops = cs.length === 1 ? `${cs[0]} 0 100%` : cs.length === 2 ? `${cs[0]} 0 50%, ${cs[1]} 0` : `${cs[0]} 0 50%, ${cs[1]} 0 75%, ${cs[2]} 0`;
+    const dot = orig.querySelector('.sw-dot');
+    if (dot && cs.length) { dot.style.background = `conic-gradient(${stops})`; dot.style.setProperty('--glow', cs[0] + '73'); }
+  }
   document.querySelectorAll('.mat-row button').forEach(x => x.classList.toggle('is-active',
     painted ? x.dataset.name === 'Original' : x.dataset.name === curFinish));
   // (no size pop on arrival — works keep the same size while switching)
