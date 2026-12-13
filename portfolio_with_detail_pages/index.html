@@ -614,14 +614,14 @@ const STREAM_FS = () => `uniform float uTime, uHead, uTail; varying vec2 vUv; va
     if (v < 1.0 - uHead || v > 1.0 - uTail) discard;
     float rim = 1.0 - abs(dot(vN, vV));
     float streak = noise(vec2(vUv.x * 14.0, v * 26.0 + uTime * 16.0));
-    // on a white page water reads by its edges: soft sky-blue rims, a clearer middle with light running down it
-    vec3 col = mix(vec3(.86, .94, 1.0), vec3(.5, .7, .95), clamp(rim * 1.1, 0.0, 1.0));
+    // on a white page water reads by its edges: soft grey rims (no colour, like the rest of the page), a clearer middle with light running down it
+    vec3 col = mix(vec3(.93), vec3(.52), clamp(rim * 1.1, 0.0, 1.0));
     col = mix(col, vec3(1.0), smoothstep(.55, .9, streak) * (1.0 - rim) * .7);
     float a = clamp(.38 + rim * .55 + streak * .12, 0.0, .95);
     a *= smoothstep(0.0, .03, v - (1.0 - uHead) + .001) * smoothstep(0.0, .03, (1.0 - uTail) - v + .001);   // soft ends
     gl_FragColor = vec4(col, a);
   }`;
-const waterMat = new THREE.MeshStandardMaterial({ color: 0x9cc8f2, metalness: 0, roughness: .03, transparent: true, opacity: .85, envMapIntensity: 1.8 });
+const waterMat = new THREE.MeshStandardMaterial({ color: 0xbfc0c2, metalness: 0, roughness: .03, transparent: true, opacity: .85, envMapIntensity: 1.8 });
 function addPour(group, pour) {
   const { c, s } = group.userData.xf;
   const flower = group.children.filter(m => m.geometry.userData.flower);

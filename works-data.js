@@ -46,10 +46,11 @@ window.OTHER_WORKS = {
       // 3D: "_2550049_Lighter1_4.stl" (ZBrush), 11M triangles simplified to 150k, its pieces as they are in the file
       models: ['models/object/bone-case-lighter-first.glb'] },
     { title: 'Bone Case — AirPods', type: '3D · AirPods Case', year: '2025',
-      desc: 'The alien’s figure is close to human but subtly foreign — the uncanny valley. A human spine is taken apart and recombined so that the familiar and the unsettling sit together in one AirPods case. Sketch and model.',
+      desc: 'The alien’s figure is close to human but subtly foreign — the uncanny valley. A human spine is taken apart and recombined so that the familiar and the unsettling sit together in one AirPods case. Sketch and model. AirPods Pro model in 3D: “Air Pods Pro” by bashoot (Sketchfab), CC BY 4.0.',
       images: ['images/object/bone-case-airpods/01.jpg', 'images/object/bone-case-airpods/02.jpg', 'images/object/bone-case-phone/03.jpg'],
+      // AirPods Pro inside: "Air Pods Pro" by bashoot (sketchfab.com/3d-models/air-pods-pro-40b434f607e24f52925dc27877751f1a, CC BY 4.0) — lid closed onto the case, earbuds seated
       // 3D: "에어팟 프로 상.obj" + "에어팟 프로 하.obj" (ZBrush, lid and body of the AirPods Pro case, shared coordinates), 180k triangles, closed onto one AirPods Pro charging case (60.6 × 45.2 × 21.7 mm, lid and body as one), standing upright
-      models: ['models/object/bone-case-airpods-pro-belts.glb'], lid: { hinge: [0, 22, -24.3], deg: 100 } },
+      models: ['models/object/bone-case-airpods-pro-belts.glb'], lid: { hinge: [0, 28.15, -22.4], deg: 100 } },
     { title: 'Alien Case — AirPods Max', type: '3D · Headphone Case', year: '2025',
       desc: 'An AirPods Max case built on the alien’s spine, holding function and form together. The body’s structure is exaggerated so it looks like a creature living on the device — a familiar yet strange form that blurs the line between the body and the object and gives a lifeless thing an organic life. Resin, finished by hand.',
       images: ['01', '02', '03'].map(n => `images/object/alien-airpods-max/${n}.jpg`),
