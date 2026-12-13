@@ -398,6 +398,7 @@ envTex.dispose(); pmrem.dispose();
 
 /* chrome material with a click "water drop": the spot where you click dips in and springs back,
    then a few wide rings spread out from it and fade — like one drop falling into still water */
+const WARM_U = { on: { value: 0 }, pos: { value: new THREE.Vector3() }, range: { value: 1 }, col: { value: new THREE.Color(1, .62, .26) } };
 const material = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0, envMapIntensity: 1.2 });
 const DROPS = 12;                                                  // drops that can ripple at the same time (rubbing makes many)
 const dropC = Array.from({ length: DROPS }, () => new THREE.Vector3());
@@ -413,7 +414,20 @@ material.onBeforeCompile = shader => {
     uRipAmp: { value: .028 },         // ring height (small = one little drop)
     uRipNormal: { value: 1.2 },       // how strongly the ring bends the reflection
     uRipDecay: { value: 5.6 },        // how fast everything calms down (gone in about 0.7 s)
+    // a lit lighter's flame: a warm point light, only on the faces turned to it and fading with distance
+    uWarm: WARM_U.on, uWarmV: WARM_U.pos, uWarmR: WARM_U.range, uWarmCol: WARM_U.col,
   });
+  shader.fragmentShader = `
+    uniform float uWarm, uWarmR; uniform vec3 uWarmV, uWarmCol;
+  ` + shader.fragmentShader.replace('#include <opaque_fragment>', `
+    if (uWarm > 0.0) {
+      vec3 toF = uWarmV + vViewPosition; float dF = length(toF); toF /= max(dF, 1e-4);
+      float facing = smoothstep(0.0, .6, dot(normal, toF));          // only where the surface looks at the flame
+      float fall = 1.0 / (1.0 + pow(dF / uWarmR, 2.0) * 3.0);        // nearer is brighter
+      float k = clamp(uWarm * facing * fall, 0.0, 1.0);
+      outgoingLight = mix(outgoingLight, outgoingLight * uWarmCol * 1.2, k * .95) + uWarmCol * k * .3;
+    }
+    #include <opaque_fragment>`);
   material.userData.shader = shader;
   shader.vertexShader = `
     #define DROPS ${DROPS}
@@ -756,11 +770,24 @@ function flameStep(dt) {
   // the flame's warm light on the chrome case: a soft yellow tint and glow that flickers with it
   warmCase(on, n); f.warm = true;
 }
-const WARM_TINT = new THREE.Color(1, .74, .4), WARM_GLOW = new THREE.Color(1, .6, .28), _wc = new THREE.Color();
+const _wp = new THREE.Vector3(), _wb = new THREE.Box3(), _ws = new THREE.Vector3(), _wc = new THREE.Color();
+const WARM_TINT = new THREE.Color(1, .74, .4), WARM_GLOW = new THREE.Color(1, .6, .28);
 function warmCase(on, n) {
+  // Chrome: a real point of warm light — only the faces turned to the flame, nearer ones brighter, the rest keep their shade.
+  // The other finishes: the whole case takes a warm gold tint and glow.
+  const chrome = curFinish === 'Chrome';
+  WARM_U.on.value = chrome ? on * (1 + n * .12) : 0;
   const base = FINISHES[curFinish] || FINISHES.Chrome;
-  material.color.copy(_wc.setHex(base.color)).lerp(WARM_TINT, on * (.82 + n * .05));
-  material.emissive.copy(WARM_GLOW).multiplyScalar(on * (.16 + n * .03));
+  if (!chrome || !on) {
+    material.color.copy(_wc.setHex(base.color)).lerp(WARM_TINT, chrome ? 0 : on * (.82 + n * .05));
+    material.emissive.copy(WARM_GLOW).multiplyScalar(chrome ? 0 : on * (.16 + n * .03));
+  }
+  if (!chrome || !on) return;
+  const f = subject.userData.flame;
+  if (!f.range) f.range = _wb.setFromObject(subject).getSize(_ws).length() * .6;
+  f.g.getWorldPosition(_wp);
+  WARM_U.pos.value.copy(_wp.applyMatrix4(camera.matrixWorldInverse));
+  WARM_U.range.value = f.range;
 }
 function kitStep(dt) {
   const k = subject.userData.kit; if (!k || k.t === k.target) return;
