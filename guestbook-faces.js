@@ -40,11 +40,17 @@ window.GB_FACES = (() => {
     { key: 'sc', label: '신발 색', color: true, options: [['블랙', '#1a1a1a'], ['화이트', '#f4f4f4'], ['브라운', '#5a3a26'], ['레드', '#c8332c'], ['핑크', '#f3a6bf'], ['네이비', '#24304f'], ['베이지', '#d9cdb4']] },
     { key: 'item', label: '아이템', options: [['없음', ''], ['물총', 'gun'], ['풍선', 'balloon'], ['꽃다발', 'flowers'], ['아이스크림', 'icecream'], ['아이스 커피', 'coffee'],
       ['곰인형', 'teddy'], ['마이크', 'mic'], ['광선검', 'saber'], ['스마트폰', 'cellphone'], ['피켓', 'sign'], ['고양이', 'kitty'], ['바게트', 'baguette'], ['장미', 'rose']] },
+    { key: 'eyes', label: '눈', options: [['기본', 'big'], ['동그란 눈', 'round'], ['점 눈', 'dot'], ['웃는 눈', 'happy'], ['졸린 눈', 'sleepy'], ['윙크', 'wink'],
+      ['반짝 눈', 'sparkle'], ['하트 눈', 'heart'], ['고양이 눈', 'cat'], ['날카로운 눈', 'sharp'], ['빙글 눈', 'dizzy'], ['찡긋', 'squint'], ['글썽 눈', 'teary'],
+      ['긴 속눈썹', 'lashes'], ['실눈', 'line']] },
+    { key: 'ec', label: '눈 색', color: true, options: [['블랙', '#2c1c24'], ['브라운', '#6b3f2a'], ['블루', '#2f5fa8'], ['그린', '#3f7a4a'], ['그레이', '#6c6f78'],
+      ['레드', '#a82a35'], ['퍼플', '#6a4aa0'], ['핑크', '#d0587e']] },
   ];
   // the maker's tabs: which parts each shows (style tiles, then colour swatches) and the part of the body its tiles show
   const TABS = [
     { label: '헤어', parts: ['hair', 'hc'], view: [-4, -10, 44, 40] },
     { label: '얼굴', parts: ['acc', 'skin'], view: [-4, -10, 44, 48] },
+    { label: '눈', parts: ['eyes', 'ec'], view: [2, -2, 32, 30] },
     { label: '상의', parts: ['top', 'tc'], view: [5, 22, 26, 15] },
     { label: '하의', parts: ['bottom', 'bc'], view: [5, 29, 26, 14] },
     { label: '신발', parts: ['shoes', 'sc'], view: [7, 33, 22, 10] },
@@ -65,19 +71,20 @@ window.GB_FACES = (() => {
     return [...out, i].sort((a, b) => a - b);
   };
   const toggleAcc = (list, i) => (i && list.includes(i)) ? list.filter(j => j !== i) : withAcc(list, i);
-  const DEFAULT = [8, 0, 0, [4], 3, 6, 0, 0, 0, 1, 0];   // spiky black hair, headphones, red hoodie, black pants, white sneakers
+  const DEFAULT = [8, 0, 0, [4], 3, 6, 0, 0, 0, 1, 0, 0, 0];   // spiky black hair, headphones, red hoodie, black pants, white sneakers
   // saved as base-36 digits, one per part (the first 10 parts, then the item); with two or more face points the face digit
   // is 0 and six more digits carry them all as bits. Older 10-digit codes (no item) still read the same.
   const NP = PARTS.length;
   const decode = code => {
     const s = String(code || ''), n = s.length;
-    if (!/^[0-9a-z]+$/.test(s) || ![10, 11, 16, 17].includes(n)) return null;
-    const digits = n % 2 ? 11 : 10;   // 11 or 17: has the item digit
+    // 10 to 13 digits (older codes stop before the item, or before the eyes), and maybe six more for the face points
+    const digits = n >= 16 ? n - 6 : n;
+    if (!/^[0-9a-z]+$/.test(s) || digits < 10 || digits > NP) return null;
     const a = [...s.slice(0, digits)].map(ch => parseInt(ch, 36));
     while (a.length < NP) a.push(0);
     if (!a.every((v, i) => v >= 0 && v < PARTS[i].options.length)) return null;
     let list = a[ACC] ? [a[ACC]] : [];
-    if (n > 11) {
+    if (n >= 16) {
       const bits = parseInt(s.slice(digits), 36);
       for (let i = 1; i < PARTS[ACC].options.length; i++) if (bits & (1 << i)) list = withAcc(list, i);
     }
@@ -304,16 +311,31 @@ window.GB_FACES = (() => {
     TS = HEAD;
     ell(18, 17, 10.5, 9.5, S, 'skin');
     ell(7.6, 18.5, 1.3, 1.8, S, 'ear'); ell(28.4, 18.5, 1.3, 1.8, S, 'ear');
-    const EYE = '#2c1c24';
+    const EYE = val(a, 'ec') || '#2c1c24';
     z++;
-    if (A.has('smile')) {   // ^ ^
-      [[11, 19], [12, 18], [13, 17], [14, 18], [15, 19], [21, 19], [22, 18], [23, 17], [24, 18], [25, 19]].forEach(([x, y]) => put(x, y, EYE, 'face'));
-    } else {
-      rect(12, 17, 14, 20, EYE, 'face'); rect(22, 17, 24, 20, EYE, 'face');
-      rect(11, 16, 14, 16, EYE, 'face'); rect(22, 16, 25, 16, EYE, 'face');          // lashes
-      put(12, 17, '#ffffff', 'face'); put(22, 17, '#ffffff', 'face'); put(14, 19, '#ffffff', 'face'); put(24, 19, '#ffffff', 'face');
-      put(13, 20, mix(EYE, [120, 80, 70], .5), 'face'); put(23, 20, mix(EYE, [120, 80, 70], .5), 'face');
-    }
+    // each eye is a 5×5 picture (rows from y 16, the left eye from x 11; the right one mirrored from x 25):
+    // # eye colour, w white shine, h a softer shine, p pink, b a tear blue
+    const EYES = {
+      big:     ['####.', '.w##.', '.###.', '.##w.', '.#h#.'],
+      round:   ['.###.', '#w###', '#####', '###w#', '.###.'],
+      dot:     ['.....', '.....', '.##..', '.##..', '.....'],
+      happy:   ['.....', '..#..', '.#.#.', '#...#', '.....'],
+      sleepy:  ['.....', '.....', '#####', '.###.', '.....'],
+      sparkle: ['####.', '.ww#.', '.w##.', '.##b.', '.###.'],
+      heart:   ['.....', 'pp.pp', 'ppppp', '.ppp.', '..p..'],
+      cat:     ['#....', '####.', '.w##.', '.###.', '.##..'],
+      sharp:   ['#....', '.####', '.#w#.', '.###.', '.....'],
+      dizzy:   ['.###.', '#...#', '#.#.#', '#..##', '.##..'],
+      squint:  ['#....', '.##..', '...#.', '.##..', '#....'],
+      teary:   ['####.', '#ww#.', '#w##.', '####.', '.bbb.'],
+      lashes:  ['#.#.#', '#####', '.w##.', '.###.', '.###.'],
+      line:    ['.....', '.....', '#####', '.....', '.....'],
+    };
+    const EC = { '#': EYE, w: '#ffffff', h: mix(EYE, [120, 80, 70], .5), p: '#f05a78', b: '#bfe6ff' };
+    const eyeStyle = A.has('smile') ? 'happy' : val(a, 'eyes') || 'big';
+    const drawEye = (pic, right) => pic.forEach((row, dy) => [...row].forEach((ch, dx) => { if (EC[ch]) put(right ? 25 - dx : 11 + dx, 16 + dy, EC[ch], 'face'); }));
+    drawEye(EYES[eyeStyle === 'wink' ? 'big' : eyeStyle], false);
+    drawEye(eyeStyle === 'wink' ? ['.....', '.....', '.###.', '#...#', '.....'] : EYES[eyeStyle], true);
     rect(17, 23, 18, 23, '#b85a5a', 'face');                                          // mouth
     ell(10.8, 22, 2, 1, mix(S, [255, 120, 140], .4), 'face'); ell(25.2, 22, 2, 1, mix(S, [255, 120, 140], .4), 'face');   // blush
 
