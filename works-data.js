@@ -28,7 +28,7 @@ window.OTHER_WORKS = {
       // 3D: vase + flower + stamen from "화병 작업 stl" (Metal Living Design, 2025-1), simplified to a 5 MB .glb
       // 2nd slot: "귀여운 16pro" (iPhone 16 Pro bone case, big cute bones), simplified to 160k triangles, with a textured
       // iPhone 16 Pro inside (sketchfab.com/3d-models/iphone-16-pro-white-titanium-d4f1ae79c6344e97855b5bd3893b2b12, CC BY 4.0)
-      models: ['models/object/vase.glb', 'models/object/bone-case-16pro.glb'] },
+      models: ['models/object/vase.glb', 'models/object/bone-case-16pro-back.glb'] },
     { title: 'Bone Case — Lighter', type: '3D · Lighter Case', year: '2025', size: .7,   // 3D shown at 70% so it reads about as big as the vase
       desc: 'The same alien bone structure applied to a lighter case. To keep it light, the inside is hollowed out while the outer form stays intact. Sketch and model.',
       images: ['images/object/bone-case-lighter/01.jpg', 'images/object/bone-case-lighter/02.jpg'],
