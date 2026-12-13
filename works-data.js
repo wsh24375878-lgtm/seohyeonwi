@@ -47,8 +47,9 @@ window.OTHER_WORKS = {
     { title: 'Ornament Tree', type: '3D · Ornament', year: '2025',
       desc: 'A flat-pack Christmas tree in deep red, slotted together from wavy panels on a black flower-shaped base — hung with hand-beaded hearts, crosses and baubles in crystal, pearl and gold. The domed cap with a ring that finishes each ornament is modelled in 3D, its surface carved with scrolling ornament.',
       images: ['01', '02'].map(n => `images/product/ornament-tree/${n}.jpg`),
-      // 3D: "돔 고리 디자인.obj" (the ring-topped dome cap at the end of the ornaments), 53M triangles simplified to 160k / 3.8 MB
-      models: ['models/object/ornament-dome.glb'] },
+      // 3D: "tree final product for video.obj" (Rhino, the whole tree), 150k triangles;
+      // 2nd slot: "돔 고리 디자인.obj" (the ring-topped dome cap at the end of the ornaments), 53M triangles simplified to 160k / 3.8 MB
+      models: ['models/object/ornament-tree.glb', 'models/object/ornament-dome.glb'] },
     { title: 'Curve Chair', type: 'Furniture · Chair', year: '2022',
       desc: 'One bent iron tube draws the whole chair — a stepped backrest, a curl at the arm and a triangle at the foot — around a glossy black seat. Opaque acrylic and iron, 71 × 53 × 74 cm.',
       images: ['images/object/tube-chair/01.jpg', 'images/object/tube-chair/02.jpg'], },
