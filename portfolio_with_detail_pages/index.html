@@ -287,6 +287,7 @@ if (!KINDS.some(k => kindSlug(k) === KIND)) KIND = '';
 const PROJECTS = ALL_WORKS.map((w, orig) => ({ w, orig })).filter(({ w }) => (!KIND || kindSlug(w.kind) === KIND) && (IS_PRODUCT || w.in3D !== false)).map(({ w, orig }) => ({
   orig,
   size: w.size || 1,                     // Product: display size of the centre photo (1 = normal)
+  lid: w.lid || null,                    // 3D: a case whose lid opens (works-data lid: its hinge in model units) — gets an "Open it" button
   flame: w.flame || null,                // 3D: a lighter's nozzle (model units) — its first model gets a "Light it" button
   title: w.title,
   info: [w.type, w.year].filter(Boolean).join(', '),
@@ -571,6 +572,18 @@ flameBtn.addEventListener('click', e => {
   flameBtn.textContent = f.target ? PUT_OUT : LIGHT_IT;
 });
 document.body.appendChild(flameBtn);
+/* "Open it" button: only for a case whose lid opens (works-data lid) — the lid swings up on its hinge with the case's
+   own lid, showing the earbuds inside; pressed again, it closes */
+const OPEN_IT = 'Open it ↥', CLOSE_IT = 'Close it';
+const lidBtn = document.createElement('button');
+lidBtn.type = 'button'; lidBtn.className = 'fx-btn flame-btn'; lidBtn.hidden = true; lidBtn.textContent = OPEN_IT;
+lidBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  const L = subject.userData.lid; if (!L) return;
+  L.target = L.target ? 0 : 1;
+  lidBtn.textContent = L.target ? CLOSE_IT : OPEN_IT;
+});
+document.body.appendChild(lidBtn);
 const FLAME_VS = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const FLAME_NOISE = `
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -903,6 +916,7 @@ let time = 0, introT = 0;
 function tick() {
   const dt = Math.min(clock.getDelta(), .05);
   caseStep(dt);
+  lidStep(dt);
   kitStep(dt);
   time += dt;
   flameStep(dt);
@@ -1023,6 +1037,7 @@ const chromeFlat = chrome.clone(); chromeFlat.flatShading = true;
 // the device a case is made for (phone, lighter, headphones) — a mesh named "device…" in the .glb —
 // is shown in soft matte grey so the chrome case on it reads as the design
 const deviceMat = new THREE.MeshStandardMaterial({ color: 0xc9c9ce, metalness: 0, roughness: .6, envMapIntensity: .8 });
+const holeMat = new THREE.MeshStandardMaterial({ color: 0x2a2a2e, metalness: 0, roughness: .8 });   // the dark wells and speaker grilles inside an opened case
 const isDevice = m => /^device/i.test(m.name || '') || /^device/i.test((m.parent && m.parent.name) || '');
 // a device that comes with its own textures (e.g. the iPhone in Bone Case — Phone) keeps them, so it looks like the real thing
 // parts named paint… (e.g. the Ornament Tree's red panels and black base) keep their painted colours too, whatever the finish
@@ -1144,6 +1159,8 @@ function toSubject(obj, size = 1) {
     g.userData.attach = /attach/i.test(m.name || '') || /attach/i.test((m.parent && m.parent.name) || '');
     g.userData.button = /button/i.test(m.name || '') || /button/i.test((m.parent && m.parent.name) || '');   // a lighter's thumb lever
     g.userData.device = isDevice(m) || g.userData.attach;
+    g.userData.lid = /lid/i.test(m.name || '') || /lid/i.test((m.parent && m.parent.name) || '');   // swings open on "Open it"
+    g.userData.hole = /well|grille/i.test(m.name || '') || /well|grille/i.test((m.parent && m.parent.name) || '');
     geos.push(g);
   });
   const box = new THREE.Box3();
@@ -1157,7 +1174,7 @@ function toSubject(obj, size = 1) {
     g.translate(-sph.center.x, -sph.center.y, -sph.center.z);
     g.scale(s, s, s);
     g.computeBoundingSphere();
-    const mm = new THREE.Mesh(g, g.userData.own || (g.userData.device ? deviceMat : material));   // same chrome + water-drop material as the first object; the device stays matte
+    const mm = new THREE.Mesh(g, g.userData.own || (g.userData.hole ? holeMat : g.userData.device ? deviceMat : material));   // same chrome + water-drop material as the first object; the device stays matte
     if (g.userData.paint) mm.userData.paintMat = g.userData.own;
     group.add(mm);
   });
@@ -1225,6 +1242,31 @@ function addFlame(group, at) {
   }
   group.userData.flame = { g, t: 0, target: 0, k: h * h, btn, press: h * .055, p: 0 };
 }
+// a case that opens: the lid pieces (the device's and the case's) turn together on the hinge at the back
+function addLid(group, lid) {
+  const { c, s } = group.userData.xf;
+  const parts = group.children.filter(m => m.geometry.userData.lid);
+  if (!parts.length) return;
+  const H = new THREE.Vector3(...lid.hinge).sub(c).multiplyScalar(s);
+  group.userData.lid = { parts, H, deg: lid.deg || 105, t: 0, target: 0 };
+}
+const _lq = new THREE.Quaternion(), _lv = new THREE.Vector3(), _lx = new THREE.Vector3(1, 0, 0);
+function lidStep(dt) {
+  const L = subject.userData.lid; if (!L) return;
+  if (L.t !== L.target) L.t = L.target > L.t ? Math.min(1, L.t + dt / 1.1) : Math.max(0, L.t - dt / .8);
+  // opening: a quick start that eases to rest with a little settle, like a spring hinge; closing: a soft snap shut
+  const t = L.t, e = L.target ? 1 - Math.pow(1 - t, 3) * Math.cos(t * 2.2) : t * t * (3 - 2 * t);
+  _lq.setFromAxisAngle(_lx, -e * L.deg * Math.PI / 180);
+  subject.rotation.x = e * .5;   // and the case tips toward you, so you look down into it
+  const co = subject.userData.caseOff;
+  L.parts.forEach(m => {
+    const out = co && co.parts.includes(m) ? easeInOutCubic(co.t) * co.dist : 0;   // the device's lid also rides out with the device
+    m.quaternion.copy(_lq);
+    _lv.copy(L.H).applyQuaternion(_lq);
+    m.position.copy(L.H).sub(_lv);
+    if (out) m.position.addScaledVector(co.dir, out);
+  });
+}
 function subjectFor(it, k) {
   if (!subjectCache.has(k)) subjectCache.set(k, (async () => {
     let obj = null;
@@ -1234,6 +1276,7 @@ function subjectFor(it, k) {
     }
     const sub = toSubject(obj || TEMP_OBJECTS[k % TEMP_OBJECTS.length](), it.size);
     if (obj && it.flame) addFlame(sub, it.flame);
+    if (obj && it.lid) addLid(sub, it.lid);
     return warm(sub);
   })());
   return subjectCache.get(k);
@@ -1277,6 +1320,10 @@ function setSubject(obj) {
   const fl = obj.userData.flame;   // a lighter arrives unlit
   if (fl) { fl.t = fl.target = 0; fl.g.visible = false; }
   flameBtn.hidden = !fl; flameBtn.textContent = LIGHT_IT;
+  const lid = obj.userData.lid;   // a case arrives closed
+  if (lid) { lid.t = lid.target = 0; }
+  obj.rotation.x = 0;
+  lidBtn.hidden = !lid; lidBtn.textContent = OPEN_IT;
   // each work arrives in its own look: painted parts in their colours
   let painted = false; obj.traverse(m => { if (m.userData && m.userData.paintMat) painted = true; });
   paintOn = true; applyPaint();
@@ -1464,7 +1511,7 @@ if (IS_PRODUCT) (() => {
     const s = ITEMS.length;
     ITEMS.push({
       title: p.title, info: p.info, project: pi, idx: ii + 1, total: perProject[pi], src: '', model: p.models[ii] || '',
-      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null,
+      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null, lid: ii === 0 ? p.lid : null,
       letter: String.fromCharCode(65 + pi), num: String(s + 1).padStart(2, '0'), k: s,
     });
   } });
