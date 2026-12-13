@@ -14,3 +14,6 @@ create policy "guestbook read" on public.guestbook for select to anon using (tru
 
 drop policy if exists "guestbook write" on public.guestbook;
 create policy "guestbook write" on public.guestbook for insert to anon with check (true);
+
+-- newer Supabase projects don't give the public (anon) role table access by default
+grant select, insert on public.guestbook to anon;
