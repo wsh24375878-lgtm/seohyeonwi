@@ -1037,7 +1037,10 @@ const chromeFlat = chrome.clone(); chromeFlat.flatShading = true;
 // the device a case is made for (phone, lighter, headphones) — a mesh named "device…" in the .glb —
 // is shown in soft matte grey so the chrome case on it reads as the design
 const deviceMat = new THREE.MeshStandardMaterial({ color: 0xc9c9ce, metalness: 0, roughness: .6, envMapIntensity: .8 });
-const holeMat = new THREE.MeshStandardMaterial({ color: 0x2a2a2e, metalness: 0, roughness: .8 });   // the dark wells and speaker grilles inside an opened case
+const holeMat = new THREE.MeshStandardMaterial({ color: 0x2a2a2e, metalness: 0, roughness: .8 });
+const podMat = new THREE.MeshStandardMaterial({ color: 0xf6f6f4, metalness: 0, roughness: .28, envMapIntensity: 1 });   // glossy white earbuds
+const tipMat = new THREE.MeshStandardMaterial({ color: 0xdedfe2, metalness: 0, roughness: .75 });                       // their silicone ear tips
+const ledMat = new THREE.MeshStandardMaterial({ color: 0x9be89b, emissive: 0x4fd36a, emissiveIntensity: .9 });          // the case's status light   // the dark wells and speaker grilles inside an opened case
 const isDevice = m => /^device/i.test(m.name || '') || /^device/i.test((m.parent && m.parent.name) || '');
 // a device that comes with its own textures (e.g. the iPhone in Bone Case — Phone) keeps them, so it looks like the real thing
 // parts named paint… (e.g. the Ornament Tree's red panels and black base) keep their painted colours too, whatever the finish
@@ -1160,7 +1163,9 @@ function toSubject(obj, size = 1) {
     g.userData.button = /button/i.test(m.name || '') || /button/i.test((m.parent && m.parent.name) || '');   // a lighter's thumb lever
     g.userData.device = isDevice(m) || g.userData.attach;
     g.userData.lid = /lid/i.test(m.name || '') || /lid/i.test((m.parent && m.parent.name) || '');   // swings open on "Open it"
-    g.userData.hole = /well|grille/i.test(m.name || '') || /well|grille/i.test((m.parent && m.parent.name) || '');
+    const nm = (m.name || '') + ' ' + ((m.parent && m.parent.name) || '');
+    g.userData.hole = /well|grille/i.test(nm);
+    g.userData.inner = /_tip/i.test(nm) ? tipMat : /pods/i.test(nm) ? podMat : /_led/i.test(nm) ? ledMat : null;
     geos.push(g);
   });
   const box = new THREE.Box3();
@@ -1174,7 +1179,7 @@ function toSubject(obj, size = 1) {
     g.translate(-sph.center.x, -sph.center.y, -sph.center.z);
     g.scale(s, s, s);
     g.computeBoundingSphere();
-    const mm = new THREE.Mesh(g, g.userData.own || (g.userData.hole ? holeMat : g.userData.device ? deviceMat : material));   // same chrome + water-drop material as the first object; the device stays matte
+    const mm = new THREE.Mesh(g, g.userData.own || g.userData.inner || (g.userData.hole ? holeMat : g.userData.device ? deviceMat : material));   // same chrome + water-drop material as the first object; the device stays matte
     if (g.userData.paint) mm.userData.paintMat = g.userData.own;
     group.add(mm);
   });
