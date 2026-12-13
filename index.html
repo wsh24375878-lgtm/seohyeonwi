@@ -255,50 +255,37 @@ const tickClock=()=>{
 };
 setInterval(tickClock,1000);
 </script>
-<!-- guestbook: the latest messages drift slowly around the page (click one to open the guestbook) -->
+<!-- guestbook: one button drifts gently around the page; click it to open the guestbook -->
 <style>
-.gb-float{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
-.gb-bubble{position:absolute;left:0;top:0;max-width:min(260px,62vw);padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.82);
-  border:1px solid #e7e7e7;box-shadow:0 6px 24px rgba(0,0,0,.06);font:400 14px/1.35 Arial,Helvetica,sans-serif;color:#050505;
-  pointer-events:auto;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity 1.2s ease;will-change:transform}
-.gb-bubble.on{opacity:1}
-.gb-bubble b{display:block;font-weight:400;color:#8c8c8c;font-size:12px;margin-bottom:4px}
-.gb-bubble span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-@media (prefers-reduced-motion: reduce){.gb-bubble{transition:none}}
+.gb-fly{position:fixed;left:0;top:0;z-index:30;display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;
+  background:#050505;color:#fff;font:400 15px/1 Arial,Helvetica,sans-serif;text-decoration:none;white-space:nowrap;
+  box-shadow:0 10px 30px rgba(0,0,0,.18);will-change:transform;opacity:0;transition:opacity 1s ease,background .2s ease}
+.gb-fly.on{opacity:1}
+.gb-fly:hover{background:#2a2a2a}
+.gb-fly .dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:gbPulse 1.6s ease-in-out infinite}
+@keyframes gbPulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media (max-width:700px){.gb-fly{font-size:13px;padding:10px 14px}}
 </style>
-<div class="gb-float" id="gbFloat" aria-label="Guestbook messages"></div>
-<script src="guestbook-config.js"></script>
+<a class="gb-fly" id="gbFly" href="guestbook.html"><span class="dot" aria-hidden="true"></span>Guestbook ✎</a>
 <script>
-(async () => {
-  if (!window.Guestbook || !Guestbook.ready()) return;
-  let rows = [];
-  try { rows = await Guestbook.list(18); } catch (e) { return; }
-  if (!rows.length) return;
-  const box = document.getElementById('gbFloat');
-  const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+(() => {
+  const el = document.getElementById('gbFly');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const items = rows.map((r, i) => {
-    const el = document.createElement('div');
-    el.className = 'gb-bubble';
-    el.innerHTML = `<b>${esc(r.nickname)}</b><span>${esc(r.message)}</span>`;
-    el.addEventListener('click', () => { location.href = 'guestbook.html'; });
-    box.appendChild(el);
-    setTimeout(() => el.classList.add('on'), 400 + i * 180);
-    return { el, x: Math.random() * innerWidth, y: Math.random() * innerHeight,
-             vx: (Math.random() - .5) * .25, vy: -(.12 + Math.random() * .22), ph: Math.random() * 6.28, hover: false };
-  });
-  items.forEach(it => { it.el.addEventListener('mouseenter', () => it.hover = true); it.el.addEventListener('mouseleave', () => it.hover = false); });
-  let last = performance.now();
-  (function float(now) {
+  let x = innerWidth * .62, y = innerHeight * .58, vx = .55, vy = -.4, ph = 0, hover = false, last = performance.now();
+  el.addEventListener('mouseenter', () => hover = true);
+  el.addEventListener('mouseleave', () => hover = false);
+  setTimeout(() => el.classList.add('on'), 600);
+  (function fly(now) {
     const dt = Math.min((now - last) / 16.67, 3); last = now;
-    items.forEach(it => {
-      if (!still && !it.hover) { it.x += it.vx * dt; it.y += it.vy * dt; it.ph += .012 * dt; }
-      const w = it.el.offsetWidth, h = it.el.offsetHeight;
-      if (it.y < -h - 20) { it.y = innerHeight + 20; it.x = Math.random() * (innerWidth - w); }   // drifted off the top: come back up from the bottom
-      if (it.x < -w) it.x = innerWidth; else if (it.x > innerWidth) it.x = -w;
-      it.el.style.transform = `translate3d(${it.x + Math.sin(it.ph) * 14}px,${it.y}px,0)`;
-    });
-    requestAnimationFrame(float);
+    const w = el.offsetWidth, h = el.offsetHeight, pad = 16, top = 70;
+    if (!still && !hover) {
+      x += vx * dt; y += vy * dt; ph += .03 * dt;
+      if (x < pad) { x = pad; vx = Math.abs(vx); } else if (x > innerWidth - w - pad) { x = innerWidth - w - pad; vx = -Math.abs(vx); }
+      if (y < top) { y = top; vy = Math.abs(vy); } else if (y > innerHeight - h - pad) { y = innerHeight - h - pad; vy = -Math.abs(vy); }
+    }
+    // a slow bob and sway on top of the drift: "둥실둥실"
+    el.style.transform = `translate3d(${x}px,${y + Math.sin(ph) * 10}px,0) rotate(${Math.sin(ph * .7) * 4}deg)`;
+    requestAnimationFrame(fly);
   })(last);
 })();
 </script>
