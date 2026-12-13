@@ -37,8 +37,8 @@ window.OTHER_WORKS = {
     { title: 'Bone Case — AirPods', type: '3D · AirPods Case', year: '2025',
       desc: 'The alien’s figure is close to human but subtly foreign — the uncanny valley. A human spine is taken apart and recombined so that the familiar and the unsettling sit together in one AirPods case. Sketch and model.',
       images: ['images/object/bone-case-airpods/01.jpg', 'images/object/bone-case-airpods/02.jpg'],
-      // 3D: "에어팟 프로 상.obj" + "에어팟 프로 하.obj" (ZBrush, lid and body of the AirPods Pro case, shared coordinates), 180k triangles / 4.3 MB
-      models: ['models/object/bone-case-airpods.glb'] },
+      // 3D: "에어팟 프로 상.obj" + "에어팟 프로 하.obj" (ZBrush, lid and body of the AirPods Pro case, shared coordinates), 180k triangles, with an open AirPods Pro charging case (60.6 × 45.2 × 21.7 mm) built to fit inside
+      models: ['models/object/bone-case-airpods-pro.glb'] },
     { title: 'Alien Case — AirPods Max', type: '3D · Headphone Case', year: '2025',
       desc: 'An AirPods Max case built on the alien’s spine, holding function and form together. The body’s structure is exaggerated so it looks like a creature living on the device — a familiar yet strange form that blurs the line between the body and the object and gives a lifeless thing an organic life. Resin, finished by hand.',
       images: ['01', '02', '03', '04', '05'].map(n => `images/object/alien-airpods-max/${n}.jpg`),
