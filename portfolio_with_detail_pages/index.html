@@ -528,14 +528,16 @@ function playEffect() {
   b.addEventListener('click', e => { e.stopPropagation(); playEffect(); });
   document.body.appendChild(b);
 }
-/* "Case off / on" button: only for a case shown with its device — the case slides off the device, and back on */
+/* "Case only" button: only for a case shown with its device — the device slides out and vanishes so the designed case
+   can be seen on its own; pressed again, the device slides back in */
+const CASE_ONLY = 'Case only ↗', WITH_DEVICE = 'With device ↙';
 const caseBtn = document.createElement('button');
-caseBtn.type = 'button'; caseBtn.className = 'fx-btn case-btn'; caseBtn.hidden = true; caseBtn.textContent = 'Case off ↗';
+caseBtn.type = 'button'; caseBtn.className = 'fx-btn case-btn'; caseBtn.hidden = true; caseBtn.textContent = CASE_ONLY;
 caseBtn.addEventListener('click', e => {
   e.stopPropagation();
   const co = subject.userData.caseOff; if (!co) return;
   co.target = co.target ? 0 : 1;
-  caseBtn.textContent = co.target ? 'Case on ↙' : 'Case off ↗';
+  caseBtn.textContent = co.target ? WITH_DEVICE : CASE_ONLY;
 });
 document.body.appendChild(caseBtn);
 const CASE_DUR = .9;
@@ -543,7 +545,7 @@ function caseStep(dt) {
   const co = subject.userData.caseOff; if (!co || co.t === co.target) return;
   co.t = co.target > co.t ? Math.min(co.target, co.t + dt / CASE_DUR) : Math.max(co.target, co.t - dt / CASE_DUR);
   const k = easeInOutCubic(co.t) * co.dist;
-  co.parts.forEach(m => m.position.copy(co.dir).multiplyScalar(k));
+  co.parts.forEach(m => { m.position.copy(co.dir).multiplyScalar(k); m.visible = co.t < 1; });   // gone once fully out
 }
 
 /* surface: see the objects in other finishes (the main view only; the strip thumbnails stay chrome) */
@@ -1021,19 +1023,20 @@ function toSubject(obj, size = 1) {
     g.computeBoundingSphere();
     group.add(new THREE.Mesh(g, g.userData.own || (g.userData.device ? deviceMat : material)));   // same chrome + water-drop material as the first object; the device stays matte
   });
-  // a case with its device inside: the case can be slid off and back on (the "Case off / on" button)
+  // a case with its device inside: the device can slide out and vanish, leaving the designed case alone to look at
+  // (the "Case only" button), and slide back in
   const caseParts = group.children.filter(m => !m.geometry.userData.device);
   const devParts = group.children.filter(m => m.geometry.userData.device);
   if (caseParts.length && devParts.length) {
     const cb = new THREE.Box3(), db = new THREE.Box3();
     caseParts.forEach(m => cb.union(m.geometry.boundingBox || (m.geometry.computeBoundingBox(), m.geometry.boundingBox)));
     devParts.forEach(m => db.union(m.geometry.boundingBox || (m.geometry.computeBoundingBox(), m.geometry.boundingBox)));
-    // slide away from the device: from the device's centre toward the case's centre, along the axis where they differ most
-    const d = cb.getCenter(new THREE.Vector3()).sub(db.getCenter(new THREE.Vector3()));
+    // the device leaves away from the case: from the case's centre toward the device's centre, along the axis where they differ most
+    const d = db.getCenter(new THREE.Vector3()).sub(cb.getCenter(new THREE.Vector3()));
     const ax = ['x', 'y', 'z'].reduce((a, b) => Math.abs(d[b]) > Math.abs(d[a]) ? b : a);
     const dir = new THREE.Vector3(); dir[ax] = Math.sign(d[ax]) || 1;
-    const size = db.getSize(new THREE.Vector3());
-    group.userData.caseOff = { parts: caseParts, dir, dist: size[ax] * 1.05 + cb.getSize(new THREE.Vector3())[ax] * .15, t: 0, target: 0 };
+    const size = db.getSize(new THREE.Vector3()).add(cb.getSize(new THREE.Vector3()));
+    group.userData.caseOff = { parts: devParts, dir, dist: size[ax] * 1.1, t: 0, target: 0 };
   }
   return group;
 }
@@ -1077,8 +1080,8 @@ function setSubject(obj) {
   wheelAcc = 0; sc = 1; scV = 0; driftY = 0; driftV = 0;
   dropT.fill(-1);
   const co = obj.userData.caseOff;
-  if (co) { co.t = co.target = 0; co.parts.forEach(m => m.position.set(0, 0, 0)); }
-  caseBtn.hidden = !co; caseBtn.textContent = 'Case off ↗';
+  if (co) { co.t = co.target = 0; co.parts.forEach(m => { m.position.set(0, 0, 0); m.visible = true; }); }
+  caseBtn.hidden = !co; caseBtn.textContent = CASE_ONLY;
   // (no size pop on arrival — works keep the same size while switching)
 }
 let subjectToken = 0, lastWorkK = null, prefetchTimer = 0;
