@@ -796,8 +796,10 @@ function tick() {
       dispatchEvent(new Event('objectintrodone'));
     }
   } else {
-    rx += (tx - rx) * FOLLOW;
-    ry += (ty - ry) * FOLLOW;
+    // only the first (pebble) object leans after the mouse; a 3D work stands upright, facing front, until it is dragged
+    const follow = subject === mesh;
+    rx += ((follow ? tx : 0) - rx) * FOLLOW;
+    ry += ((follow ? ty : 0) - ry) * FOLLOW;
   }
   // wheel: springy size + drift toward the size picked with the wheel (it stays there, no easing back)
   scV += ((1 + wheelAcc) - sc) * .12; scV *= .74; sc += scV;
@@ -957,13 +959,13 @@ async function loadModel(url) {
 function framed(obj, k, size = 1) {
   const wrap = new THREE.Group(), pivot = new THREE.Group(), tilt = new THREE.Group();
   tilt.add(obj); pivot.add(tilt); wrap.add(pivot);
-  tilt.rotation.set(.3 + (k % 3) * .22, 0, (k % 2 ? -.18 : .12));   // each slot leans a little differently
+  // thumbnails stand upright and face front too (no lean)
   // size from the bounding sphere so it never leaves the frame while it turns
   const sphere = new THREE.Box3().setFromObject(tilt).getBoundingSphere(new THREE.Sphere());
   tilt.position.sub(sphere.center);
   const visH = 2 * snapCam.position.z * Math.tan(THREE.MathUtils.degToRad(snapCam.fov / 2)), visW = visH * snapCam.aspect;
   wrap.scale.setScalar(Math.min(visW, visH) * .36 * size / sphere.radius);
-  return { wrap, pivot, spin0: k * .85 };
+  return { wrap, pivot, spin0: 0 };   // front view (no per-slot turn)
 }
 
 const slotCache = new Map();
@@ -1066,6 +1068,9 @@ function setSubject(obj) {
   subject = obj;
   holder.add(obj);
   ripT = -1;
+  // every work arrives facing front, upright: no leftover drag turn or mouse lean from the one before
+  viewY = viewX = viewVY = viewVX = 0;
+  if (obj !== mesh) rx = ry = 0;
   dropT.fill(-1);
   const co = obj.userData.caseOff;
   if (co) { co.t = co.target = 0; co.parts.forEach(m => m.position.set(0, 0, 0)); }
