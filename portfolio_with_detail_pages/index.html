@@ -938,6 +938,7 @@ let swipe = null;
 // the object follows the finger while it swipes (swipeDX, px); on release it either carries on out
 // to the side (then the next work comes in — see the slide in tick) or springs back
 let swipeDX = 0, swipeLive = false, swipeHold = 0;
+const _swipeBox = new THREE.Box3();
 renderer.domElement.addEventListener('pointerdown', e => {
   if (e.pointerType !== 'touch' || !introDone || innerWidth > 700) return;
   swipe = null;
@@ -945,7 +946,8 @@ renderer.domElement.addEventListener('pointerdown', e => {
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  if (!ray.intersectObject(subject, true)[0]) swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, horiz: null };
+  // a finger anywhere inside the object's outline turns it, also between the thin tubes of an open piece like the chair
+  if (!ray.intersectObject(subject, true)[0] && !ray.ray.intersectsBox(_swipeBox.setFromObject(subject))) swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, horiz: null };
 });
 renderer.domElement.addEventListener('pointermove', e => {
   if (!swipe || e.pointerId !== swipe.id || slide) return;
