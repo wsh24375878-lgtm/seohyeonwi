@@ -317,6 +317,7 @@ const PROJECTS = ALL_WORKS.map((w, orig) => ({ w, orig })).filter(({ w }) => (!K
   kitStay: w.kitStay || null,            // 3D: kit pieces (by number) that stay where they are when the rest comes apart
   kitJoin: w.kitJoin || null,            // 3D: kit pieces (by number) that are one panel in the real thing — they come apart together
   turn: w.turn || 0,                     // 3D: degrees the work starts turned (the vase shows its side)
+  view: w.view || null,                  // 3D: [turn, tilt] in degrees the view opens at — the drag can still move it
   pour: w.pour || null,                  // 3D: the vase's mouth (model units) — gets a "Water it" button
   bones: w.bones || null,                // 3D: a piece built of linked parts (works-data bones: its chains and joints) — gets a "Move it" button
   flame: w.flame || null,                // 3D: a lighter's nozzle (model units) — its first model gets a "Light it" button
@@ -1621,6 +1622,7 @@ function subjectFor(it, k) {
     if (obj && it.turn) obj.rotation.y = it.turn * Math.PI / 180;   // a work that looks best from another side starts turned to it
     const sub = toSubject(obj || TEMP_OBJECTS[k % TEMP_OBJECTS.length](), it.size);
     sub.userData.xf.turn = obj && it.turn ? it.turn * Math.PI / 180 : 0;
+    sub.userData.view = it.view || null;
     if (obj && it.flame) addFlame(sub, it.flame);
     if (obj && it.lid) addLid(sub, it.lid);
     if (obj && it.pour) addPour(sub, it.pour);
@@ -1659,6 +1661,7 @@ function setSubject(obj) {
   ripT = -1;
   // every work arrives facing front, upright: no leftover drag turn or mouse lean from the one before
   viewY = viewX = viewVY = viewVX = 0;
+  if (obj.userData.view) { viewY = obj.userData.view[0] * Math.PI / 180; viewX = obj.userData.view[1] * Math.PI / 180; }   // a work that reads best from an angle (the chair)
   if (obj !== mesh) rx = ry = 0;
   // …and at its own size: no zoom (wheel / pinch) carried over from the work before
   wheelAcc = 0; sc = 1; scV = 0; driftY = 0; driftV = 0;
@@ -1898,7 +1901,7 @@ if (IS_PRODUCT) (() => {
     const s = ITEMS.length;
     ITEMS.push({
       title: p.title, info: p.info, project: pi, idx: ii + 1, total: perProject[pi], src: '', model: p.models[ii] || '',
-      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null, pour: ii === 0 ? p.pour : null, turn: ii === 0 ? p.turn : 0, lid: ii === 0 ? p.lid : null, kitJoin: ii === 0 ? p.kitJoin : null, kitStay: ii === 0 ? p.kitStay : null, caseDir: ii === 0 ? p.caseDir : null, bones: ii === 0 ? p.bones : null,
+      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null, pour: ii === 0 ? p.pour : null, turn: ii === 0 ? p.turn : 0, view: ii === 0 ? p.view : null, lid: ii === 0 ? p.lid : null, kitJoin: ii === 0 ? p.kitJoin : null, kitStay: ii === 0 ? p.kitStay : null, caseDir: ii === 0 ? p.caseDir : null, bones: ii === 0 ? p.bones : null,
       letter: String.fromCharCode(65 + pi), num: String(s + 1).padStart(2, '0'), k: s,
     });
   } });

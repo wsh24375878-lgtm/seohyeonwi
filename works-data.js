@@ -101,7 +101,8 @@ window.OTHER_WORKS = {
       kitJoin: [['00', '06'], ['01', '21'], ['02', '07'], ['03', '22'], ['04', '23'], ['05', '08']], kitStay: ['09', '10', '11'] },
     { title: 'Curve Chair', type: 'Furniture · Chair', year: '2022',
       desc: 'One bent iron tube draws the whole chair — a stepped backrest, a curl at the arm and a triangle at the foot — around a glossy black seat. Opaque acrylic and iron, 71 × 53 × 74 cm.',
-      images: ['images/object/tube-chair/02.jpg'],   // one picture is enough: the chair whole, shown big
+      images: ['images/object/tube-chair/02.jpg'],
+      view: [30, 20],   // the 3D view opens turned and looking down a little, so it reads as a chair at once   // one picture is enough: the chair whole, shown big
       // 3D: built from the drawing (side, front and top views, mm): one 22 mm tube — the stepped backrest, the arms, the S curl at
       // the front, the long diagonal to the back foot, the floor rails, the front legs and the seat rails — a bar across the floor
       // at the front and the glossy black acrylic seat (520 deep). 570 deep, 560 wide at the arms, 720 high, seat at 460.
