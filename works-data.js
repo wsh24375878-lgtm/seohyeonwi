@@ -16,7 +16,7 @@
      비워두면('') 회색 임시 이미지가 표시됩니다.
    ========================================================= */
 // the 3D page's strip opens in this order (by model file name); every other model follows in its usual order
-window.STRIP_ORDER_3D = ['vase', 'alien-case-airpods-max', 'bone-case-airpods-pro', 'bone-case-lighter', 'bone-case-16pro'];
+window.STRIP_ORDER_3D = ['vase', 'ear-cuff', 'alien-case-airpods-max', 'bone-case-airpods-pro', 'bone-case-lighter', 'bone-case-16pro'];
 
 window.OTHER_WORKS = {
   // Living Design — "Reconstructing fear into techwear." (3D / resin, June 2025)
@@ -63,31 +63,36 @@ window.OTHER_WORKS = {
       desc: 'An ear cuff sculpted in ZBrush — the same organic bone language, wrapped around the curve of the ear.',
       images: [],
       // 3D: "이어커프 디자인.stl" (ZBrush), 20M triangles simplified to 200k
+      turn: 90,   // the 3D view starts on the outside of the ear, the cuff on its rim
       models: ['models/object/ear-cuff.glb'],
-      // the cuff is built of separate linked pieces: two chains hang from the pieces at the top (stay) — the spine down the
-      // front of the ear and the bead chain at the side. Each link: [the joint where it meets the link before, its own centre]
-      // in model units; "Move it" clicks them on those joints like a mechanical chain (the pins and small pieces in between
-      // ride with the link they touch)
+      // the cuff: the bone links of the spine on the rim of the ear are the moving part — eight links on pins, their
+      // centres all in one plane (x ≈ 4.5, the side of the ear). Everything else is solid silver and stays: the pieces at the
+      // top, the bead line that sits on the ear, the hook behind it and the big piece at the lobe. Each spine link: [the
+      // joint where it meets the link above, its own centre] in model units; "Move it" makes each link stir a little on its
+      // joint, softly, on one axis (hinge: across that plane) and one way only, a slow ripple running down the spine
       bones: {
-        // the hook behind the ear is one solid piece of silver: it stays, with the top pieces the chains hang from
-        stay: [[4.32, 34.75, -1.35], [6.83, 34.97, -6.65], [11.61, 30.80, -0.48],
+        stay: [
+          // the top pieces the spine hangs from
+          [4.32, 34.75, -1.35], [6.83, 34.97, -6.65], [11.61, 30.80, -0.48],
+          // the bead line that sits on the ear
+          [12.10, 29.14, -0.02], [12.22, 26.93, 0.24], [12.51, 26.18, 2.11], [13.00, 24.72, 2.71], [13.12, 23.41, 3.06], [12.99, 21.51, 3.29],
+          [13.08, 19.89, 3.46], [13.19, 17.94, 3.61], [13.07, 16.28, 3.60], [13.24, 15.10, 3.28], [13.18, 14.15, 2.61], [12.86, 12.79, 2.64],
+          [12.33, 11.09, 2.70], [11.06, 8.93, 2.39], [9.87, 7.11, 1.94], [9.47, 5.71, 1.54], [9.30, 4.63, 0.85],
+          // the hook behind the ear
           [0.98, 33.74, -11.65], [0.14, 29.95, -12.65], [-0.62, 26.25, -12.23], [-0.55, 23.37, -11.56], [0.07, 22.23, -11.04],
           [0.92, 20.67, -10.03], [1.94, 19.53, -8.73], [2.94, 18.27, -7.01], [3.56, 17.87, -5.94], [4.65, 18.27, -3.78],
-          [5.89, 19.92, -2.14], [6.59, 21.24, -1.29], [6.74, 22.15, -0.40], [6.65, 23.10, 0.30]],
+          [5.89, 19.92, -2.14], [6.59, 21.24, -1.29], [6.74, 22.15, -0.40], [6.65, 23.10, 0.30],
+          // the big piece at the lobe the spine ends in
+          [4.52, -9.55, 4.62]],
+        hinge: [1, 0, 0],   // the axis every spine joint turns on (a positive turn bends it in toward the ear)
         chains: [
           [[[4.63, 35.94, 1.05], [4.62, 35.20, 2.92]], [[4.30, 34.57, 3.63], [4.94, 31.93, 4.47]], [[4.46, 31.33, 6.88], [4.53, 29.42, 7.30]],
            [[3.22, 28.14, 7.11], [4.63, 24.81, 8.87]], [[4.62, 23.40, 10.62], [4.69, 21.35, 10.71]], [[4.22, 20.15, 10.40], [4.62, 16.30, 10.57]],
-           [[4.10, 12.63, 6.44], [4.23, 7.84, 8.62]], [[7.49, 5.63, 5.30], [4.00, 1.98, 5.58]], [[3.52, 0.25, 3.04], [4.52, -9.55, 4.62]]],
-          [[[11.94, 29.71, -0.40], [12.10, 29.14, -0.02]], [[12.03, 28.62, -0.06], [12.22, 26.93, 0.24]], [[12.65, 26.81, 1.96], [12.51, 26.18, 2.11]],
-           [[12.70, 25.09, 2.12], [13.00, 24.72, 2.71]], [[13.16, 24.13, 3.03], [13.12, 23.41, 3.06]], [[12.98, 22.33, 3.14], [12.99, 21.51, 3.29]],
-           [[12.91, 20.68, 3.35], [13.08, 19.89, 3.46]], [[13.12, 18.93, 3.48], [13.19, 17.94, 3.61]], [[13.07, 16.91, 3.66], [13.07, 16.28, 3.60]],
-           [[13.00, 15.61, 3.43], [13.24, 15.10, 3.28]], [[13.36, 14.81, 2.89], [13.18, 14.15, 2.61]], [[13.09, 13.73, 2.42], [12.86, 12.79, 2.64]],
-           [[12.65, 12.05, 2.69], [12.33, 11.09, 2.70]], [[11.74, 10.03, 2.54], [11.06, 8.93, 2.39]], [[10.21, 7.81, 2.11], [9.87, 7.11, 1.94]],
-           [[9.45, 6.35, 1.66], [9.47, 5.71, 1.54]], [[9.57, 5.26, 1.16], [9.30, 4.63, 0.85]]],
+           [[4.10, 12.63, 6.44], [4.23, 7.84, 8.62]], [[7.49, 5.63, 5.30], [4.00, 1.98, 5.58]]],
         ] } },
     { title: 'Ornament Tree', type: '3D · Ornament', year: '2025',
       desc: 'A flat-pack Christmas tree in deep red, slotted together from wavy panels on a black flower-shaped base — hung with hand-beaded hearts, crosses and baubles in crystal, pearl and gold. The domed cap with a ring that finishes each ornament is modelled in 3D, its surface carved with scrolling ornament.',
-      images: ['01', '02'].map(n => `images/product/ornament-tree/${n}.jpg`),
+      images: ['02', '01'].map(n => `images/product/ornament-tree/${n}.jpg`),
       // 3D: "tree final product for video.obj" (Rhino, the whole tree), full 220k triangles, smooth with sharp edges kept, painted like the real tree (deep red panels, black base); the hearts redesigned as nine ornaments (ruby bauble, emerald crystal, pearl egg, sapphire drop, gold star, amethyst dome, teal top, onyx planet, rose-gold heart);
       // 2nd slot: "돔 고리 디자인.obj" (the ring-topped dome cap at the end of the ornaments), 53M triangles simplified; the ring (sliced, broken in the source) rebuilt as a smooth ring of the same size, with a small smooth collar where each foot meets the cap; turned so the ring faces front
       models: ['models/object/ornament-tree-whitegold.glb', 'models/object/ornament-dome-ball.glb'],
@@ -96,12 +101,18 @@ window.OTHER_WORKS = {
       kitJoin: [['00', '06'], ['01', '21'], ['02', '07'], ['03', '22'], ['04', '23'], ['05', '08']], kitStay: ['09', '10', '11'] },
     { title: 'Curve Chair', type: 'Furniture · Chair', year: '2022',
       desc: 'One bent iron tube draws the whole chair — a stepped backrest, a curl at the arm and a triangle at the foot — around a glossy black seat. Opaque acrylic and iron, 71 × 53 × 74 cm.',
-      images: ['images/object/tube-chair/01.jpg', 'images/object/tube-chair/02.jpg'],
-      // 3D: rebuilt from the product photos (the bent black tube and the black seat); last in the 3D strip, after the dome
+      images: ['images/object/tube-chair/02.jpg'],   // one picture is enough: the chair whole, shown big
+      // 3D: built from the drawing (side, front and top views, mm): one 22 mm tube — the stepped backrest, the arms, the S curl at
+      // the front, the long diagonal to the back foot, the floor rails, the front legs and the seat rails — a bar across the floor
+      // at the front and the glossy black acrylic seat (520 deep). 570 deep, 560 wide at the arms, 720 high, seat at 460.
+      // Last in the 3D strip, after the dome
+      turn: 40,   // the 3D view starts at three-quarters, like the photo, so the S curl and the long diagonal read
       models: ['models/object/tube-chair.glb'] },
     { title: 'Empty Container', type: 'Furniture · Side Table', year: '2022',
       desc: 'Two offset black tops held by a single bent tube — a leaning leg, a looping base and a short post stepping down between the tiers. Opaque acrylic and iron, made with iron banding, 30 × 24 × 30 cm.',
-      images: ['01', '02', '03'].map(n => `images/object/side-table/${n}.jpg`), },
+      images: ['01', '02', '03'].map(n => `images/object/side-table/${n}.jpg`),
+      // 3D: rebuilt from the product photos (the bent black tube and the two black tops); last in the 3D strip, after the chair
+      models: ['models/object/side-table.glb'] },
     { title: 'Fw2 Logo', type: '3D · Logo', year: '2024',
       desc: 'The FromW2 blackletter monogram — F, w and 2 stacked into one mark — rendered as a cut metal sign: dark brushed faces on polished silver edges.',
       images: ['images/object/fw2-logo/01.jpg'] },
@@ -274,7 +285,7 @@ window.OTHER_WORKS = {
     { title: 'Ornament Tree', kind: 'Living', type: 'Display · Ornaments', year: '2025',
       desc: 'A flat-pack Christmas tree in deep red, slotted together from wavy panels on a black flower-shaped base — hung with hand-beaded hearts, crosses and baubles in crystal, pearl and gold.',
       // 01 = the whole tree (cover); 02 = close-up of the ornaments
-      images: ['01', '02'].map(n => `images/product/ornament-tree/${n}.jpg`),
+      images: ['02', '01'].map(n => `images/product/ornament-tree/${n}.jpg`),
       cutouts: ['images/product/ornament-tree/cover.jpg'] },
     { title: 'Spine Bracelet', kind: 'Accessories', type: 'Metal · Bracelet', year: '2025',
       desc: 'A gold bracelet cast as a coiled spine — the same bone language as the Alien cases, closed into a ring around the wrist.',

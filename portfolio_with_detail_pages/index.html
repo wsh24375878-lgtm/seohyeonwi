@@ -98,9 +98,10 @@
   .fx-btn { position: fixed; z-index: 7; right: var(--pad); top: calc(50% + 46px); padding: 0; border: 0; background: none;
     font: 400 15px/1.3 Arial, Helvetica, sans-serif; color: #8c8c8c; cursor: pointer; transition: color .2s ease; }
   .fx-btn:hover { color: #050505; }
-  /* a work showing a taste of its motion: its button blinks dark a few times, so you know where to play it */
-  .fx-btn.fx-hint { animation: fxHint .65s ease-in-out 4; }
-  @keyframes fxHint { 0%, 100% { color: #8c8c8c; transform: none; } 50% { color: #050505; transform: translateX(-4px); } }
+  /* "click me": the button of a work with a motion gives a little wiggle every few seconds, darker while it does */
+  .fx-btn.fx-hint { animation: fxHint .9s ease-in-out 1; transform-origin: 100% 50%; }
+  @keyframes fxHint { 0%, 100% { color: #8c8c8c; transform: none; } 12% { color: #050505; transform: rotate(-6deg) scale(1.06); }
+    28% { transform: rotate(5deg) scale(1.06); } 44% { transform: rotate(-4deg) scale(1.04); } 60% { transform: rotate(3deg); } 76% { color: #050505; transform: rotate(-1deg); } }
   .fx-btn.case-btn { top: calc(50% + 74px); }
   .fx-btn.flame-btn { top: calc(50% + 102px); }
   .fx-btn[hidden] { display: none; }
@@ -1445,7 +1446,9 @@ function lidStep(dt) {
 function addBones(group, bones) {
   const host = group.children.find(m => !m.geometry.userData.device && !m.geometry.userData.attach);
   if (!host || !host.geometry.index) return;
-  const { c, s } = group.userData.xf, toG = p => new THREE.Vector3(...p).sub(c).multiplyScalar(s);
+  // model units → the group's: turned with the work (works-data turn), then centred and scaled like the mesh
+  const { c, s } = group.userData.xf, up = new THREE.Vector3(0, 1, 0), turn = group.userData.xf.turn || 0;
+  const toG = p => new THREE.Vector3(...p).applyAxisAngle(up, turn).sub(c).multiplyScalar(s);
   const g = host.geometry, pos = g.attributes.position, nor = g.attributes.normal, idx = g.index.array, n = pos.count;
   // the pieces: vertices joined by triangles (and by sharing a position) belong together
   const par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i;
@@ -1517,52 +1520,35 @@ function addBones(group, bones) {
     const ch = chains[L.chain], prev = ch.length ? ch[ch.length - 1].j : null;
     ch.push({ m: meshes[li], j: L.j, prevJ: prev, c: L.c[0] });
   });
-  chains.forEach((ch, ci) => ch.forEach((k, i) => {
+  // each joint is a hinge: it turns on one axis only (works-data hinge, across the plane the spine bends in)
+  const hinge = bones.hinge ? new THREE.Vector3(...bones.hinge).applyAxisAngle(up, turn).normalize() : null;
+  chains.forEach(ch => ch.forEach((k, i) => {
+    if (hinge) { k.a1 = hinge; return; }
     const dir = (ch[i + 1] ? ch[i + 1].j.clone() : k.c.clone()).sub(k.j).normalize();
     const side = Math.abs(dir.y) < .9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
-    k.a1 = new THREE.Vector3().crossVectors(dir, side).normalize();   // swings sideways…
-    k.a2 = new THREE.Vector3().crossVectors(dir, k.a1).normalize();   // …and back and forth
+    k.a1 = new THREE.Vector3().crossVectors(dir, side).normalize();
   }));
-  group.userData.bones = { chains, target: 0, run: false, time: 0 };
+  group.userData.bones = { chains, t: 0, target: 0, time: 0 };
 }
-// the chains move like a mechanical chain of silver links, not a soft wave: on each beat every joint clicks to a new
-// set angle — a quick snap with a small knock as the link hits its stop — and holds there till the next beat. The click
-// runs down a chain link by link (each link a moment after the one above), so the free ends swing the most; the spine
-// down the front turns a little, the bead chain at the side more. Pressed off, the links click back to rest the same way.
-const BONE_AMP = [.04, .075], BONE_LEAD = [0, .2], BONE_SHIFT = [2, 0];
-const BONE_BEAT = .6, BONE_SNAP = .12, BONE_LAG = .03;
-// the set angles the joints click between (across the chain, and back and forth)
-const BONE_P1 = [.9, -.9, .45, -.6, 1, -.35], BONE_P2 = [.35, -.25, -.7, .55, 0, .45];
-const knock = x => { const c1 = 1.0, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };   // snap with a little overshoot
-const _bm = new THREE.Matrix4(), _bl = new THREE.Matrix4(), _bt = new THREE.Matrix4(), _bq = new THREE.Quaternion(), _bq2 = new THREE.Quaternion();
+// the spine stirs: each bone link turns a little on its own joint, softly, on the hinge axis and one way only (it bends in
+// and comes back, never past where it rests), a slow ripple running down the spine from the top. The links move each on
+// their own, so the spine stays on the ear's rim and the big piece at the lobe stays put. Pressed off, they ease back.
+const BONE_AMP = .07, BONE_SPEED = 2.2, BONE_LAG = .55;
+const _bm = new THREE.Matrix4(), _bt = new THREE.Matrix4(), _bq = new THREE.Quaternion();
 function bonesStep(dt) {
   const B = subject.userData.bones; if (!B) return;
-  if (B.target && !B.run) { B.run = true; B.time = 0; B.offK = Infinity; }
-  if (B.target && B.offK !== Infinity) B.offK = Infinity;   // pressed again while it was settling: it carries on
-  if (!B.run) return;
-  if (!B.target && B.offK === Infinity) B.offK = Math.floor(B.time / BONE_BEAT) + 1;   // the next beat goes back to rest
+  if (B.t === undefined) B.t = 0;
+  if (B.t === B.target && !B.t) return;
+  B.t = B.target > B.t ? Math.min(1, B.t + dt / .9) : Math.max(0, B.t - dt / 1.1);
   B.time += dt;
-  const T = B.time, amp = B.amp || 1;
-  const pose = (P, k, ci) => k < 0 || k >= B.offK ? 0 : P[(k + BONE_SHIFT[ci]) % P.length];
-  let busy = false;
-  B.chains.forEach((ch, ci) => {
-    _bm.identity();
-    ch.forEach((k, i) => {
-      const lt = T - BONE_LEAD[ci] - i * BONE_LAG, n = Math.floor(lt / BONE_BEAT), f = Math.min(1, Math.max(0, (lt - n * BONE_BEAT) / BONE_SNAP));
-      if (n < B.offK || f < 1) busy = true;
-      const s = knock(f), a = BONE_AMP[ci] * amp;
-      const v1 = pose(BONE_P1, n - 1, ci) + (pose(BONE_P1, n, ci) - pose(BONE_P1, n - 1, ci)) * s;
-      const v2 = pose(BONE_P2, n - 1, ci) + (pose(BONE_P2, n, ci) - pose(BONE_P2, n - 1, ci)) * s;
-      _bq.setFromAxisAngle(k.a1, a * v1);
-      _bq2.setFromAxisAngle(k.a2, a * v2);
-      _bq.multiply(_bq2);
-      // turn on the joint: move it to the origin, turn, move back
-      _bl.makeTranslation(k.j.x, k.j.y, k.j.z).multiply(_bt.makeRotationFromQuaternion(_bq)).multiply(_bt.makeTranslation(-k.j.x, -k.j.y, -k.j.z));
-      _bm.multiply(_bl);
-      k.m.matrix.copy(_bm); k.m.matrixWorldNeedsUpdate = true;
-    });
-  });
-  if (!busy) { B.run = false; B.time = 0; B.chains.forEach(ch => ch.forEach(k => { k.m.matrix.identity(); k.m.matrixWorldNeedsUpdate = true; })); }
+  const e = B.t * B.t * (3 - 2 * B.t), a = BONE_AMP * e;
+  B.chains.forEach(ch => ch.forEach((k, i) => {
+    const v = .5 - .5 * Math.cos(B.time * BONE_SPEED - i * BONE_LAG);   // 0 … 1: rest … bent in
+    _bq.setFromAxisAngle(k.a1, a * v);
+    _bm.makeTranslation(k.j.x, k.j.y, k.j.z).multiply(_bt.makeRotationFromQuaternion(_bq)).multiply(_bt.makeTranslation(-k.j.x, -k.j.y, -k.j.z));
+    k.m.matrix.copy(_bm); k.m.matrixWorldNeedsUpdate = true;
+  }));
+  if (!B.t) B.time = 0;
 }
 // pieces that are one panel in the real thing (a red top on its black leg) come apart as one: each joined panel slides
 // out flat, along its own normal, the panels fanning out around the middle
@@ -1661,7 +1647,7 @@ function setSubject(obj) {
   if (pr) pourReset(pr);
   pourBtn.hidden = !pr;
   const bn = obj.userData.bones;   // linked pieces arrive at rest
-  if (bn) { bn.target = 0; bn.run = false; bn.time = 0; bn.chains.forEach(ch => ch.forEach(k => { k.m.matrix.identity(); k.m.matrixWorldNeedsUpdate = true; })); }
+  if (bn) { bn.t = bn.target = 0; bn.time = 0; bn.chains.forEach(ch => ch.forEach(k => { k.m.matrix.identity(); k.m.matrixWorldNeedsUpdate = true; })); }
   boneBtn.hidden = !bn; boneBtn.textContent = MOVE_IT;
   // each work arrives in its own look: painted parts in their colours
   let painted = false; obj.traverse(m => { if (m.userData && m.userData.paintMat) painted = true; });
@@ -1686,52 +1672,28 @@ function setSubject(obj) {
   // (no size pop on arrival — works keep the same size while switching)
   tease(obj);
 }
-/* the first time a work with a motion comes on (once per visit), it shows a short taste of it by itself — the lighter
-   flickers alight, the case lid lifts, the ear cuff's chains sway, the device peeks out of its case, the tree eases
-   apart — then settles back, while its button blinks so you can see where to play it in full. A press during it
-   takes over at once. */
-let teasing = null;
+/* a work with a motion: its button wiggles now and then — "click me" — so you see there is something to play.
+   It starts a moment after the work comes on and stops for good once any of the work's buttons is pressed. */
+const HINT_EVERY = 4200;
+let hintTimer = 0, hintBtn = null;
 function tease(obj) {
-  if (obj.userData.teased || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  clearTimeout(hintTimer); if (hintBtn) hintBtn.classList.remove('fx-hint'); hintBtn = null;
   const u = obj.userData, co = u.caseOff && !u.caseOff.attach ? u.caseOff : null;
-  // [what to do, how to undo it, its button, how long it shows]
-  const t = u.flame ? [() => { u.flame.target = 1; }, () => { u.flame.target = 0; }, flameBtn, 1200]
-    : u.lid ? [() => { u.lid.target = 1; }, () => { u.lid.target = 0; }, lidBtn, 1300]
-    : u.bones ? [() => { u.bones.amp = .6; u.bones.target = 1; }, () => { u.bones.target = 0; }, boneBtn, 1900]
-    : u.kit ? [() => { u.kit.target = .3; }, () => { u.kit.target = 0; }, kitBtn, 1300]
-    : co ? [() => { co.target = .3; }, () => { co.target = 0; }, caseBtn, 1100]
-    : u.pour ? [() => {}, () => {}, pourBtn, 0]
-    : null;
-  if (!t) return;
-  u.teased = true;
-  const [play, undo, btn, dur] = t;
-  const wait = () => {
-    if (subject !== obj) return;
-    if (!introDone) { setTimeout(wait, 400); return; }
-    btn.classList.remove('fx-hint'); void btn.offsetWidth; btn.classList.add('fx-hint');
-    setTimeout(() => btn.classList.remove('fx-hint'), 2600);
-    teasing = { obj, undo };
-    play();
-    setTimeout(() => endTease(obj), dur);
+  const btn = u.flame ? flameBtn : u.lid ? lidBtn : u.bones ? boneBtn : u.kit ? kitBtn : co ? caseBtn : u.pour ? pourBtn : null;
+  if (!btn || u.played) return;
+  hintBtn = btn;
+  const wiggle = () => {
+    if (subject !== obj || u.played) return;
+    if (introDone) { btn.classList.remove('fx-hint'); void btn.offsetWidth; btn.classList.add('fx-hint'); }
+    hintTimer = setTimeout(wiggle, introDone ? HINT_EVERY : 400);
   };
-  setTimeout(wait, 900);
+  hintTimer = setTimeout(wiggle, 900);
 }
-function endTease(obj) {
-  if (!teasing || teasing.obj !== obj) return;
-  const t = teasing; teasing = null;
-  t.undo();
-  if (obj.userData.bones) setTimeout(() => { obj.userData.bones.amp = 1; }, 1200);
-}
-// a press on any of the work's buttons while it is showing its taste: the taste stops, and the button works from rest
+// once a button of the work is pressed, its hint has done its job
 document.addEventListener('click', e => {
-  if (!teasing || !e.target.closest || !e.target.closest('.fx-btn')) return;
-  const o = teasing.obj, B = o.userData.bones; endTease(o);
-  const u = o.userData;
-  if (u.flame) u.flame.target = 0;
-  if (u.lid) u.lid.target = 0;
-  if (B) { B.target = 0; B.amp = 1; }
-  if (u.kit) u.kit.target = 0;
-  if (u.caseOff && !u.caseOff.attach) u.caseOff.target = 0;
+  if (!e.target.closest || !e.target.closest('.fx-btn') || !subject) return;
+  subject.userData.played = true; clearTimeout(hintTimer);
+  if (hintBtn) hintBtn.classList.remove('fx-hint');
 }, true);
 let subjectToken = 0, lastWorkK = null, prefetchTimer = 0;
 addEventListener('objectwork', async e => {
