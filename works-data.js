@@ -335,7 +335,7 @@ window.OTHER_WORKS = {
       images: ['01.jpg', '04.jpg', '05.jpg', '02.png', '03.png'].map(f => `images/graphic/piece-of-cake/${f}`),
       posters: ['images/graphic/piece-of-cake/poster-wide2.jpg'] },   // one wide card: the poster between the two feed graphics; clicking opens all 5
     // phone case posters (Love glass bumper, flower epoxy, retro epoxy, Ftendo) — one work; the Graphic main page
-    // shows just two of them (Love Beta and Retro Epoxy "Wish"), the rest are in the detail page
+    // shows one card (Love Beta); clicking it opens all of them — retro epoxy "Wish", flower epoxy, Ftendo — in the detail page
     { title: 'Phone Case Posters', type: 'Poster · Phone Case · FromW2', year: '2024',
       desc: 'FromW2 posters for its phone cases — the Love glass bumpers (a betta, goldfish and a green tank sealed into the case), flower epoxy cases (orchid, cherry blossom, narcissus, lily), retro epoxy cases shaped like an old flip phone, and the Ftendo Jelhard case for the Z Flip.',
       images: [
@@ -344,7 +344,7 @@ window.OTHER_WORKS = {
         ...['01', '02', '03', '04'].map(n => `images/graphic/flower-epoxy-case/${n}.jpg`),
         ...['01', '02', '03', '04'].map(n => `images/graphic/ftendo-case/${n}.jpg`),
       ],
-      posters: ['images/graphic/love-bumper/01.jpg', 'images/graphic/retro-epoxy-case/01.jpg'] },
+      posters: ['images/graphic/love-bumper/01.jpg'] },
     { title: 'October Wallpapers — Sea', type: 'Phone Wallpaper', year: '2024',
       desc: '10월 배경화면 — free phone wallpapers of jellyfish, goldfish, waves and sky reflected on still water. "Be the sea for me."',
       images: Array.from({ length: 12 }, (_, i) => `images/graphic/wallpaper-sea/${String(i + 1).padStart(2, '0')}.jpg`),
