@@ -213,7 +213,8 @@ window.OTHER_WORKS = {
       desc: '콜미 스티커 — old flip phones, pagers and cassettes in faded blue and purple, made into stickers and a clear phone case.',
       images: Array.from({ length: 3 }, (_, i) => `images/product/call-me-stickers/${String(i + 1).padStart(2, '0')}.jpg`),
       cutouts: ['images/product/call-me-stickers/cover.jpg'] },
-    { title: 'Sea Creature Stickers', kind: 'Stationery', type: 'Sticker · FromW2', year: '2024',
+    { title: 'Sea Creature Stickers', kind: 'Stationery', hidden: true,   // no white-background cut-out yet
+      type: 'Sticker · FromW2', year: '2024',
       desc: '해양생물 — whales, sharks, rays and jellyfish in glowing blues on a clear sticker sheet.',
       images: Array.from({ length: 1 }, (_, i) => `images/product/sea-creature-stickers/${String(i + 1).padStart(2, '0')}.jpg`),
       cutouts: ['images/product/sea-creature-stickers/cover.jpg'] },
