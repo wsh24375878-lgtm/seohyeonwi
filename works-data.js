@@ -26,6 +26,7 @@ window.OTHER_WORKS = {
       desc: 'A living-design project, "Reconstructing fear into techwear." The fear in the film Alien is not just a parasite but the fear of what we cannot know — like the future, unseen one step ahead. Instead of avoiding it, the alien’s design is taken apart and rebuilt into objects you carry every day, so the fear becomes something you can hold. Sketched, modelled to the millimetre in Rhino and ZBrush to fit real devices, printed in resin, filled and hand-sanded, then lit and photographed.',
       images: ['images/object/reconstructing-fear/01.jpg', 'images/object/reconstructing-fear/02.jpg'] },
     { title: 'Bone Case — Phone', type: '3D · Phone Case', year: '2025',
+      render: 'images/object/renders/vase.jpg',   // Archive: the 3D model as it shows on the 3D page
       desc: 'The organic bone structure seen in the alien, turned into a phone case. The motif is hard bone, but because a phone lives in the hand, the form is finished in soft, organic curves. Sketch (left) and model (right). Phone model in 3D: “iPhone 16 Pro White Titanium” by EV_car2013 (Sketchfab), CC BY 4.0.',
       images: ['images/object/bone-case-phone/01.jpg', 'images/object/bone-case-phone/02.jpg', 'images/object/bone-case-phone/03.jpg'],   // 03: the vase with the AirPods case (also on the AirPods page)
       // 3D: vase + flower + stamen from "화병 작업 stl" (Metal Living Design, 2025-1), simplified to a 5 MB .glb
@@ -35,12 +36,14 @@ window.OTHER_WORKS = {
       pour: { mouth: [12.8, 0.5, -4.2], r: 4.6 },   // the vase's mouth (model units): the 3D view can water it
       models: ['models/object/vase.glb', 'models/object/bone-case-16pro-back.glb'] },
     { title: 'Bone Case — Lighter', type: '3D · Lighter Case', year: '2025', size: .7,   // 3D shown at 70% so it reads about as big as the vase
+      render: 'images/object/renders/bone-case-lighter-front.jpg',   // Archive: the 3D model as it shows on the 3D page
       desc: 'The same alien bone structure applied to a lighter case. To keep it light, the inside is hollowed out while the outer form stays intact. Sketch and model.',
       images: ['images/object/bone-case-lighter/01.jpg', 'images/object/bone-case-lighter/02.jpg'],
       // 3D: "라이터 케이스.obj" (ZBrush, June 2025), 150k triangles / 3.6 MB
       flame: [-3.0, 7.97, -4.2],   // the lighter's nozzle (model units): the 3D view can light it
       models: ['models/object/bone-case-lighter-front.glb'] },
     { title: 'Bone Case — Lighter (First Design)', type: '3D · Lighter Case', year: '2025', size: .7,
+      render: 'images/object/renders/bone-case-lighter-first.jpg',   // Archive: the 3D model as it shows on the 3D page
       desc: 'An earlier take on the lighter case — the alien’s vertebrae climbing one side of the lighter.',
       images: [],
       // 3D: "_2550049_Lighter1_4.stl" (ZBrush), 11M triangles simplified to 150k, its pieces as they are in the file
@@ -48,18 +51,21 @@ window.OTHER_WORKS = {
       flame: [0.0514, 0.3358, 0.0384],   // the lighter's nozzle (model units): the 3D view can light it
       models: ['models/object/bone-case-lighter-first.glb'] },
     { title: 'Bone Case — AirPods', type: '3D · AirPods Case', year: '2025',
+      render: 'images/object/renders/bone-case-airpods-pro-belts.jpg',   // Archive: the 3D model as it shows on the 3D page
       desc: 'The alien’s figure is close to human but subtly foreign — the uncanny valley. A human spine is taken apart and recombined so that the familiar and the unsettling sit together in one AirPods case. Sketch and model. AirPods Pro model in 3D: “Air Pods Pro” by bashoot (Sketchfab), CC BY 4.0.',
       images: ['images/object/bone-case-airpods/01.jpg', 'images/object/bone-case-airpods/02.jpg', 'images/object/bone-case-phone/03.jpg'],
       // AirPods Pro inside: "Air Pods Pro" by bashoot (sketchfab.com/3d-models/air-pods-pro-40b434f607e24f52925dc27877751f1a, CC BY 4.0) — lid closed onto the case, earbuds seated
       // 3D: "에어팟 프로 상.obj" + "에어팟 프로 하.obj" (ZBrush, lid and body of the AirPods Pro case, shared coordinates), 180k triangles, closed onto one AirPods Pro charging case (60.6 × 45.2 × 21.7 mm, lid and body as one), standing upright
       models: ['models/object/bone-case-airpods-pro-belts.glb'], lid: { hinge: [0, 28.15, -22.4], deg: 100 } },
     { title: 'Alien Case — AirPods Max', type: '3D · Headphone Case', year: '2025',
+      render: 'images/object/renders/alien-case-airpods-max-worn.jpg',   // Archive: the 3D model as it shows on the 3D page
       desc: 'An AirPods Max case built on the alien’s spine, holding function and form together. The body’s structure is exaggerated so it looks like a creature living on the device — a familiar yet strange form that blurs the line between the body and the object and gives a lifeless thing an organic life. Resin, finished by hand.',
       images: ['01', '02', '03'].map(n => `images/object/alien-airpods-max/${n}.jpg`),
       // 3D: "airpod max 최종버전.obj" (ZBrush, the finished case), 180k triangles, on the AirPods Max
       caseDir: [0, 1, 0],   // the case slips on from below: on "Case only" the headphones lift out upward, the case staying below
       models: ['models/object/alien-case-airpods-max-worn.glb'] },
     { title: 'Ear Cuff', type: '3D · Ear Cuff', year: '2025',
+      render: 'images/object/renders/ear-cuff.jpg',   // Archive: the 3D model as it shows on the 3D page
       desc: 'An ear cuff sculpted in ZBrush — the same organic bone language, wrapped around the curve of the ear.',
       images: [],
       // 3D: "이어커프 디자인.stl" (ZBrush), 20M triangles simplified to 200k
@@ -93,6 +99,7 @@ window.OTHER_WORKS = {
            [[4.10, 12.63, 6.44], [4.23, 7.84, 8.62]], [[7.49, 5.63, 5.30], [4.00, 1.98, 5.58]]],
         ] } },
     { title: 'Ornament Tree', type: '3D · Ornament', year: '2025',
+      render: 'images/object/renders/ornament-tree-whitegold.jpg',   // Archive: the 3D model as it shows on the 3D page
       desc: 'A flat-pack Christmas tree in deep red, slotted together from wavy panels on a black flower-shaped base — hung with hand-beaded hearts, crosses and baubles in crystal, pearl and gold. The domed cap with a ring that finishes each ornament is modelled in 3D, its surface carved with scrolling ornament.',
       images: ['02', '01'].map(n => `images/product/ornament-tree/${n}.jpg`),
       // 3D: "tree final product for video.obj" (Rhino, the whole tree), full 220k triangles, smooth with sharp edges kept, painted like the real tree (deep red panels, black base); the hearts redesigned as nine ornaments (ruby bauble, emerald crystal, pearl egg, sapphire drop, gold star, amethyst dome, teal top, onyx planet, rose-gold heart);
@@ -102,6 +109,7 @@ window.OTHER_WORKS = {
       // take apart: six half-panels (each red half with the half of the black leg under it) slide out from the centre line where they slot together; the round shelves stay put
       kitJoin: [['00', '06'], ['01', '21'], ['02', '07'], ['03', '22'], ['04', '23'], ['05', '08']], kitStay: ['09', '10', '11'] },
     { title: 'Curve Chair', type: 'Furniture · Chair', year: '2022',
+      render: 'images/object/renders/tube-chair.jpg',   // Archive: the 3D model as it shows on the 3D page
       desc: 'One bent iron tube draws the whole chair — a stepped backrest, a curl at the arm and a triangle at the foot — around a glossy black seat. Opaque acrylic and iron, 71 × 53 × 74 cm.',
       images: ['images/object/tube-chair/02.jpg'],
       view: [30, 20],   // the 3D view opens turned and looking down a little, so it reads as a chair at once   // one picture is enough: the chair whole, shown big
@@ -112,6 +120,7 @@ window.OTHER_WORKS = {
       turn: 40,   // the 3D view starts at three-quarters, like the photo, so the S curl and the long diagonal read
       models: ['models/object/tube-chair.glb'] },
     { title: 'Empty Container', type: 'Furniture · Side Table', year: '2022',
+      render: 'images/object/renders/side-table.jpg',   // Archive: the 3D model as it shows on the 3D page
       desc: 'Two offset black tops held by a single bent tube — a leaning leg, a looping base and a short post stepping down between the tiers. Opaque acrylic and iron, made with iron banding, 30 × 24 × 30 cm.',
       images: ['01', '02', '03'].map(n => `images/object/side-table/${n}.jpg`),
       // 3D: rebuilt from the product photos (the bent black tube and the two black tops); last in the 3D strip, after the chair
@@ -345,14 +354,14 @@ window.OTHER_WORKS = {
         ...['01', '02', '03', '04'].map(n => `images/graphic/ftendo-case/${n}.jpg`),
       ],
       posters: ['images/graphic/love-bumper/01.jpg'] },
-    { title: 'October Wallpapers — Sea', type: 'Phone Wallpaper', year: '2024',
-      desc: '10월 배경화면 — free phone wallpapers of jellyfish, goldfish, waves and sky reflected on still water. "Be the sea for me."',
-      images: Array.from({ length: 12 }, (_, i) => `images/graphic/wallpaper-sea/${String(i + 1).padStart(2, '0')}.jpg`),
-      posters: ['images/graphic/wallpaper-sea/poster-wide2.jpg'] },   // one wide card: 01, 03, 04, 11 overlapping at staggered heights; clicking opens all 12
     { title: 'October Wallpapers — Dessert', type: 'Phone Wallpaper', year: '2024',
       desc: '10월 배경화면 — jellies, pudding and soda floats on soft pastel backgrounds, made as free phone wallpapers.',
       images: ['01', '02', '03', '04', '05'].map(n => `images/graphic/wallpaper-dessert/${n}.jpg`),
       posters: ['images/graphic/wallpaper-dessert/poster-wide2.jpg'] },   // one wide card: 01–03 overlapping at staggered heights; clicking opens all 5
+    { title: 'October Wallpapers — Sea', type: 'Phone Wallpaper', year: '2024',
+      desc: '10월 배경화면 — free phone wallpapers of jellyfish, goldfish, waves and sky reflected on still water. "Be the sea for me."',
+      images: Array.from({ length: 12 }, (_, i) => `images/graphic/wallpaper-sea/${String(i + 1).padStart(2, '0')}.jpg`),
+      posters: ['images/graphic/wallpaper-sea/poster-wide2.jpg'] },   // one wide card: 01, 03, 04, 11 overlapping at staggered heights; clicking opens all 12
     { title: 'Mutant Collection', type: 'Poster · FromW2', year: '2021',
       desc: '突然變異 — a FromW2 poster for the Mutant Collection, January 2021: an inverted blue rose and pale butterflies with a short manifesto — "Don\'t be afraid to be different from others."',
       images: ['images/graphic/mutant-collection/01.jpg'],
@@ -446,7 +455,10 @@ window.WorksData = (() => {
     }
     for (const cat of Object.keys(window.OTHER_WORKS)) {
       window.OTHER_WORKS[cat].forEach((w, p) => {
-        rows.push(Promise.all(w.images.slice(0, 2).map((src, i) => loadThumb(src, () => placeholder(cat, p, i, w.type))))
+        // Archive pictures: a product shows its cut-out shot only, a 3D work the render of its 3D model (as on the 3D page)
+        const pics = cat === 'product' && w.cutouts && w.cutouts[0] ? [w.cutouts[0]]
+          : cat === 'object' && w.render ? [w.render] : w.images.slice(0, 2);
+        rows.push(Promise.all(pics.map((src, i) => loadThumb(src, () => placeholder(cat, p, i, w.type))))
           .then(images => ({
             category: cat, categoryName: CATEGORY_NAMES[cat], title: w.title, year: w.year, info: w.type || '',
             url: detailUrl(cat, p + 1), images, all: w.images.filter(Boolean),   // all = every photo (Archive rows)

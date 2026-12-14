@@ -8,6 +8,12 @@
      the 3D engine, its model reader and the model of the work that opens first -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script>
+// back to the work you were looking at only when you come back (from its detail page, the browser's back button or a
+// reload); a click on the category in the menu opens it fresh, on its first work
+window.__resumeWork = (function () {
+  var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  return !!(nav && (nav.type === 'back_forward' || nav.type === 'reload')) || /project-detail\.html/.test(document.referrer);
+})();
 (function () {
   if (new URLSearchParams(location.search).get('cat') === 'product') return;
   var head = document.head, add = function (rel, href, as) {
@@ -17,7 +23,7 @@
   add('modulepreload', 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/GLTFLoader.js');
   add('modulepreload', 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/utils/BufferGeometryUtils.js');
   var first = '../models/object/vase.glb';
-  try { var v = sessionStorage.getItem('objWork:object:'); if (v && /\.glb$/.test(v)) first = v; } catch (e) {}
+  try { var v = window.__resumeWork && sessionStorage.getItem('objWork:object:'); if (v && /\.glb$/.test(v)) first = v; } catch (e) {}
   add('preload', first, 'fetch');
 })();
 </script>
@@ -1811,7 +1817,7 @@ let firstWork = Promise.resolve();   // the work on show is fetched first; the s
   if (items && items[0]) {
     // …or, coming back, on the work that was on show (the strip remembers it in this tab)
     let k0 = 0;
-    try { const v = sessionStorage.getItem(`objWork:${PAGE_CAT}:${KIND}`); k0 = Math.max(0, items.findIndex(it => (it.model || it.title) === v)); } catch (e) {}
+    try { const v = window.__resumeWork && sessionStorage.getItem(`objWork:${PAGE_CAT}:${KIND}`); k0 = Math.max(0, items.findIndex(it => (it.model || it.title) === v)); } catch (e) {}
     lastWorkK = k0; curWork = items[k0].project;
     firstWork = subjectFor(items[k0], k0).then(o => { if (subject === mesh) setSubject(o); }).catch(() => {});
   }
@@ -2381,7 +2387,7 @@ if (IS_PRODUCT) (() => {
     // coming back (from a work's detail page, or a reload): open on the work that was on show, not the first one
     const KEEP = `objWork:${PAGE_CAT}:${KIND}`, keyOf = it => it.model || it.title;
     addEventListener('objectwork', e => { if (e.detail) try { sessionStorage.setItem(KEEP, keyOf(e.detail.it)); } catch (err) {} });
-    let kept = -1; try { const v = sessionStorage.getItem(KEEP); kept = ITEMS.findIndex(it => keyOf(it) === v); } catch (err) {}
+    let kept = -1; try { const v = window.__resumeWork && sessionStorage.getItem(KEEP); kept = ITEMS.findIndex(it => keyOf(it) === v); } catch (err) {}
     if (kept > 0) { jump(kept); unlock(); requestAnimationFrame(() => strip.scrollTo({ left: cells[kept].offsetLeft + cells[kept].offsetWidth / 2 - strip.clientWidth / 2 })); }
   }
 
@@ -2404,7 +2410,7 @@ if (IS_PRODUCT) (() => {
     // 3D: one model at a time, so the work on show isn't slowed by ten others downloading beside it;
     // the strip starts at that work and goes outwards (next, previous, …)
     let k0 = 0;
-    try { const v = sessionStorage.getItem(`objWork:${PAGE_CAT}:${KIND}`); k0 = Math.max(0, ITEMS.findIndex(it => (it.model || it.title) === v)); } catch (e) {}
+    try { const v = window.__resumeWork && sessionStorage.getItem(`objWork:${PAGE_CAT}:${KIND}`); k0 = Math.max(0, ITEMS.findIndex(it => (it.model || it.title) === v)); } catch (e) {}
     const order = [k0];
     for (let d = 1; order.length < N; d++) [k0 + d, k0 - d].forEach(k => { if (k >= 0 && k < N && order.length < N) order.push(k); });
     order.reduce((p, k) => p.then(() => load(ITEMS[k], k).then(r => showThumb(ITEMS[k], k, r))), Promise.resolve());
