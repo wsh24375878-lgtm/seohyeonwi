@@ -459,7 +459,8 @@ window.WorksData = (() => {
     for (const cat of Object.keys(window.OTHER_WORKS)) {
       window.OTHER_WORKS[cat].forEach((w, p) => {
         // Archive pictures: a product shows its cut-out shot only, a 3D work the render of its 3D model (as on the 3D page)
-        const pics = cat === 'object' && w.render ? [w.render] : w.images.slice(0, 2);
+        const pics = cat === 'product' && w.cutouts && w.cutouts[0] ? [w.cutouts[0]]
+          : cat === 'object' && w.render ? [w.render] : w.images.slice(0, 2);
         rows.push(Promise.all(pics.map((src, i) => loadThumb(src, () => placeholder(cat, p, i, w.type))))
           .then(images => ({
             category: cat, categoryName: CATEGORY_NAMES[cat], title: w.title, year: w.year, info: w.type || '',
