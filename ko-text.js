@@ -28,7 +28,7 @@ window.KO_TEXT = {
     'Jellyfish Fabric Poster': '어두운 물속에서\n흰빛과 라일락빛으로 빛나는\n보름달물해파리를\n패브릭 포스터에 담았다.',
     'Rose Garden Blanket': '검은 배경에서 피어나는 핑크 장미를\n부드러운 담요에 프린트하고,\n장미 슬리브를 두른\n흰 창문형 박스에 포장했다.',
     'Aquarium Paperweight': '금붕어와 돌, 수초가 든\n작은 어항을 통째로 품은\n돔 모양 유리 문진이다.\n“clean, clear”.',
-    'Wave Paperweight': '부서지는 파도를\n투명한 아크릴 블록 안에 가두었다.\n책이나 잡지를 누르거나\n책상 위에 올려 두는 문진이다.',
+    'Wave Paperweight': '부서지는 파도를\n투명한 사각 유리 문진 안에 가두었다.\n책이나 잡지를 누르거나\n책상 위에 올려 두는 문진이다.',
     'Pudding Bead Curtain — Blue': '민트 젤리 푸딩을 비즈로 엮은\n블루 에디션 비즈발이다.\n누구나 직접 만들 수 있도록\n픽셀 비즈 도안과 함께\nFromW2 DIY 키트 가이드를 만들었다.',
     'Melon Soda Bead Curtain': '체리를 올린 초록 메론소다를\n하늘색 바탕에 비즈로 엮어\n금속 바에 걸었다.',
     'Pudding Bead Curtain — Yellow': '체리를 올린 푸딩과\n그 아래 プリン 글자를\n비즈 한 알 한 알 꿰어 만들고,\n금속 바에 걸어 커튼으로 완성했다.',
