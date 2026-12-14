@@ -63,7 +63,29 @@ window.OTHER_WORKS = {
       desc: 'An ear cuff sculpted in ZBrush — the same organic bone language, wrapped around the curve of the ear.',
       images: [],
       // 3D: "이어커프 디자인.stl" (ZBrush), 20M triangles simplified to 200k
-      models: ['models/object/ear-cuff.glb'] },
+      models: ['models/object/ear-cuff.glb'],
+      // the cuff is built of separate linked pieces: three chains hang from the pieces at the top (stay) — the spine down
+      // the front of the ear, the bead chain at the side, the chain wrapping round the back. Each link: [the joint where it
+      // meets the link before, its own centre] in model units; "Move it" swings them on those joints (the pins and small
+      // pieces in between ride with the link they touch)
+      bones: {
+        stay: [[4.32, 34.75, -1.35], [6.83, 34.97, -6.65], [11.61, 30.80, -0.48]],
+        chains: [
+          [[[4.63, 35.94, 1.05], [4.62, 35.20, 2.92]], [[4.30, 34.57, 3.63], [4.94, 31.93, 4.47]], [[4.46, 31.33, 6.88], [4.53, 29.42, 7.30]],
+           [[3.22, 28.14, 7.11], [4.63, 24.81, 8.87]], [[4.62, 23.40, 10.62], [4.69, 21.35, 10.71]], [[4.22, 20.15, 10.40], [4.62, 16.30, 10.57]],
+           [[4.10, 12.63, 6.44], [4.23, 7.84, 8.62]], [[7.49, 5.63, 5.30], [4.00, 1.98, 5.58]], [[3.52, 0.25, 3.04], [4.52, -9.55, 4.62]]],
+          [[[11.94, 29.71, -0.40], [12.10, 29.14, -0.02]], [[12.03, 28.62, -0.06], [12.22, 26.93, 0.24]], [[12.65, 26.81, 1.96], [12.51, 26.18, 2.11]],
+           [[12.70, 25.09, 2.12], [13.00, 24.72, 2.71]], [[13.16, 24.13, 3.03], [13.12, 23.41, 3.06]], [[12.98, 22.33, 3.14], [12.99, 21.51, 3.29]],
+           [[12.91, 20.68, 3.35], [13.08, 19.89, 3.46]], [[13.12, 18.93, 3.48], [13.19, 17.94, 3.61]], [[13.07, 16.91, 3.66], [13.07, 16.28, 3.60]],
+           [[13.00, 15.61, 3.43], [13.24, 15.10, 3.28]], [[13.36, 14.81, 2.89], [13.18, 14.15, 2.61]], [[13.09, 13.73, 2.42], [12.86, 12.79, 2.64]],
+           [[12.65, 12.05, 2.69], [12.33, 11.09, 2.70]], [[11.74, 10.03, 2.54], [11.06, 8.93, 2.39]], [[10.21, 7.81, 2.11], [9.87, 7.11, 1.94]],
+           [[9.45, 6.35, 1.66], [9.47, 5.71, 1.54]], [[9.57, 5.26, 1.16], [9.30, 4.63, 0.85]]],
+          [[[2.14, 34.34, -10.83], [0.98, 33.74, -11.65]], [[0.79, 31.43, -12.19], [0.14, 29.95, -12.65]], [[-0.03, 27.71, -12.30], [-0.62, 26.25, -12.23]],
+           [[-0.81, 24.15, -11.63], [-0.55, 23.37, -11.56]], [[-0.07, 22.94, -11.11], [0.07, 22.23, -11.04]], [[1.14, 21.51, -10.43], [0.92, 20.67, -10.03]],
+           [[1.54, 20.07, -9.44], [1.94, 19.53, -8.73]], [[2.65, 18.98, -7.70], [2.94, 18.27, -7.01]], [[3.26, 17.90, -6.45], [3.56, 17.87, -5.94]],
+           [[4.05, 17.89, -5.12], [4.65, 18.27, -3.78]], [[5.39, 19.19, -2.67], [5.89, 19.92, -2.14]], [[6.37, 20.73, -1.69], [6.59, 21.24, -1.29]],
+           [[6.78, 21.82, -0.90], [6.74, 22.15, -0.40]], [[6.51, 22.59, -0.13], [6.65, 23.10, 0.30]]],
+        ] } },
     { title: 'Ornament Tree', type: '3D · Ornament', year: '2025',
       desc: 'A flat-pack Christmas tree in deep red, slotted together from wavy panels on a black flower-shaped base — hung with hand-beaded hearts, crosses and baubles in crystal, pearl and gold. The domed cap with a ring that finishes each ornament is modelled in 3D, its surface carved with scrolling ornament.',
       images: ['01', '02'].map(n => `images/product/ornament-tree/${n}.jpg`),

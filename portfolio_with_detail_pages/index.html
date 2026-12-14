@@ -293,6 +293,7 @@ const PROJECTS = ALL_WORKS.map((w, orig) => ({ w, orig })).filter(({ w }) => (!K
   kitJoin: w.kitJoin || null,            // 3D: kit pieces (by number) that are one panel in the real thing — they come apart together
   turn: w.turn || 0,                     // 3D: degrees the work starts turned (the vase shows its side)
   pour: w.pour || null,                  // 3D: the vase's mouth (model units) — gets a "Water it" button
+  bones: w.bones || null,                // 3D: a piece built of linked parts (works-data bones: its chains and joints) — gets a "Move it" button
   flame: w.flame || null,                // 3D: a lighter's nozzle (model units) — its first model gets a "Light it" button
   title: w.title,
   info: [w.type, w.year].filter(Boolean).join(', '),
@@ -603,6 +604,26 @@ lidBtn.addEventListener('click', e => {
   lidBtn.textContent = L.target ? CLOSE_IT : OPEN_IT;
 });
 document.body.appendChild(lidBtn);
+/* "Move it" button: only for a piece built of linked parts (works-data bones, the Ear Cuff) — its chains swing on their
+   joints, each link following the one above it; with its ear on, the ear first slides away so the links move freely.
+   Pressed again, they settle back to rest */
+const MOVE_IT = 'Move it ∿', HOLD_STILL = 'Hold still';
+const boneBtn = document.createElement('button');
+boneBtn.type = 'button'; boneBtn.className = 'fx-btn flame-btn'; boneBtn.hidden = true; boneBtn.textContent = MOVE_IT;
+boneBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  const B = subject.userData.bones; if (!B) return;
+  B.target = B.target ? 0 : 1;
+  boneBtn.textContent = B.target ? HOLD_STILL : MOVE_IT;
+  const co = subject.userData.caseOff;
+  if (B.target && co && !co.attach && !co.target) { co.target = 1; caseBtn.textContent = WITH_DEVICE; }
+});
+document.body.appendChild(boneBtn);
+// the ear coming back in: the links first settle, so they don't swing through it
+caseBtn.addEventListener('click', () => {
+  const B = subject.userData.bones, co = subject.userData.caseOff;
+  if (B && B.target && co && !co.target) { B.target = 0; boneBtn.textContent = MOVE_IT; }
+});
 /* "Water it" button: only for the vase (works-data pour: its mouth in model units) — the flower lifts out, a thin stream
    of water pours into the vase with a few splashing drops until it's full to the brim, and the flower goes back in */
 const WATER_IT = 'Water it 💧';
@@ -1057,6 +1078,7 @@ function tick() {
   caseStep(dt);
   lidStep(dt);
   kitStep(dt);
+  bonesStep(dt);
   time += dt;
   flameStep(dt);
   pourStep(dt);
@@ -1414,6 +1436,117 @@ function lidStep(dt) {
     if (out) m.position.addScaledVector(co.dir, out);
   });
 }
+/* a piece built of linked parts (the Ear Cuff): its mesh is split into its separate pieces, each one given to the link
+   of a chain whose centre it is (works-data bones), or — a pin or small piece between links — to the link it touches.
+   The links of a chain then turn on their joints, each carrying the ones below it */
+function addBones(group, bones) {
+  const host = group.children.find(m => !m.geometry.userData.device && !m.geometry.userData.attach);
+  if (!host || !host.geometry.index) return;
+  const { c, s } = group.userData.xf, toG = p => new THREE.Vector3(...p).sub(c).multiplyScalar(s);
+  const g = host.geometry, pos = g.attributes.position, nor = g.attributes.normal, idx = g.index.array, n = pos.count;
+  // the pieces: vertices joined by triangles (and by sharing a position) belong together
+  const par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i;
+  const find = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+  const join = (a, b) => { a = find(a); b = find(b); if (a !== b) par[b] = a; };
+  const seen = new Map();
+  for (let i = 0; i < n; i++) {
+    const key = pos.getX(i) + ',' + pos.getY(i) + ',' + pos.getZ(i), o = seen.get(key);
+    if (o === undefined) seen.set(key, i); else join(o, i);
+  }
+  for (let t = 0; t < idx.length; t += 3) { join(idx[t], idx[t + 1]); join(idx[t], idx[t + 2]); }
+  const pieces = new Map();
+  for (let i = 0; i < n; i++) { const r = find(i); let p = pieces.get(r); if (!p) pieces.set(r, p = { verts: [], c: new THREE.Vector3() }); p.verts.push(i); }
+  // the links: 0 = stays (the top pieces the chains hang from), then each chain's links in order
+  const links = [{ c: bones.stay.map(toG), j: null }];
+  bones.chains.forEach((ch, ci) => ch.forEach(([j, cen]) => { links.push({ c: [toG(cen)], j: toG(j), chain: ci }); }));
+  const owner = new Map(), near = .35 * s, v = new THREE.Vector3();
+  pieces.forEach((p, r) => {
+    if (p.verts.length < 9) { owner.set(r, 0); return; }   // stray points: stay
+    p.verts.forEach(i => p.c.add(v.fromBufferAttribute(pos, i))); p.c.divideScalar(p.verts.length);
+    let best = -1, bd = near;
+    links.forEach((L, li) => L.c.forEach(cc => { const d = cc.distanceTo(p.c); if (d < bd) { bd = d; best = li; } }));
+    if (best >= 0) owner.set(r, best);
+  });
+  // the rest go to the link they touch most closely (a grid of the links' points)
+  const cell = .6 * s, grid = new Map(), ck = (x, y, z) => x + ',' + y + ',' + z;
+  for (let i = 0; i < n; i++) {
+    const li = owner.get(find(i)); if (li === undefined) continue;
+    const k = ck(Math.floor(pos.getX(i) / cell), Math.floor(pos.getY(i) / cell), Math.floor(pos.getZ(i) / cell));
+    let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(i);
+  }
+  pieces.forEach((p, r) => {
+    if (owner.has(r)) return;
+    let best = 0, bd = Infinity;
+    p.verts.forEach(i => {
+      const x = Math.floor(pos.getX(i) / cell), y = Math.floor(pos.getY(i) / cell), z = Math.floor(pos.getZ(i) / cell);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+        const a = grid.get(ck(x + dx, y + dy, z + dz)); if (!a) continue;
+        a.forEach(j => { const d = v.fromBufferAttribute(pos, i).distanceToSquared(new THREE.Vector3().fromBufferAttribute(pos, j)); if (d < bd) { bd = d; best = owner.get(find(j)); } });
+      }
+    });
+    owner.set(r, best);
+  });
+  // one mesh per link
+  const tris = links.map(() => []);
+  for (let t = 0; t < idx.length; t += 3) tris[owner.get(find(idx[t]))].push(idx[t], idx[t + 1], idx[t + 2]);
+  const meshes = tris.map(list => {
+    const remap = new Map(), P = [], N = [], I = [];
+    list.forEach(i => {
+      let k = remap.get(i);
+      if (k === undefined) { k = remap.size; remap.set(i, k); P.push(pos.getX(i), pos.getY(i), pos.getZ(i)); N.push(nor.getX(i), nor.getY(i), nor.getZ(i)); }
+      I.push(k);
+    });
+    const ng = new THREE.BufferGeometry();
+    ng.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    ng.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+    ng.setIndex(I); ng.computeBoundingBox(); ng.computeBoundingSphere();
+    ng.userData = { ...g.userData };
+    const m = new THREE.Mesh(ng, host.material);
+    m.matrixAutoUpdate = false;
+    group.add(m);
+    return m;
+  });
+  group.remove(host); g.dispose();
+  // each chain: its links in order, with the joint each turns on and two axes across the chain there
+  const chains = bones.chains.map(() => []);
+  links.forEach((L, li) => {
+    if (!li) return;
+    const ch = chains[L.chain], prev = ch.length ? ch[ch.length - 1].j : null;
+    ch.push({ m: meshes[li], j: L.j, prevJ: prev, c: L.c[0] });
+  });
+  chains.forEach((ch, ci) => ch.forEach((k, i) => {
+    const dir = (ch[i + 1] ? ch[i + 1].j.clone() : k.c.clone()).sub(k.j).normalize();
+    const side = Math.abs(dir.y) < .9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+    k.a1 = new THREE.Vector3().crossVectors(dir, side).normalize();   // swings sideways…
+    k.a2 = new THREE.Vector3().crossVectors(dir, k.a1).normalize();   // …and back and forth
+  }));
+  group.userData.bones = { chains, t: 0, target: 0, time: 0 };
+}
+// the chains sway: a soft wave runs down each one from the top, every link turning a little on its joint and carrying
+// the ones below, so the free ends swing the most; the spine down the front bends gently, the hanging chains more
+const BONE_AMP = [.05, .085, .07], BONE_PHASE = [0, 1.7, 3.6];
+const _bm = new THREE.Matrix4(), _bl = new THREE.Matrix4(), _bt = new THREE.Matrix4(), _bq = new THREE.Quaternion(), _bq2 = new THREE.Quaternion();
+function bonesStep(dt) {
+  const B = subject.userData.bones; if (!B) return;
+  if (B.t === B.target && !B.t) return;
+  B.t = B.target > B.t ? Math.min(1, B.t + dt / .8) : Math.max(0, B.t - dt / 1.1);
+  B.time += dt;
+  const e = B.t * B.t * (3 - 2 * B.t), w = Math.PI * 2 * .5, T = B.time;
+  B.chains.forEach((ch, ci) => {
+    _bm.identity();
+    ch.forEach((k, i) => {
+      const a = BONE_AMP[ci] * e, ph = BONE_PHASE[ci] - i * .5;
+      _bq.setFromAxisAngle(k.a1, a * Math.sin(w * T + ph));
+      _bq2.setFromAxisAngle(k.a2, a * .7 * Math.sin(w * .73 * T + ph * .8 + 1.1));
+      _bq.multiply(_bq2);
+      // turn on the joint: move it to the origin, turn, move back
+      _bl.makeTranslation(k.j.x, k.j.y, k.j.z).multiply(_bt.makeRotationFromQuaternion(_bq)).multiply(_bt.makeTranslation(-k.j.x, -k.j.y, -k.j.z));
+      _bm.multiply(_bl);
+      k.m.matrix.copy(_bm); k.m.matrixWorldNeedsUpdate = true;
+    });
+  });
+  if (!B.t) B.time = 0;
+}
 // pieces that are one panel in the real thing (a red top on its black leg) come apart as one: each joined panel slides
 // out flat, along its own normal, the panels fanning out around the middle
 function joinKit(group, join) {
@@ -1451,6 +1584,7 @@ function subjectFor(it, k) {
     if (obj && it.flame) addFlame(sub, it.flame);
     if (obj && it.lid) addLid(sub, it.lid);
     if (obj && it.pour) addPour(sub, it.pour);
+    if (obj && it.bones) addBones(sub, it.bones);
     if (it.caseDir && sub.userData.caseOff) {   // a case that slips on one way comes off that way (the AirPods Max case: on from below, so the headphones lift out upward)
       const co = sub.userData.caseOff, sz = new THREE.Box3().setFromObject(sub).getSize(new THREE.Vector3());
       co.dir.set(...it.caseDir).normalize();
@@ -1509,6 +1643,9 @@ function setSubject(obj) {
   const pr = obj.userData.pour;   // the vase arrives with its flower in, not yet watered
   if (pr) pourReset(pr);
   pourBtn.hidden = !pr;
+  const bn = obj.userData.bones;   // linked pieces arrive at rest
+  if (bn) { bn.t = bn.target = 0; bn.time = 0; bn.chains.forEach(ch => ch.forEach(k => { k.m.matrix.identity(); k.m.matrixWorldNeedsUpdate = true; })); }
+  boneBtn.hidden = !bn; boneBtn.textContent = MOVE_IT;
   // each work arrives in its own look: painted parts in their colours
   let painted = false; obj.traverse(m => { if (m.userData && m.userData.paintMat) painted = true; });
   paintOn = true; applyPaint();
@@ -1696,7 +1833,7 @@ if (IS_PRODUCT) (() => {
     const s = ITEMS.length;
     ITEMS.push({
       title: p.title, info: p.info, project: pi, idx: ii + 1, total: perProject[pi], src: '', model: p.models[ii] || '',
-      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null, pour: ii === 0 ? p.pour : null, turn: ii === 0 ? p.turn : 0, lid: ii === 0 ? p.lid : null, kitJoin: ii === 0 ? p.kitJoin : null, kitStay: ii === 0 ? p.kitStay : null, caseDir: ii === 0 ? p.caseDir : null,
+      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null, pour: ii === 0 ? p.pour : null, turn: ii === 0 ? p.turn : 0, lid: ii === 0 ? p.lid : null, kitJoin: ii === 0 ? p.kitJoin : null, kitStay: ii === 0 ? p.kitStay : null, caseDir: ii === 0 ? p.caseDir : null, bones: ii === 0 ? p.bones : null,
       letter: String.fromCharCode(65 + pi), num: String(s + 1).padStart(2, '0'), k: s,
     });
   } });
@@ -2149,8 +2286,9 @@ if (IS_PRODUCT) (() => {
     strip.addEventListener('scrollend', () => { if (lock >= 0) setTimeout(unlock, 60); });
     strip.addEventListener('touchstart', unlock, { passive: true });   // the finger takes over the strip again
     cells.forEach((c, i) => c.addEventListener('click', () => jump(i)));
-    // a sideways swipe on the empty screen steps one object along the strip
-    addEventListener('objectswipe', e => jump(Math.max(0, Math.min(cells.length - 1, cur + e.detail))));
+    // a sideways swipe on the empty screen steps one object along the strip — past the last work (the dome) it comes round
+    // to the first again, and back from the first to the last
+    addEventListener('objectswipe', e => jump((cur + e.detail + cells.length) % cells.length));
     // coming back (from a work's detail page, or a reload): open on the work that was on show, not the first one
     const KEEP = `objWork:${PAGE_CAT}:${KIND}`, keyOf = it => it.model || it.title;
     addEventListener('objectwork', e => { if (e.detail) try { sessionStorage.setItem(KEEP, keyOf(e.detail.it)); } catch (err) {} });
