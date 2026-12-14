@@ -230,7 +230,7 @@ window.OTHER_WORKS = {
     { title: 'Ink & Jade Koi Stickers', kind: 'Stationery', type: 'Sticker · FromW2', year: '2024',
       desc: '잉어 스티커 — koi in ink black, grey and jade, cut as clear stickers that swim across laptops, headphones, phone cases and lamps.',
       images: Array.from({ length: 39 }, (_, i) => `images/product/koi-stickers-ink/${String(i + 1).padStart(2, '0')}.jpg`),
-      cutouts: ['images/product/koi-stickers-ink/cover.jpg'] },
+      cutouts: ['images/product/koi-stickers-ink/04.jpg'] },   // the sheet over the phone booth aquarium (from its detail page)
     { title: 'White & Black Goldfish Stickers', kind: 'Stationery', type: 'Sticker · FromW2', year: '2024',
       desc: '화이트·블랙 피시 스티커 — fancy goldfish in pure white and deep black, as clear sticker strips scattered over laptops and phone cases.',
       images: Array.from({ length: 33 }, (_, i) => `images/product/goldfish-stickers/${String(i + 1).padStart(2, '0')}.jpg`),
