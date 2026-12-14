@@ -98,6 +98,10 @@
   .fx-btn { position: fixed; z-index: 7; right: var(--pad); top: calc(50% + 46px); padding: 0; border: 0; background: none;
     font: 400 15px/1.3 Arial, Helvetica, sans-serif; color: #8c8c8c; cursor: pointer; transition: color .2s ease; }
   .fx-btn:hover { color: #050505; }
+  /* a small ring after each label (no emoji): it fills in while that motion is on */
+  .fx-btn::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 9px; vertical-align: 1px;
+    border: 1px solid currentColor; border-radius: 50%; transition: background-color .25s ease; }
+  .fx-btn.on::after { background-color: currentColor; }
   /* "click me": the button of a work with a motion gives a little wiggle every few seconds, darker while it does */
   .fx-btn.fx-hint { animation: fxHint .9s ease-in-out 1; transform-origin: 100% 50%; }
   @keyframes fxHint { 0%, 100% { color: #8c8c8c; transform: none; } 12% { color: #050505; transform: rotate(-6deg) scale(1.06); }
@@ -554,15 +558,15 @@ function playEffect() {
 }
 {
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'fx-btn'; b.textContent = 'Drop & spin ↻';
+  b.type = 'button'; b.className = 'fx-btn'; b.textContent = 'Drop & spin';
   b.addEventListener('click', e => { e.stopPropagation(); playEffect(); });
   document.body.appendChild(b);
 }
 /* "Case only" button: only for a case shown with its device — the device slides out and vanishes so the designed case
    can be seen on its own; pressed again, the device slides back in */
-const CASE_ONLY = 'Case only ↗', WITH_DEVICE = 'With device ↙';
+const CASE_ONLY = 'Case only', WITH_DEVICE = 'With device';
 // a piece that fits onto something (the ornament dome): it arrives alone, and the button brings its ornament in
-const ON_ORNAMENT = 'On the ornament ↙', DOME_ONLY = 'Dome only ↗';
+const ON_ORNAMENT = 'On the ornament', DOME_ONLY = 'Dome only';
 const caseBtn = document.createElement('button');
 caseBtn.type = 'button'; caseBtn.className = 'fx-btn case-btn'; caseBtn.hidden = true; caseBtn.textContent = CASE_ONLY;
 caseBtn.addEventListener('click', e => {
@@ -574,7 +578,7 @@ caseBtn.addEventListener('click', e => {
 document.body.appendChild(caseBtn);
 const CASE_DUR = .9;
 /* "Take apart" button: only for a kit — the pieces fly apart, and back together */
-const KIT_APART = 'Take apart ✳', KIT_TOGETHER = 'Assemble ✳';
+const KIT_APART = 'Take apart', KIT_TOGETHER = 'Assemble';
 const kitBtn = document.createElement('button');
 kitBtn.type = 'button'; kitBtn.className = 'fx-btn case-btn'; kitBtn.hidden = true; kitBtn.textContent = KIT_APART;
 kitBtn.addEventListener('click', e => {
@@ -586,7 +590,7 @@ kitBtn.addEventListener('click', e => {
 document.body.appendChild(kitBtn);
 /* "Light it" button: only for a lighter (works-data flame: the nozzle in model units) — a flickering flame
    rises from the lighter and a warm light plays over the chrome case; pressed again, it goes out */
-const LIGHT_IT = 'Light it 🔥', PUT_OUT = 'Put it out';
+const LIGHT_IT = 'Light it', PUT_OUT = 'Put it out';
 const flameBtn = document.createElement('button');
 flameBtn.type = 'button'; flameBtn.className = 'fx-btn flame-btn'; flameBtn.hidden = true; flameBtn.textContent = LIGHT_IT;
 flameBtn.addEventListener('click', e => {
@@ -598,7 +602,7 @@ flameBtn.addEventListener('click', e => {
 document.body.appendChild(flameBtn);
 /* "Open it" button: only for a case whose lid opens (works-data lid) — the lid swings up on its hinge with the case's
    own lid, showing the earbuds inside; pressed again, it closes */
-const OPEN_IT = 'Open it ↥', CLOSE_IT = 'Close it';
+const OPEN_IT = 'Open it', CLOSE_IT = 'Close it';
 const lidBtn = document.createElement('button');
 lidBtn.type = 'button'; lidBtn.className = 'fx-btn flame-btn'; lidBtn.hidden = true; lidBtn.textContent = OPEN_IT;
 lidBtn.addEventListener('click', e => {
@@ -611,7 +615,7 @@ document.body.appendChild(lidBtn);
 /* "Move it" button: only for a piece built of linked parts (works-data bones, the Ear Cuff) — its chains swing on their
    joints, each link following the one above it; with its ear on, the ear first slides away so the links move freely.
    Pressed again, they settle back to rest */
-const MOVE_IT = 'Move it ∿', HOLD_STILL = 'Hold still';
+const MOVE_IT = 'Move it', HOLD_STILL = 'Hold still';
 const boneBtn = document.createElement('button');
 boneBtn.type = 'button'; boneBtn.className = 'fx-btn flame-btn'; boneBtn.hidden = true; boneBtn.textContent = MOVE_IT;
 boneBtn.addEventListener('click', e => {
@@ -630,7 +634,7 @@ caseBtn.addEventListener('click', () => {
 });
 /* "Water it" button: only for the vase (works-data pour: its mouth in model units) — the flower lifts out, a thin stream
    of water pours into the vase with a few splashing drops until it's full to the brim, and the flower goes back in */
-const WATER_IT = 'Water it 💧';
+const WATER_IT = 'Water it';
 const pourBtn = document.createElement('button');
 pourBtn.type = 'button'; pourBtn.className = 'fx-btn flame-btn'; pourBtn.hidden = true; pourBtn.textContent = WATER_IT;
 pourBtn.addEventListener('click', e => {
@@ -639,6 +643,12 @@ pourBtn.addEventListener('click', e => {
   P.t = 0;
 });
 document.body.appendChild(pourBtn);
+// the ring after a label fills in while its motion is on: the button then reads as the way back (Put it out, Close it, Hold still…)
+{
+  const ON = new Set([WITH_DEVICE, DOME_ONLY, KIT_TOGETHER, PUT_OUT, CLOSE_IT, HOLD_STILL]);
+  const mark = b => b.classList.toggle('on', ON.has(b.textContent));
+  [caseBtn, kitBtn, flameBtn, lidBtn, boneBtn].forEach(b => { mark(b); new MutationObserver(() => mark(b)).observe(b, { childList: true, characterData: true, subtree: true }); });
+}
 // the stream: a soft tube of pale water, streaks running down it, brighter at its edges, wobbling a little as it falls
 const STREAM_VS = `uniform float uTime, uK; varying vec2 vUv; varying vec3 vN, vV;
   void main() {
@@ -689,7 +699,9 @@ function pourReset(P) {
   P.flower.forEach(m => { m.position.y = 0; m.visible = true; if (m.userData.pourMat) { m.material = m.userData.pourMat; m.userData.pourMat = null; } });
 }
 function pourStep(dt) {
-  const P = subject.userData.pour; if (!P || P.t < 0) return;
+  const P = subject.userData.pour;
+  pourBtn.classList.toggle('on', !!P && P.t >= 0);   // the ring stays filled while the water pours
+  if (!P || P.t < 0) return;
   const t = P.t += dt;
   const T_HEAD = .6, T_TAIL = 3.9, T_BACK = 5.0, T_END = 6.1;
   // the flower: lifts out and fades, then comes back down into the vase
