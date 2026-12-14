@@ -4,6 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Object — SEOHYEON WI™</title>
+<!-- start the downloads the 3D view needs at once, side by side, instead of one after another:
+     the 3D engine, its model reader and the model of the work that opens first -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script>
+(function () {
+  if (new URLSearchParams(location.search).get('cat') === 'product') return;
+  var head = document.head, add = function (rel, href, as) {
+    var l = document.createElement('link'); l.rel = rel; l.href = href; l.crossOrigin = 'anonymous'; if (as) l.as = as; head.appendChild(l);
+  };
+  add('modulepreload', 'https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js');
+  add('modulepreload', 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/GLTFLoader.js');
+  add('modulepreload', 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/utils/BufferGeometryUtils.js');
+  var first = '../models/object/vase.glb';
+  try { var v = sessionStorage.getItem('objWork:object:'); if (v && /\.glb$/.test(v)) first = v; } catch (e) {}
+  add('preload', first, 'fetch');
+})();
+</script>
 <style>
   :root { --pad: 24px; --font: Arial, Helvetica, sans-serif; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
