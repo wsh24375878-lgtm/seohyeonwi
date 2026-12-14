@@ -1513,6 +1513,7 @@ function addBones(group, bones) {
   // the links: 0 = stays (the top pieces the chains hang from), then each chain's links in order
   const links = [{ c: bones.stay.map(toG), j: null }];
   bones.chains.forEach((ch, ci) => ch.forEach(([j, cen]) => { links.push({ c: [toG(cen)], j: toG(j), chain: ci }); }));
+  if (bones.tail) links.push({ c: [toG(bones.tail.centre)], j: toG(bones.tail.joint), tail: true });
   const owner = new Map(), near = .35 * s, v = new THREE.Vector3();
   pieces.forEach((p, r) => {
     if (p.verts.length < 9) { owner.set(r, 0); return; }   // stray points: stay
@@ -1563,8 +1564,10 @@ function addBones(group, bones) {
   group.remove(host); g.dispose();
   // each chain: its links in order, with the joint each turns on and two axes across the chain there
   const chains = bones.chains.map(() => []);
+  let tail = null;
   links.forEach((L, li) => {
     if (!li) return;
+    if (L.tail) { tail = { m: meshes[li], j: L.j, a: bones.tail.deg * Math.PI / 180 }; return; }
     const ch = chains[L.chain], prev = ch.length ? ch[ch.length - 1].j : null;
     ch.push({ m: meshes[li], j: L.j, prevJ: prev, c: L.c[0] });
   });
@@ -1576,12 +1579,14 @@ function addBones(group, bones) {
     const side = Math.abs(dir.y) < .9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
     k.a1 = new THREE.Vector3().crossVectors(dir, side).normalize();
   }));
-  group.userData.bones = { chains, t: 0, target: 0, time: 0 };
+  if (tail) tail.a1 = hinge || new THREE.Vector3(1, 0, 0).applyAxisAngle(up, turn);
+  group.userData.bones = { chains, tail, t: 0, target: 0, time: 0 };
 }
 // the spine stirs: each bone link turns a little on its own joint, softly, on the hinge axis and one way only (it bends in
 // and comes back, never past where it rests), a slow ripple running down the spine from the top. The links move each on
 // their own, so the spine stays on the ear's rim and the big piece at the lobe stays put. Pressed off, they ease back.
-const BONE_AMP = .45, BONE_SPEED = 2.4, BONE_LAG = .85, BONE_DIR = -1;   // about 26°, swinging out from the ear (never into it), link after link
+const BONE_AMP = .16, BONE_SPEED = 2.4, BONE_LAG = .85, BONE_DIR = -1;   // about 9°, swinging out from the ear (never into it), link after link
+const TAIL_SPEED = 1.5;   // the tail lifts and lowers once every ~4 s
 const _bm = new THREE.Matrix4(), _bt = new THREE.Matrix4(), _bq = new THREE.Quaternion();
 function bonesStep(dt) {
   const B = subject.userData.bones; if (!B) return;
@@ -1596,6 +1601,12 @@ function bonesStep(dt) {
     _bm.makeTranslation(k.j.x, k.j.y, k.j.z).multiply(_bt.makeRotationFromQuaternion(_bq)).multiply(_bt.makeTranslation(-k.j.x, -k.j.y, -k.j.z));
     k.m.matrix.copy(_bm); k.m.matrixWorldNeedsUpdate = true;
   }));
+  if (B.tail) {   // the tail: up about 30° and back down on its joint, eased at both ends
+    const k = B.tail, lift = .5 - .5 * Math.cos(B.time * TAIL_SPEED);
+    _bq.setFromAxisAngle(k.a1, k.a * e * lift);
+    _bm.makeTranslation(k.j.x, k.j.y, k.j.z).multiply(_bt.makeRotationFromQuaternion(_bq)).multiply(_bt.makeTranslation(-k.j.x, -k.j.y, -k.j.z));
+    k.m.matrix.copy(_bm); k.m.matrixWorldNeedsUpdate = true;
+  }
   if (!B.t) B.time = 0;
 }
 // pieces that are one panel in the real thing (a red top on its black leg) come apart as one: each joined panel slides
@@ -1697,7 +1708,7 @@ function setSubject(obj) {
   if (pr) pourReset(pr);
   pourBtn.hidden = !pr;
   const bn = obj.userData.bones;   // linked pieces arrive at rest
-  if (bn) { bn.t = bn.target = 0; bn.time = 0; bn.chains.forEach(ch => ch.forEach(k => { k.m.matrix.identity(); k.m.matrixWorldNeedsUpdate = true; })); }
+  if (bn) { bn.t = bn.target = 0; bn.time = 0; bn.chains.forEach(ch => ch.forEach(k => { k.m.matrix.identity(); k.m.matrixWorldNeedsUpdate = true; })); if (bn.tail) { bn.tail.m.matrix.identity(); bn.tail.m.matrixWorldNeedsUpdate = true; } }
   boneBtn.hidden = !bn; boneBtn.textContent = MOVE_IT;
   // each work arrives in its own look: painted parts in their colours
   let painted = false; obj.traverse(m => { if (m.userData && m.userData.paintMat) painted = true; });

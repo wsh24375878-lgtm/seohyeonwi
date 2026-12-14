@@ -82,8 +82,10 @@ window.OTHER_WORKS = {
           [0.98, 33.74, -11.65], [0.14, 29.95, -12.65], [-0.62, 26.25, -12.23], [-0.55, 23.37, -11.56], [0.07, 22.23, -11.04],
           [0.92, 20.67, -10.03], [1.94, 19.53, -8.73], [2.94, 18.27, -7.01], [3.56, 17.87, -5.94], [4.65, 18.27, -3.78],
           [5.89, 19.92, -2.14], [6.59, 21.24, -1.29], [6.74, 22.15, -0.40], [6.65, 23.10, 0.30],
-          // the big piece at the lobe the spine ends in
-          [4.52, -9.55, 4.62]],
+          ],
+        // the tail: the big curved piece at the lobe the spine ends in — on "Move it" it lifts about 30° on its joint at the
+        // top (where it meets the last spine link) and lowers back, slowly, again and again
+        tail: { joint: [3.52, 0.17, 2.33], centre: [4.52, -9.55, 4.62], deg: -30 },
         hinge: [1, 0, 0],   // the axis every spine joint turns on (a positive turn bends it in toward the ear)
         chains: [
           [[[4.63, 35.94, 1.05], [4.62, 35.20, 2.92]], [[4.30, 34.57, 3.63], [4.94, 31.93, 4.47]], [[4.46, 31.33, 6.88], [4.53, 29.42, 7.30]],
