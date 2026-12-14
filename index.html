@@ -263,25 +263,24 @@ setInterval(tickClock,1000);
 .gb-fly{position:fixed;left:0;top:0;z-index:30;display:block;padding:6px;color:#050505;text-decoration:none;
   will-change:transform;opacity:0;transition:opacity 1.2s ease}
 .gb-fly.on{opacity:1}
-.gb-fly svg{display:block;width:39px;height:40px;overflow:visible}
-.gb-fly svg *{vector-effect:non-scaling-stroke}
+.gb-fly svg{display:block;width:40px;height:40px;overflow:visible;image-rendering:pixelated}
 .gb-fly .page-lines{transition:transform .35s cubic-bezier(.33,1,.68,1)}
 /* the pen lies beside the notebook; on hover it tips over to write */
-.gb-fly .pen{transform-origin:34px 36px;transition:transform .35s cubic-bezier(.33,1,.68,1)}
+.gb-fly .pen{transform-origin:16.5px 17px;transition:transform .35s cubic-bezier(.33,1,.68,1)}
 .gb-fly:hover .pen{transform:rotate(-22deg)}
-.gb-fly:hover .page-lines{transform:translateX(1.5px)}
+.gb-fly:hover .page-lines{transform:translateX(1px)}
 /* a small label appears only on hover, in the site's type */
 .gb-fly .tip{position:absolute;left:50%;top:100%;transform:translate(-50%,2px);font:400 12px/1 Arial,Helvetica,sans-serif;color:#8c8c8c;white-space:nowrap;
   opacity:0;transition:opacity .25s ease,transform .25s ease;pointer-events:none}
 .gb-fly:hover .tip{opacity:1;transform:translate(-50%,6px)}
-@media (max-width:700px){.gb-fly svg{width:32px;height:33px}.gb-fly svg *{stroke-width:1.3}}
+@media (max-width:700px){.gb-fly svg{width:32px;height:32px}}
 </style>
 <a class="gb-fly" id="gbFly" href="guestbook.html" aria-label="Guestbook — leave a note">
-  <svg viewBox="0 0 39 40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <rect class="orb" x="4" y="3" width="24" height="34" rx="2" fill="#fff"/>
-    <path d="M9.5 3v34" />
-    <g class="page-lines"><path d="M14 13h9M14 18h6" /></g>
-    <g class="pen"><path d="M32 7h4v23l-2 5-2-5z" fill="#fff"/><path d="M32 11h4" /></g>
+  <svg viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true">
+    <path class="orb" fill="#fff" d="M2 2h2v1h-2zM5 2h8v1h-8zM2 3h2v1h-2zM5 3h8v1h-8zM2 4h2v1h-2zM5 4h8v1h-8zM2 5h2v1h-2zM5 5h8v1h-8zM2 6h2v1h-2zM5 6h1v1h-1zM11 6h2v1h-2zM2 7h2v1h-2zM5 7h8v1h-8zM2 8h2v1h-2zM5 8h1v1h-1zM10 8h3v1h-3zM2 9h2v1h-2zM5 9h8v1h-8zM2 10h2v1h-2zM5 10h8v1h-8zM2 11h2v1h-2zM5 11h8v1h-8zM2 12h2v1h-2zM5 12h8v1h-8zM2 13h2v1h-2zM5 13h8v1h-8zM2 14h2v1h-2zM5 14h8v1h-8zM2 15h2v1h-2zM5 15h8v1h-8zM2 16h2v1h-2zM5 16h8v1h-8z"/>
+    <path fill="currentColor" d="M1 1h13v1h-13zM1 2h1v1h-1zM4 2h1v1h-1zM13 2h1v1h-1zM1 3h1v1h-1zM4 3h1v1h-1zM13 3h1v1h-1zM16 3h2v1h-2zM1 4h1v1h-1zM4 4h1v1h-1zM13 4h1v1h-1zM1 5h1v1h-1zM4 5h1v1h-1zM13 5h1v1h-1zM1 6h1v1h-1zM4 6h1v1h-1zM13 6h1v1h-1zM1 7h1v1h-1zM4 7h1v1h-1zM13 7h1v1h-1zM1 8h1v1h-1zM4 8h1v1h-1zM13 8h1v1h-1zM1 9h1v1h-1zM4 9h1v1h-1zM13 9h1v1h-1zM1 10h1v1h-1zM4 10h1v1h-1zM13 10h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM13 11h1v1h-1zM1 12h1v1h-1zM4 12h1v1h-1zM13 12h1v1h-1zM1 13h1v1h-1zM4 13h1v1h-1zM13 13h1v1h-1zM1 14h1v1h-1zM4 14h1v1h-1zM13 14h1v1h-1zM1 15h1v1h-1zM4 15h1v1h-1zM13 15h1v1h-1zM1 16h1v1h-1zM4 16h1v1h-1zM13 16h1v1h-1zM1 17h13v1h-13zM2 18h12v1h-12z"/>
+    <g class="page-lines"><path fill="currentColor" d="M6 6h5v1h-5zM6 8h4v1h-4z"/></g>
+    <g class="pen"><path fill="#fff" d="M16 2h2v1h-2zM16 4h2v1h-2zM16 5h2v1h-2zM16 6h2v1h-2zM16 7h2v1h-2zM16 8h2v1h-2zM16 9h2v1h-2zM16 10h2v1h-2zM16 11h2v1h-2zM16 12h2v1h-2zM16 13h2v1h-2zM16 14h2v1h-2z"/><path fill="currentColor" d="M16 1h2v1h-2zM15 2h1v1h-1zM18 2h1v1h-1zM15 3h1v1h-1zM18 3h1v1h-1zM15 4h1v1h-1zM18 4h1v1h-1zM15 5h1v1h-1zM18 5h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM15 7h1v1h-1zM18 7h1v1h-1zM15 8h1v1h-1zM18 8h1v1h-1zM15 9h1v1h-1zM18 9h1v1h-1zM15 10h1v1h-1zM18 10h1v1h-1zM15 11h1v1h-1zM18 11h1v1h-1zM15 12h1v1h-1zM18 12h1v1h-1zM15 13h1v1h-1zM18 13h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM16 15h2v1h-2zM16 16h2v1h-2z"/></g>
   </svg>
   <span class="tip">방명록</span>
 </a>
