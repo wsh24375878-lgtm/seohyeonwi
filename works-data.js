@@ -186,7 +186,8 @@ window.OTHER_WORKS = {
       images: ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14'].map(n => `images/product/pudding-beads-yellow/${n}.jpg`),
       cutouts: ['images/product/pudding-beads-yellow/cover.jpg'] },
     // Stationery — stickers and masking tapes, in colour order
-    { title: 'Oriental Stickers', kind: 'Stationery', type: 'Sticker · FromW2', year: '2024',
+    { title: 'Oriental Stickers', kind: 'Stationery', hidden: true,   // no white-background cut-out yet
+      type: 'Sticker · FromW2', year: '2024',
       desc: '오리엔탈 스티커 — neon signs in hot pink and teal with Chinese characters, made as stickers for a black phone case with a bead strap.',
       images: Array.from({ length: 3 }, (_, i) => `images/product/oriental-stickers/${String(i + 1).padStart(2, '0')}.jpg`),
       cutouts: ['images/product/oriental-stickers/cover.jpg'] },
