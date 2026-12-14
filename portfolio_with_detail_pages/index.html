@@ -1266,7 +1266,13 @@ const TEMP_OBJECTS = [
 ];
 
 let gltfLoader = null;
-async function loadModel(url) {
+// each .glb is fetched and read once: the strip thumbnail and the big view share it (each gets its own copy of the scene)
+const modelCache = new Map();
+function loadModel(url) {
+  if (!modelCache.has(url)) modelCache.set(url, readModel(url));
+  return modelCache.get(url).then(s => s.clone(true));
+}
+async function readModel(url) {
   if (!gltfLoader) { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); gltfLoader = new GLTFLoader(); }
   const gltf = await gltfLoader.loadAsync(url);
   gltf.scene.traverse(m => { if (m.isMesh && !ownLook(m)) m.material = isDevice(m) ? deviceMat : chrome; });   // same chrome look as the page
@@ -1746,6 +1752,7 @@ function prebuildAll() {
 
 /* the page opens on the first work (the vase) — the pebble object is no longer shown */
 mesh.visible = false;
+let firstWork = Promise.resolve();   // the work on show is fetched first; the strip thumbnails wait for it
 {
   const items = window.__stripItems;
   if (items && items[0]) {
@@ -1753,13 +1760,13 @@ mesh.visible = false;
     let k0 = 0;
     try { const v = sessionStorage.getItem(`objWork:${PAGE_CAT}:${KIND}`); k0 = Math.max(0, items.findIndex(it => (it.model || it.title) === v)); } catch (e) {}
     lastWorkK = k0; curWork = items[k0].project;
-    subjectFor(items[k0], k0).then(o => { if (subject === mesh) setSubject(o); });
+    firstWork = subjectFor(items[k0], k0).then(o => { if (subject === mesh) setSubject(o); }).catch(() => {});
   }
 }
 if (window.__objectIntroDone) setTimeout(prebuildAll, 1200);
 else addEventListener('objectintrodone', () => setTimeout(prebuildAll, 1200), { once: true });
 
-window.setObjectSnap && window.setObjectSnap(async (it, k) => snapshot(await slotObject(it, k), k));
+window.setObjectSnap && window.setObjectSnap(async (it, k) => { await firstWork; return snapshot(await slotObject(it, k), k); });
 }   // end of the 3D-only part
 </script>
 
@@ -2332,13 +2339,23 @@ if (IS_PRODUCT) (() => {
     if (IS_PRODUCT) { it.url = it.cutout || placeholder(it, k).url; it.ar = '4 / 5'; }
     else { const p = placeholder(it, k); it.url = p.url; it.ar = p.ar; }
   });
-  ITEMS.forEach((it, k) => load(it, k).then(r => {
+  const showThumb = (it, k, r) => {
     if (!r) return;
     it.url = r.url; it.ar = r.ar;
     document.querySelectorAll(`.carousel .thumb[data-i="${k}"] img`).forEach(im => { im.src = r.url; });
     const cell = document.querySelector(`.m-cell[data-i="${k}"]`);
     if (cell) cell.style.backgroundImage = `url("${r.url}")`;
-  }));
+  };
+  if (IS_PRODUCT) ITEMS.forEach((it, k) => load(it, k).then(r => showThumb(it, k, r)));
+  else {
+    // 3D: one model at a time, so the work on show isn't slowed by ten others downloading beside it;
+    // the strip starts at that work and goes outwards (next, previous, …)
+    let k0 = 0;
+    try { const v = sessionStorage.getItem(`objWork:${PAGE_CAT}:${KIND}`); k0 = Math.max(0, ITEMS.findIndex(it => (it.model || it.title) === v)); } catch (e) {}
+    const order = [k0];
+    for (let d = 1; order.length < N; d++) [k0 + d, k0 - d].forEach(k => { if (k >= 0 && k < N && order.length < N) order.push(k); });
+    order.reduce((p, k) => p.then(() => load(ITEMS[k], k).then(r => showThumb(ITEMS[k], k, r))), Promise.resolve());
+  }
   Promise.resolve().then(() => {
     ITEMS.forEach((it, i) => { const t = makeThumb(it, i, i === 0); carousel.appendChild(t); thumbs.push(t); });
     if (IS_PRODUCT && !document.querySelector('.carousel .thumb.is-current')) markCurrent(0);   // the first product is on show
