@@ -96,7 +96,20 @@
   hero.innerHTML = `<img src="${images[0]}" alt="${title}">`;
   hero.classList.add('has-image');
   const gallery = document.querySelector('.gallery');
-  gallery.innerHTML = images.slice(1).map((src, i) =>
-    `<div class="shot has-image"><img src="${src}" alt="${title}, image ${i + 2}" loading="lazy"></div>`).join('');
+  /* rows of two (three in the last row when the count is odd): the pictures in a row share one height and split the
+     width by their own shape, so photos of different sizes line up edge to edge with no empty space and nothing cropped */
+  const rest = images.slice(1);
+  const rows = [];
+  for (let i = 0; i < rest.length;) {
+    const n = rest.length - i === 3 ? 3 : Math.min(2, rest.length - i);
+    rows.push(rest.slice(i, i + n).map((src, j) => ({ src, k: i + j }))); i += n;
+  }
+  gallery.innerHTML = rows.map(r => `<div class="shot-row${r.length === 1 ? ' is-single' : ''}">` + r.map(({ src, k }) =>
+    `<div class="shot has-image" style="--ar:.8"><img src="${src}" alt="${title}, image ${k + 2}"></div>`).join('') + '</div>').join('');
+  gallery.querySelectorAll('.shot img').forEach(img => {
+    const fit = () => { if (img.naturalWidth) img.parentNode.style.setProperty('--ar', (img.naturalWidth / img.naturalHeight).toFixed(4)); };
+    if (img.complete) fit(); else img.addEventListener('load', fit);
+  });
+  gallery.classList.add('rows');
   gallery.classList.toggle('is-empty', images.length < 2);
 })();

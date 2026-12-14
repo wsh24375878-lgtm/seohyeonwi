@@ -33,6 +33,12 @@ p,h1{margin:0}
 .shot.has-image{aspect-ratio:auto;background:none}
 .shot.has-image img{height:auto}
 .gallery.is-empty{display:none}
+/* detail photos in even rows: each row one height, widths follow each photo's own shape (work-detail.js) */
+.gallery.rows{display:flex;flex-direction:column;gap:24px}
+.gallery.rows .shot-row{display:flex;gap:24px;align-items:flex-start}
+.gallery.rows .shot{flex:var(--ar) 1 0;min-width:0;aspect-ratio:var(--ar)}
+.gallery.rows .shot img{height:100%}
+.gallery.rows .shot-row.is-single .shot{flex:0 0 calc(50% - 12px)}
 
 @media (max-width:700px){
   .top-fade{height:62px}
@@ -41,6 +47,9 @@ p,h1{margin:0}
   .head .meta{text-align:left}
   .hero{margin-top:32px;height:62vh;min-height:300px}
   .gallery{grid-template-columns:1fr;gap:14px;margin-top:14px}
+  .gallery.rows,.gallery.rows .shot-row{gap:14px}
+  .gallery.rows .shot-row{flex-direction:column}
+  .gallery.rows .shot,.gallery.rows .shot-row.is-single .shot{flex:none;width:100%}
   .pager{margin-top:56px}
 }
 </style>
