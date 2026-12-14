@@ -115,11 +115,11 @@ Promise.race([
 ]).then(() => {
   const wide = POSTERS.filter(p => p.wide), tall = POSTERS.filter(p => !p.wide);
   if (wide.length && tall.length) {
-    const out = [];
+    const out = [], W = wide.length, T = tall.length;   // counts fixed before the wide list is used up
     tall.forEach((p, k) => {
       out.push(p);
       // after tall card k, a wide one whenever the even share of wide cards ticks over
-      const due = Math.floor((k + 1) * wide.length / tall.length) - Math.floor(k * wide.length / tall.length);
+      const due = Math.floor((k + 1) * W / T) - Math.floor(k * W / T);
       for (let n = 0; n < due && wide.length; n++) out.push(wide.shift());
     });
     // more wide cards than tall ones would leave two wide cards side by side: never — the extra wide ones are left out

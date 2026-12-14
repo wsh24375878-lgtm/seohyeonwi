@@ -17,6 +17,11 @@
   opacity: 1;
 }
 
+/* with a mouse the black dot IS the cursor: the arrow / hand / text cursor is hidden everywhere on the site */
+@media (hover: hover) and (pointer: fine) {
+  html, html * { cursor: none !important; }
+}
+
 /* phones / tablets: no mouse, so no cursor dot */
 @media (hover: none), (pointer: coarse) {
   .cursor { display: none !important; }

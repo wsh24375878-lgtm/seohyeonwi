@@ -15,6 +15,9 @@
     cursor.classList.add("is-visible");
   }, { passive: true });
 
+  // the dot leaves with the mouse when it goes off the page, and comes back when it returns
+  document.documentElement.addEventListener("mouseleave", () => cursor.classList.remove("is-visible"));
+
   document.addEventListener("pointerdown", event => {
     if (event.pointerType === "touch") return;
     pressedPointer = {
