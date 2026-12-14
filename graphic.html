@@ -122,7 +122,8 @@ Promise.race([
       const due = Math.floor((k + 1) * wide.length / tall.length) - Math.floor(k * wide.length / tall.length);
       for (let n = 0; n < due && wide.length; n++) out.push(wide.shift());
     });
-    out.push(...wide);
+    // more wide cards than tall ones would leave two wide cards side by side: never — the extra wide ones are left out
+    if (wide.length) console.warn('graphic: more wide posters than tall ones, left out:', wide.map(p => p.src));
     POSTERS.splice(0, POSTERS.length, ...out);
   }
   buildCards();

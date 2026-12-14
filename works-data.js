@@ -311,7 +311,7 @@ window.OTHER_WORKS = {
     { title: 'Phone Booth Aquarium', type: 'Poster · Phone Case', year: '2025',
       desc: '"From W2 sells fantasy" — goldfish drifting through an old phone booth, made into a poster, phone cases and AirPods cases.',
       images: ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14'].map(n => `images/graphic/phone-booth/${n}.jpg`),
-      posters: ['images/graphic/phone-booth/poster-01.jpg', 'images/graphic/phone-booth/03.jpg'] },   // 03 = wide shot of the poster beside a real phone booth
+      posters: ['images/graphic/phone-booth/poster-01.jpg'] },   // one card (its wide shot stays in the detail page) — keeps wide and tall cards even, so no two wide cards ever meet
     { title: 'Columbine', type: 'Phone Case', year: '2025',
       desc: 'A blue columbine on glossy black, carried over from the calendar onto phone cases.',
       images: ['01', '02', '03', '04', '05'].map(n => `images/graphic/columbine/${n}.jpg`) },
