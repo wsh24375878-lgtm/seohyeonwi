@@ -58,7 +58,7 @@ window.FASHION_WORKS = [
   // Renault Korea uniform proposal — cover, concept, then types A / B / C in three colourways, trousers, pocket details
   { project: '19', group: 'Renault Uniform', title: 'Renault Uniform — Cover', src: 'images/fashion/renault/01.jpg', info: 'Design Proposal',
     thumb: 'images/fashion/renault/01-thumb.jpg',   // the project card: the same cover without the Korean line
-    thumbPos: '20% 50%',   // the square card on the ring: the logo and the whole "RENAULT DESIGN PROPOSAL" line, then the car
+    thumbPos: '100% 50%',   // the square card on the ring: only the car (the right side of the cover), none of the lettering
     desc: 'Renault Design Proposal — the cover of a uniform proposal for Renault Korea, a car sliced by strips of blue light.' },
   { project: '20', group: 'Renault Uniform', title: 'Renault Uniform — Concept', src: 'images/fashion/renault/02.jpg', info: 'Concept',
     desc: 'Design concept, three colourways, three design types, design points and direction on one board.' },
