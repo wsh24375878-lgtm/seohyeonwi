@@ -64,12 +64,16 @@ window.OTHER_WORKS = {
       images: [],
       // 3D: "이어커프 디자인.stl" (ZBrush), 20M triangles simplified to 200k
       models: ['models/object/ear-cuff.glb'],
-      // the cuff is built of separate linked pieces: three chains hang from the pieces at the top (stay) — the spine down
-      // the front of the ear, the bead chain at the side, the chain wrapping round the back. Each link: [the joint where it
-      // meets the link before, its own centre] in model units; "Move it" swings them on those joints (the pins and small
-      // pieces in between ride with the link they touch)
+      // the cuff is built of separate linked pieces: two chains hang from the pieces at the top (stay) — the spine down the
+      // front of the ear and the bead chain at the side. Each link: [the joint where it meets the link before, its own centre]
+      // in model units; "Move it" clicks them on those joints like a mechanical chain (the pins and small pieces in between
+      // ride with the link they touch)
       bones: {
-        stay: [[4.32, 34.75, -1.35], [6.83, 34.97, -6.65], [11.61, 30.80, -0.48]],
+        // the hook behind the ear is one solid piece of silver: it stays, with the top pieces the chains hang from
+        stay: [[4.32, 34.75, -1.35], [6.83, 34.97, -6.65], [11.61, 30.80, -0.48],
+          [0.98, 33.74, -11.65], [0.14, 29.95, -12.65], [-0.62, 26.25, -12.23], [-0.55, 23.37, -11.56], [0.07, 22.23, -11.04],
+          [0.92, 20.67, -10.03], [1.94, 19.53, -8.73], [2.94, 18.27, -7.01], [3.56, 17.87, -5.94], [4.65, 18.27, -3.78],
+          [5.89, 19.92, -2.14], [6.59, 21.24, -1.29], [6.74, 22.15, -0.40], [6.65, 23.10, 0.30]],
         chains: [
           [[[4.63, 35.94, 1.05], [4.62, 35.20, 2.92]], [[4.30, 34.57, 3.63], [4.94, 31.93, 4.47]], [[4.46, 31.33, 6.88], [4.53, 29.42, 7.30]],
            [[3.22, 28.14, 7.11], [4.63, 24.81, 8.87]], [[4.62, 23.40, 10.62], [4.69, 21.35, 10.71]], [[4.22, 20.15, 10.40], [4.62, 16.30, 10.57]],
@@ -80,11 +84,6 @@ window.OTHER_WORKS = {
            [[13.00, 15.61, 3.43], [13.24, 15.10, 3.28]], [[13.36, 14.81, 2.89], [13.18, 14.15, 2.61]], [[13.09, 13.73, 2.42], [12.86, 12.79, 2.64]],
            [[12.65, 12.05, 2.69], [12.33, 11.09, 2.70]], [[11.74, 10.03, 2.54], [11.06, 8.93, 2.39]], [[10.21, 7.81, 2.11], [9.87, 7.11, 1.94]],
            [[9.45, 6.35, 1.66], [9.47, 5.71, 1.54]], [[9.57, 5.26, 1.16], [9.30, 4.63, 0.85]]],
-          [[[2.14, 34.34, -10.83], [0.98, 33.74, -11.65]], [[0.79, 31.43, -12.19], [0.14, 29.95, -12.65]], [[-0.03, 27.71, -12.30], [-0.62, 26.25, -12.23]],
-           [[-0.81, 24.15, -11.63], [-0.55, 23.37, -11.56]], [[-0.07, 22.94, -11.11], [0.07, 22.23, -11.04]], [[1.14, 21.51, -10.43], [0.92, 20.67, -10.03]],
-           [[1.54, 20.07, -9.44], [1.94, 19.53, -8.73]], [[2.65, 18.98, -7.70], [2.94, 18.27, -7.01]], [[3.26, 17.90, -6.45], [3.56, 17.87, -5.94]],
-           [[4.05, 17.89, -5.12], [4.65, 18.27, -3.78]], [[5.39, 19.19, -2.67], [5.89, 19.92, -2.14]], [[6.37, 20.73, -1.69], [6.59, 21.24, -1.29]],
-           [[6.78, 21.82, -0.90], [6.74, 22.15, -0.40]], [[6.51, 22.59, -0.13], [6.65, 23.10, 0.30]]],
         ] } },
     { title: 'Ornament Tree', type: '3D · Ornament', year: '2025',
       desc: 'A flat-pack Christmas tree in deep red, slotted together from wavy panels on a black flower-shaped base — hung with hand-beaded hearts, crosses and baubles in crystal, pearl and gold. The domed cap with a ring that finishes each ornament is modelled in 3D, its surface carved with scrolling ornament.',
@@ -97,7 +96,9 @@ window.OTHER_WORKS = {
       kitJoin: [['00', '06'], ['01', '21'], ['02', '07'], ['03', '22'], ['04', '23'], ['05', '08']], kitStay: ['09', '10', '11'] },
     { title: 'Curve Chair', type: 'Furniture · Chair', year: '2022',
       desc: 'One bent iron tube draws the whole chair — a stepped backrest, a curl at the arm and a triangle at the foot — around a glossy black seat. Opaque acrylic and iron, 71 × 53 × 74 cm.',
-      images: ['images/object/tube-chair/01.jpg', 'images/object/tube-chair/02.jpg'], },
+      images: ['images/object/tube-chair/01.jpg', 'images/object/tube-chair/02.jpg'],
+      // 3D: rebuilt from the product photos (the bent black tube and the black seat); last in the 3D strip, after the dome
+      models: ['models/object/tube-chair.glb'] },
     { title: 'Empty Container', type: 'Furniture · Side Table', year: '2022',
       desc: 'Two offset black tops held by a single bent tube — a leaning leg, a looping base and a short post stepping down between the tiers. Opaque acrylic and iron, made with iron banding, 30 × 24 × 30 cm.',
       images: ['01', '02', '03'].map(n => `images/object/side-table/${n}.jpg`), },
