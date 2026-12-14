@@ -34,7 +34,8 @@ window.OTHER_WORKS = {
       // iPhone 16 Pro inside (sketchfab.com/3d-models/iphone-16-pro-white-titanium-d4f1ae79c6344e97855b5bd3893b2b12, CC BY 4.0)
       turn: -90,   // the 3D view starts on the vase's side, its best view
       pour: { mouth: [12.8, 0.5, -4.2], r: 4.6 },   // the vase's mouth (model units): the 3D view can water it
-      models: ['models/object/vase.glb', 'models/object/bone-case-16pro-back.glb'] },
+      models: ['models/object/vase.glb', 'models/object/bone-case-16pro-back.glb'],
+      sizes: [1.3, 1] },   // the vase is a big object in real life: shown bigger than the phone
     { title: 'Bone Case — Lighter', type: '3D · Lighter Case', year: '2025', size: .7,   // 3D shown at 70% so it reads about as big as the vase
       render: 'images/object/renders/bone-case-lighter-front.jpg',   // Archive: the 3D model as it shows on the 3D page
       desc: 'The same alien bone structure applied to a lighter case. To keep it light, the inside is hollowed out while the outer form stays intact. Sketch and model.',
@@ -63,7 +64,7 @@ window.OTHER_WORKS = {
       images: ['01', '02', '03'].map(n => `images/object/alien-airpods-max/${n}.jpg`),
       // 3D: "airpod max 최종버전.obj" (ZBrush, the finished case), 180k triangles, on the AirPods Max
       caseDir: [0, 1, 0],   // the case slips on from below: on "Case only" the headphones lift out upward, the case staying below
-      models: ['models/object/alien-case-airpods-max-worn.glb'] },
+      models: ['models/object/alien-case-airpods-max-worn.glb'], size: 1.3 },   // big headphones: shown bigger
     { title: 'Ear Cuff', type: '3D · Ear Cuff', year: '2025',
       render: 'images/object/renders/ear-cuff.jpg',   // Archive: the 3D model as it shows on the 3D page
       desc: 'An ear cuff sculpted in ZBrush — the same organic bone language, wrapped around the curve of the ear.',

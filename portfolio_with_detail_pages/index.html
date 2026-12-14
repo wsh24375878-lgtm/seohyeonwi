@@ -329,6 +329,7 @@ if (!KINDS.some(k => kindSlug(k) === KIND)) KIND = '';
 const PROJECTS = ALL_WORKS.map((w, orig) => ({ w, orig })).filter(({ w }) => (!KIND || kindSlug(w.kind) === KIND) && (IS_PRODUCT || w.in3D !== false)).map(({ w, orig }) => ({
   orig,
   size: w.size || 1,                     // Product: display size of the centre photo (1 = normal)
+  sizes: w.sizes || null,                // 3D: a size per model of the work (works-data sizes: [vase, phone, …])
   lid: w.lid || null,                    // 3D: a case whose lid opens (works-data lid: its hinge in model units) — gets an "Open it" button
   caseDir: w.caseDir || null,            // 3D: the way the device leaves its case on "Case only" (model axes)
   kitStay: w.kitStay || null,            // 3D: kit pieces (by number) that stay where they are when the rest comes apart
@@ -1933,7 +1934,7 @@ if (IS_PRODUCT) (() => {
     const s = ITEMS.length;
     ITEMS.push({
       title: p.title, info: p.info, project: pi, idx: ii + 1, total: perProject[pi], src: '', model: p.models[ii] || '',
-      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: p.size, flame: ii === 0 ? p.flame : null, pour: ii === 0 ? p.pour : null, turn: ii === 0 ? p.turn : 0, view: ii === 0 ? p.view : null, lid: ii === 0 ? p.lid : null, kitJoin: ii === 0 ? p.kitJoin : null, kitStay: ii === 0 ? p.kitStay : null, caseDir: ii === 0 ? p.caseDir : null, bones: ii === 0 ? p.bones : null,
+      cutout: p.cutouts.length ? p.cutouts[ii % p.cutouts.length] : '', size: (p.sizes && p.sizes[ii]) || p.size, flame: ii === 0 ? p.flame : null, pour: ii === 0 ? p.pour : null, turn: ii === 0 ? p.turn : 0, view: ii === 0 ? p.view : null, lid: ii === 0 ? p.lid : null, kitJoin: ii === 0 ? p.kitJoin : null, kitStay: ii === 0 ? p.kitStay : null, caseDir: ii === 0 ? p.caseDir : null, bones: ii === 0 ? p.bones : null,
       letter: String.fromCharCode(65 + pi), num: String(s + 1).padStart(2, '0'), k: s,
     });
   } });
