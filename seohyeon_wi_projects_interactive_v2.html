@@ -44,11 +44,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .up,.down{position:absolute;left:0;right:0;display:flex;flex-direction:column;gap:var(--gap)}
 .up{bottom:calc(100% - var(--axis) + 4px);flex-direction:column-reverse}
 .down{top:calc(var(--axis) + 4px)}
-.tile{display:block;width:100%;background:#fff;overflow:hidden;
+.tile{display:block;width:100%;aspect-ratio:4/5;background:#fff;overflow:hidden;
   transform:scaleY(0);transition:transform .7s cubic-bezier(.16,1,.3,1),opacity .3s ease,filter .3s ease}
 .up .tile{transform-origin:50% 100%}
 .down .tile{transform-origin:50% 0}
 .in .tile{transform:none}
+/* every tile the same 4:5 frame: a photo fills it; a cut-out object (white around it) sits whole in the middle of a pale grey frame */
+.tile.cut{background:#f2f2f2}
+.tile.cut img{object-fit:contain;padding:12%;mix-blend-mode:multiply}
 .tile img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none;pointer-events:none;
   filter:grayscale(1);transition:filter .35s ease}
 /* quiet by default: every picture in grey; the one under the mouse (or the chosen category) comes back in colour */
@@ -123,6 +126,26 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
      the axis sits a little below the middle; each year's works fill columns of tiles, each column
      stacking upward from the axis and downward from it until there is no more room, then the next column */
   const axisRatio = () => innerWidth <= 700 ? .5 : .54;
+  /* a cut-out object: its picture's four corners are (near) white — then it is shown whole on the grey frame */
+  const cutCache = new Map();
+  function markCutout(tile, img) {
+    if (!img || !img.url) return;
+    const apply = v => tile.classList.toggle('cut', v);
+    if (cutCache.has(img.url)) return apply(cutCache.get(img.url));
+    const im = new Image();
+    im.onload = () => {
+      let v = false;
+      try {
+        const c = document.createElement('canvas'), n = 24; c.width = c.height = n;
+        const g = c.getContext('2d'); g.drawImage(im, 0, 0, n, n);
+        const d = g.getImageData(0, 0, n, n).data, px = (x, y) => { const k = (y * n + x) * 4; return (d[k] + d[k + 1] + d[k + 2]) / 3; };
+        const corners = [[1, 1], [n - 2, 1], [1, n - 2], [n - 2, n - 2]].map(([x, y]) => px(x, y));
+        v = corners.every(b => b > 236);
+      } catch (e) {}
+      cutCache.set(img.url, v); apply(v);
+    };
+    im.src = img.url;
+  }
   function build() {
     track.querySelectorAll('.phase').forEach(n => n.remove());
     const H = innerHeight, axis = Math.round(H * axisRatio());
@@ -135,37 +158,35 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     const years = new Map();
     works.forEach(w => { const y = parseInt(w.year, 10) || 0; if (!years.has(y)) years.set(y, []); years.get(y).push(w); });
     const keys = [...years.keys()].sort((a, b) => (a || 9999) - (b || 9999));
+    // one grid for every year: the same 4:5 frame, as many rows above the line as below, filled column by column,
+    // top to bottom — and within a year the works go Fashion → 3D → Product → Graphic, so like sits with like
+    const tileH = Math.round(tileW * 1.25);
+    const rows = Math.max(1, Math.min(Math.floor((roomUp + gap) / (tileH + gap)), Math.floor((roomDown + gap) / (tileH + gap))));
+    const catRank = c => { const i = ORDER.indexOf(c); return i < 0 ? 99 : i; };
     let delay = 0;
     keys.forEach(y => {
-      const list = years.get(y);
+      const list = years.get(y).map((w, i) => [w, i]).sort((a, b) => catRank(a[0].category) - catRank(b[0].category) || a[1] - b[1]).map(x => x[0]);
       const phase = document.createElement('section');
       phase.className = 'phase';
-      // columns: alternate up / down so both sides grow evenly
-      let col = null, upH = 0, downH = 0, side = 0;
-      const newCol = (i) => {
-        col = document.createElement('div'); col.className = 'col';
-        const w = tileW;                                                  // every column the same width — the stacks line up
-        col.style.setProperty('--w', w + 'px'); col._w = w;
-        col.innerHTML = '<div class="up"></div><div class="down"></div>';
-        phase.appendChild(col); upH = 0; downH = 0; side = 0;
-      };
+      let col = null;
       list.forEach((w, i) => {
+        const slot = i % (rows * 2);                       // 0 … rows-1 above the line (top first), then below it
+        if (!slot) {
+          col = document.createElement('div'); col.className = 'col';
+          col.style.setProperty('--w', tileW + 'px');
+          col.innerHTML = '<div class="up"></div><div class="down"></div>';
+          phase.appendChild(col);
+        }
         const img = w.images[0];
-        if (!col) newCol(i);
-        let h = Math.round(col._w / Math.max(.45, Math.min(2.2, img ? img.ar : .8)));
-        const fitsUp = upH + h + gap <= roomUp, fitsDown = downH + h + gap <= roomDown;
-        let where = side % 2 === 0 ? 'up' : 'down';
-        if (where === 'up' && !fitsUp) where = fitsDown ? 'down' : null;
-        else if (where === 'down' && !fitsDown) where = fitsUp ? 'up' : null;
-        if (!where) { newCol(i + 1); h = Math.round(col._w / Math.max(.45, Math.min(2.2, img ? img.ar : .8))); where = 'up'; }
         const a = document.createElement('a');
-        a.className = 'tile'; a.href = w.url; a.style.height = h + 'px';
+        a.className = 'tile'; a.href = w.url;
         a.dataset.cat = w.category; a._w = w;
         a.style.transitionDelay = (delay += 18) + 'ms';
         a.innerHTML = `<img src="${img ? img.url : ''}" alt="${w.title}" loading="lazy" draggable="false">`;
-        col.querySelector('.' + where).appendChild(a);
-        if (where === 'up') upH += h + gap; else downH += h + gap;
-        side++;
+        markCutout(a, img);
+        // .up stacks from the line upward, so the top row goes in last
+        if (slot < rows) { const up = col.querySelector('.up'); up.insertBefore(a, up.firstChild); }
+        else col.querySelector('.down').appendChild(a);
       });
       const cats = [...new Set(list.map(w => w.categoryName))].join(' · ');
       const lab = document.createElement('p');
