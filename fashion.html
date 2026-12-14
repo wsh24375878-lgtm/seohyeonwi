@@ -147,7 +147,7 @@
 const PROJECT_CARDS = (() => {
   const seen = new Map();
   window.FASHION_WORKS.forEach(w => { const g = w.group || w.title; if (!seen.has(g)) seen.set(g, w); });
-  return [...seen.values()].map(w => { const p = fashionProjectOf(w); return { project: w.project, group: w.group, src: w.thumb || w.src, title: p.title, meta: [p.kind, p.year].filter(Boolean).join(', ') }; });
+  return [...seen.values()].map(w => { const p = fashionProjectOf(w); return { project: w.project, group: w.group, src: w.thumb || w.src, pos: w.thumbPos || '', title: p.title, meta: [p.kind, p.year].filter(Boolean).join(', ') }; });
 })();
 const WORKS = [];
 for (let i = 0; PROJECT_CARDS.length && (WORKS.length < 6 || WORKS.length % PROJECT_CARDS.length); i++) WORKS.push(PROJECT_CARDS[i % PROJECT_CARDS.length]);
@@ -508,6 +508,7 @@ const detailUrl = FashionData.detailUrl;
       el.className = 'ring-item';
       const img = document.createElement('img');
       img.src = data.src;
+      if (WORKS[i].pos) img.style.objectPosition = WORKS[i].pos;   // where the square card crops a wide cover (fashion-data thumbPos)
       img.alt = '';
       el.appendChild(img);
       ringInner.appendChild(el);

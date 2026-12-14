@@ -38,6 +38,7 @@ window.FASHION_WORKS = [
     desc: 'Sample work order for the wrapped denim skirt with belt details.' },
   // 기성복 디자인 — Ready-to-wear
   { project: '11', group: 'Ready-to-wear', title: 'Ready-to-wear — Line-up', src: 'images/fashion/ready-to-wear/11.jpg', info: 'Ready-to-wear',
+    thumbPos: '56% 50%',   // the square card on the ring: figures 5–8, cut in the gaps between figures (not through one)
     desc: 'A ready-to-wear line-up of layered, utility-driven pieces.' },
   { project: '12', group: 'Ready-to-wear', title: 'Ready-to-wear — Tech Pack 01', src: 'images/fashion/ready-to-wear/12.jpg', info: 'Tech Pack',
     desc: 'Cargo skirt.' },
@@ -57,6 +58,7 @@ window.FASHION_WORKS = [
   // Renault Korea uniform proposal — cover, concept, then types A / B / C in three colourways, trousers, pocket details
   { project: '19', group: 'Renault Uniform', title: 'Renault Uniform — Cover', src: 'images/fashion/renault/01.jpg', info: 'Design Proposal',
     thumb: 'images/fashion/renault/01-thumb.jpg',   // the project card: the same cover without the Korean line
+    thumbPos: '20% 50%',   // the square card on the ring: the logo and the whole "RENAULT DESIGN PROPOSAL" line, then the car
     desc: 'Renault Design Proposal — the cover of a uniform proposal for Renault Korea, a car sliced by strips of blue light.' },
   { project: '20', group: 'Renault Uniform', title: 'Renault Uniform — Concept', src: 'images/fashion/renault/02.jpg', info: 'Concept',
     desc: 'Design concept, three colourways, three design types, design points and direction on one board.' },
