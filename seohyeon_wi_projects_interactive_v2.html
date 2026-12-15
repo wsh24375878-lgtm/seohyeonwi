@@ -49,9 +49,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .up .tile{transform-origin:50% 100%}
 .down .tile{transform-origin:50% 0}
 .in .tile{transform:none}
-/* every tile the same 4:5 frame: a photo fills it; a cut-out object (white around it) sits whole in the middle of a pale grey frame */
+/* every tile the same 4:5 frame: a photo fills it; a cut-out object (white around it) sits whole and small in the middle of a pale grey frame */
 .tile.cut{background:#f2f2f2}
-.tile.cut img{object-fit:contain;padding:7%;mix-blend-mode:multiply}
+.tile.cut img{object-fit:contain;padding:22%;mix-blend-mode:multiply}
 .tile img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none;pointer-events:none;
   filter:grayscale(1);transition:filter .35s ease}
 /* quiet by default: every picture in grey; the one under the mouse (or the chosen category) comes back in colour */
