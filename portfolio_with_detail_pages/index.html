@@ -143,11 +143,15 @@ window.__resumeWork = (function () {
   .fx-btn.case-btn { top: calc(50% + 92px); }
   .fx-btn.flame-btn { top: calc(50% + 138px); }
   .fx-btn[hidden] { display: none; }
-  @media (max-width: 700px) { .fx-btn { top: auto; right: 14px; bottom: calc(18px + 56px + 40px + env(safe-area-inset-bottom)); }
-    .fx-btn { font-size: 12px; gap: 6px; }
-    .fx-btn::after { width: 24px; height: 24px; }
-    .fx-btn.case-btn { top: auto; bottom: calc(18px + 56px + 82px + env(safe-area-inset-bottom)); }
-    .fx-btn.flame-btn { top: auto; bottom: calc(18px + 56px + 124px + env(safe-area-inset-bottom)); } }
+  .m-dock, .fx-row { display: contents; }   /* on a computer the buttons stay fixed at the right edge */
+  /* phones: the buttons in one centred row, just above the work's name */
+  @media (max-width: 700px) {
+    .m-dock { display: flex; flex-direction: column; align-items: center; gap: 12px; position: fixed; left: 14px; right: 14px;
+      bottom: calc(18px + 56px + 22px + env(safe-area-inset-bottom)); z-index: 7; pointer-events: none; }
+    .fx-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; pointer-events: auto; }
+    .fx-btn, .fx-btn.case-btn, .fx-btn.flame-btn { position: static; font-size: 12px; gap: 6px; }
+    .fx-btn.fx-hint { transform-origin: 50% 50%; }
+    .fx-btn::after { width: 22px; height: 22px; } }
   /* 3D: finish picker under the menu (same place as the Product kind row) — plain flat squares in the finish's colour, no words.
      The chosen one is "lit": full strength with a soft glow; the others are dimmed. No size change. */
   .mat-row { position: fixed; z-index: 99; top: 49px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; }
@@ -244,7 +248,7 @@ window.__resumeWork = (function () {
     /* a thin black mark in the middle, like the playhead on a computer */
     .m-mark { display: block; position: fixed; left: 50%; bottom: calc(18px + 56px + 6px + env(safe-area-inset-bottom)); z-index: 6;
       width: 1px; height: 8px; margin-left: -.5px; background: #050505; pointer-events: none; }
-    .m-head { display: block; position: fixed; left: 14px; right: 14px; bottom: calc(18px + 56px + 22px + env(safe-area-inset-bottom)); z-index: 5;
+    .m-head { display: block; align-self: stretch;   /* sits in .m-dock, under the motion buttons */
       text-align: center; font-size: 12px; line-height: 1.35; pointer-events: none; }
     .m-head .muted { display: block; }
     .m-head a { pointer-events: auto; }
@@ -300,7 +304,7 @@ window.__resumeWork = (function () {
 <div class="carousel-label">Click to play</div>
 
 <!-- phones: current work + the sideways strip -->
-<div class="m-head" id="mHead" aria-live="polite"><span id="mName">3D</span><span class="muted" id="mInfo">Swipe to see each object</span></div>
+<div class="m-dock"><div class="fx-row" id="fxRow"></div><div class="m-head" id="mHead" aria-live="polite"><span id="mName">3D</span><span class="muted" id="mInfo">Swipe to see each object</span></div></div>
 <div class="m-mark" aria-hidden="true"></div>
 <div class="m-strip" id="mStrip" aria-label="Object work"></div>
 <div class="cursor" aria-hidden="true"></div>
@@ -594,11 +598,14 @@ function playEffect() {
   }
   setTimeout(() => { if (spinT < 0) { spinT = 0; spinDir = 1; } }, 260);
 }
+// the motion buttons live in one row: on a computer each sits on its own at the right edge, on a phone the row sits
+// centred just above the work's name, over the strip
+const fxRow = document.getElementById('fxRow');
 {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'fx-btn'; b.dataset.ico = 'spin'; b.textContent = 'Drop & spin';
   b.addEventListener('click', e => { e.stopPropagation(); playEffect(); });
-  document.body.appendChild(b);
+  fxRow.appendChild(b);
 }
 /* "Case only" button: only for a case shown with its device — the device slides out and vanishes so the designed case
    can be seen on its own; pressed again, the device slides back in */
@@ -616,7 +623,7 @@ caseBtn.addEventListener('click', e => {
   co.target = co.target ? 0 : 1;
   caseBtn.textContent = co.attach ? (co.target ? ON_ORNAMENT : DOME_ONLY) : (co.target ? WITH_DEVICE : CASE_ONLY);
 });
-document.body.appendChild(caseBtn);
+fxRow.appendChild(caseBtn);
 const CASE_DUR = .9;
 /* "Take apart" button: only for a kit — the pieces fly apart, and back together */
 const KIT_APART = 'Take apart', KIT_TOGETHER = 'Assemble';
@@ -628,7 +635,7 @@ kitBtn.addEventListener('click', e => {
   k.target = k.target ? 0 : 1;
   kitBtn.textContent = k.target ? KIT_TOGETHER : KIT_APART;
 });
-document.body.appendChild(kitBtn);
+fxRow.appendChild(kitBtn);
 /* "Light it" button: only for a lighter (works-data flame: the nozzle in model units) — a flickering flame
    rises from the lighter and a warm light plays over the chrome case; pressed again, it goes out */
 const LIGHT_IT = 'Light it', PUT_OUT = 'Put it out';
@@ -640,7 +647,7 @@ flameBtn.addEventListener('click', e => {
   f.target = f.target ? 0 : 1;
   flameBtn.textContent = f.target ? PUT_OUT : LIGHT_IT;
 });
-document.body.appendChild(flameBtn);
+fxRow.appendChild(flameBtn);
 /* "Open it" button: only for a case whose lid opens (works-data lid) — the lid swings up on its hinge with the case's
    own lid, showing the earbuds inside; pressed again, it closes */
 const OPEN_IT = 'Open it', CLOSE_IT = 'Close it';
@@ -652,7 +659,7 @@ lidBtn.addEventListener('click', e => {
   L.target = L.target ? 0 : 1;
   lidBtn.textContent = L.target ? CLOSE_IT : OPEN_IT;
 });
-document.body.appendChild(lidBtn);
+fxRow.appendChild(lidBtn);
 /* "Move it" button: only for a piece built of linked parts (works-data bones, the Ear Cuff) — its chains swing on their
    joints, each link following the one above it; with its ear on, the ear first slides away so the links move freely.
    Pressed again, they settle back to rest */
@@ -667,7 +674,7 @@ boneBtn.addEventListener('click', e => {
   const co = subject.userData.caseOff;
   if (B.target && co && !co.attach && !co.target) { co.target = 1; caseBtn.textContent = WITH_DEVICE; }
 });
-document.body.appendChild(boneBtn);
+fxRow.appendChild(boneBtn);
 // the ear coming back in: the links first settle, so they don't swing through it
 caseBtn.addEventListener('click', () => {
   const B = subject.userData.bones, co = subject.userData.caseOff;
@@ -683,7 +690,7 @@ pourBtn.addEventListener('click', e => {
   const P = subject.userData.pour; if (!P || P.t >= 0) return;   // one pour at a time
   P.t = 0;
 });
-document.body.appendChild(pourBtn);
+fxRow.appendChild(pourBtn);
 document.querySelectorAll('.fx-btn').forEach(fxLabel);
 // the ring after a label fills in while its motion is on: the button then reads as the way back (Put it out, Close it, Hold still…)
 {
