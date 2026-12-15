@@ -294,10 +294,51 @@ setInterval(tickClock,1000);
   el.addEventListener('mouseleave', () => hover = false);
   setTimeout(() => el.classList.add('on'), 600);
   window.gbRepel = { x: -9999, y: -9999 };
+  /* phones (a finger or pen): grab the notebook and move it about; let go with a flick and it flies off that way,
+     bouncing off the edges, and slows back down to its drift. A plain tap still opens the guestbook. */
+  const DRIFT = Math.hypot(vx, vy), THROW_MAX = 40;
+  let grab = null, dragged = false;
+  el.style.touchAction = 'none';
+  el.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    grab = { id: e.pointerId, dx: e.clientX - x, dy: e.clientY - y, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, lt: performance.now(), vx: 0, vy: 0 };
+    dragged = false;
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener('pointermove', e => {
+    if (!grab || e.pointerId !== grab.id) return;
+    if (!dragged && Math.hypot(e.clientX - grab.sx, e.clientY - grab.sy) > 8) dragged = true;
+    if (!dragged) return;
+    const now = performance.now(), k = 16.67 / Math.max(1, now - grab.lt);
+    grab.vx = (e.clientX - grab.lx) * k; grab.vy = (e.clientY - grab.ly) * k;   // px per frame, for the flick
+    grab.lx = e.clientX; grab.ly = e.clientY; grab.lt = now;
+    x = e.clientX - grab.dx; y = e.clientY - grab.dy; ph = 0;
+  });
+  const letGo = e => {
+    if (!grab || e.pointerId !== grab.id) return;
+    if (dragged) {
+      const fresh = performance.now() - grab.lt < 90;   // a finger that stopped before lifting just puts it down
+      let tx = fresh ? grab.vx : 0, ty = fresh ? grab.vy : 0;
+      const s = Math.hypot(tx, ty);
+      if (s > THROW_MAX) { tx *= THROW_MAX / s; ty *= THROW_MAX / s; }
+      if (s < DRIFT) { const a = s > .01 ? Math.atan2(ty, tx) : Math.random() * Math.PI * 2; tx = Math.cos(a) * DRIFT; ty = Math.sin(a) * DRIFT; }
+      vx = tx; vy = ty;
+    }
+    grab = null; hover = false;   // a touch can leave a stray mouseenter behind; it must not freeze the drift
+  };
+  el.addEventListener('pointerup', letGo);
+  el.addEventListener('pointercancel', letGo);
+  el.addEventListener('click', e => { if (dragged) { e.preventDefault(); dragged = false; } });   // a drag doesn't open it
+  el.addEventListener('contextmenu', e => { if (e.pointerType !== 'mouse') e.preventDefault(); });
   (function fly(now) {
     const dt = Math.min((now - last) / 16.67, 3); last = now;
     const w = el.offsetWidth, h = el.offsetHeight, pad = 14, top = 40, bottom = 56;
-    if (!still && !hover) {
+    // thrown: it slows back down to its usual drift
+    const sp = Math.hypot(vx, vy);
+    if (!grab && sp > DRIFT) { const k = Math.max(DRIFT / sp, Math.pow(.965, dt)); vx *= k; vy *= k; }
+    if (grab) {   // held: stays inside the screen under the finger
+      x = Math.max(pad, Math.min(innerWidth - w - pad, x)); y = Math.max(top, Math.min(innerHeight - h - bottom, y));
+    } else if (!still && !hover) {
       x += vx * dt; y += vy * dt; ph += .025 * dt;
       if (x < pad) { x = pad; vx = Math.abs(vx); } else if (x > innerWidth - w - pad) { x = innerWidth - w - pad; vx = -Math.abs(vx); }
       if (y < top) { y = top; vy = Math.abs(vy); } else if (y > innerHeight - h - bottom) { y = innerHeight - h - bottom; vy = -Math.abs(vy); }
