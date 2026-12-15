@@ -153,7 +153,7 @@ for (let i = 0; POSTERS.length && i < POSTERS.length * SETS; i++) {
 /* ---------- gallery motion ---------- */
 const zone = document.getElementById('speedZone');
 const zoneLeft = document.getElementById('speedZoneLeft');
-const baseSpeed = .18, hoverSpeed = baseSpeed * 25;
+const baseSpeed = .21, hoverSpeed = .18 * 25;   // the strip drifts a touch faster; the edge speed-up stays as it was
 let position = -90, currentSpeed = baseSpeed, targetSpeed = baseSpeed, last = performance.now();
 
 // the closer the mouse gets to the very edge, the faster the cards run (a touch faster than before at the edge)
