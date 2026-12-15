@@ -1333,6 +1333,19 @@ function loadModel(url) {
   if (!modelCache.has(url)) modelCache.set(url, readModel(url));
   return modelCache.get(url).then(s => s.clone(true));
 }
+/* a download that fails or stalls (a slow or patchy connection, a busy phone) is tried again a few times, and a
+   failure is never kept: the next time the work comes up it is fetched afresh. A work with a model never shows a
+   stand-in shape in its place (that is what made works sometimes turn up as plain basic forms). */
+async function loadModelSure(url) {
+  for (let i = 0; ; i++) {
+    try { return await loadModel(url); }
+    catch (e) {
+      modelCache.delete(url);
+      if (i >= 3) throw e;
+      await new Promise(r => setTimeout(r, 700 * (i + 1)));
+    }
+  }
+}
 async function readModel(url) {
   if (!gltfLoader) { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); gltfLoader = new GLTFLoader(); }
   const gltf = await gltfLoader.loadAsync(url);
@@ -1358,8 +1371,8 @@ function slotObject(it, k) {
   if (!slotCache.has(k)) slotCache.set(k, (async () => {
     let obj = null;
     if (it.model) {
-      try { obj = await loadModel(it.model); }
-      catch (e) { console.warn(`could not load ${it.model} — using a temporary object`, e); }
+      try { obj = await loadModelSure(it.model); }
+      catch (e) { slotCache.delete(k); throw e; }   // no stand-in: the thumbnail is tried again later
     }
     if (obj && it.turn) obj.rotation.y = it.turn * Math.PI / 180;   // the thumbnail shows the same side
     return framed(obj || TEMP_OBJECTS[k % TEMP_OBJECTS.length](), k, it.size);
@@ -1658,8 +1671,8 @@ function subjectFor(it, k) {
   if (!subjectCache.has(k)) subjectCache.set(k, (async () => {
     let obj = null;
     if (it.model) {
-      try { obj = await loadModel(it.model); }
-      catch (e) { console.warn(`could not load ${it.model} — using a temporary object`, e); }
+      try { obj = await loadModelSure(it.model); }
+      catch (e) { subjectCache.delete(k); throw e; }   // no stand-in: the work is fetched again when it comes up
     }
     if (obj && it.turn) obj.rotation.y = it.turn * Math.PI / 180;   // a work that looks best from another side starts turned to it
     const sub = toSubject(obj || TEMP_OBJECTS[k % TEMP_OBJECTS.length](), it.size);
@@ -1793,9 +1806,14 @@ addEventListener('objectwork', async e => {
   prefetchTimer = setTimeout(() => {
     const items = window.__stripItems, n = items ? items.length : 0;
     if (!n) return;
-    [1, -1].forEach(o => { const j = ((d.k + o) % n + n) % n; subjectFor(items[j], j); });
+    [1, -1].forEach(o => { const j = ((d.k + o) % n + n) % n; subjectFor(items[j], j).catch(() => {}); });
   }, (SLIDE_DUR + .15) * 1000);
-  const obj = await subjectFor(d.it, d.k);
+  let obj;
+  try { obj = await subjectFor(d.it, d.k); }
+  catch (err) {   // still not read: keep what is on screen and try again shortly, as long as this work is still chosen
+    setTimeout(() => { if (my === subjectToken) dispatchEvent(new CustomEvent('objectwork', { detail: d })); }, 2000);
+    return;
+  }
   if (my !== subjectToken) return;
   if (!dir || reduceMotion3D || subject === mesh) { slide = null; setSubject(obj); return; }
   if (slide && !slide.swapped) { slide.obj = obj; slide.dir = dir; }   // still leaving: just change where it goes
@@ -1833,7 +1851,8 @@ let firstWork = Promise.resolve();   // the work on show is fetched first; the s
     let k0 = 0;
     try { const v = window.__resumeWork && sessionStorage.getItem(`objWork:${PAGE_CAT}:${KIND}`); k0 = Math.max(0, items.findIndex(it => (it.model || it.title) === v)); } catch (e) {}
     lastWorkK = k0; curWork = items[k0].project;
-    firstWork = subjectFor(items[k0], k0).then(o => { if (subject === mesh) setSubject(o); }).catch(() => {});
+    firstWork = subjectFor(items[k0], k0).then(o => { if (subject === mesh) setSubject(o); })
+      .catch(() => { if (subject === mesh) dispatchEvent(new CustomEvent('objectwork', { detail: { it: items[k0], k: k0 } })); });   // not read yet: keep trying
   }
 }
 if (window.__objectIntroDone) setTimeout(prebuildAll, 1200);
