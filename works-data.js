@@ -54,7 +54,7 @@ window.OTHER_WORKS = {
     { title: 'Bone Case — AirPods', type: '3D · AirPods Case', year: '2025',
       render: 'images/object/renders/bone-case-airpods-pro-belts.jpg',   // Archive: the 3D model as it shows on the 3D page
       desc: 'The alien’s figure is close to human but subtly foreign — the uncanny valley. A human spine is taken apart and recombined so that the familiar and the unsettling sit together in one AirPods case. Sketch and model. AirPods Pro model in 3D: “Air Pods Pro” by bashoot (Sketchfab), CC BY 4.0.',
-      images: ['images/object/bone-case-airpods/01.jpg', 'images/object/bone-case-airpods/02.jpg', 'images/object/bone-case-phone/03.jpg'],
+      images: ['images/object/bone-case-airpods/01.jpg', 'images/object/bone-case-airpods/02.jpg', 'images/object/bone-case-airpods/03-airpods.jpg'],   // 03: the AirPods case alone, cut from the spread it shared with the vase
       // AirPods Pro inside: "Air Pods Pro" by bashoot (sketchfab.com/3d-models/air-pods-pro-40b434f607e24f52925dc27877751f1a, CC BY 4.0) — lid closed onto the case, earbuds seated
       // 3D: "에어팟 프로 상.obj" + "에어팟 프로 하.obj" (ZBrush, lid and body of the AirPods Pro case, shared coordinates), 180k triangles, closed onto one AirPods Pro charging case (60.6 × 45.2 × 21.7 mm, lid and body as one), standing upright
       models: ['models/object/bone-case-airpods-pro-belts.glb'], lid: { hinge: [0, 28.15, -22.4], deg: 100 } },

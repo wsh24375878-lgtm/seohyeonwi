@@ -58,10 +58,6 @@ a{color:inherit;text-decoration:none}
 .speed-zone.active .speed-hint{opacity:1;transform:translateX(0)}
 
 @media (max-width:900px){.speed-zone{width:90px}}
-/* press and hold the background: "Faster »" at the top of the strip while it runs fast */
-.hold-tag{position:fixed;z-index:40;left:50%;top:calc(50% - var(--card-tall) / 2 - 44px);transform:translate(-50%,4px);font-size:13px;line-height:1;
-  color:#fff;background:rgba(5,5,5,.78);padding:6px 10px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
-.hold-tag.on{opacity:1;transform:translate(-50%,0)}
 .gallery{-webkit-touch-callout:none}
 @media (max-width:700px){
 .text{left:14px;top:64px;width:88vw;font-size:clamp(20px,5vw,34px)}
@@ -234,18 +230,15 @@ gallery.addEventListener('click', e => { if (justDragged) { e.preventDefault(); 
 
 /* press and hold the white background (like holding a YouTube video for 2×): the strip runs fast while held,
    and eases back to its slow drift when let go. Mouse: hold the button down anywhere off the cards; phone: hold a
-   finger still for a moment (moving it drags the strip, as before). A small "Faster »" tag shows while it runs. */
+   finger still for a moment (moving it drags the strip, as before). */
 const HOLD_SPEED = 3.2;            // px per frame while held (the slow drift is .21)
-const holdTag = document.createElement('div');
-holdTag.className = 'hold-tag'; holdTag.textContent = 'Faster »'; holdTag.setAttribute('aria-hidden', 'true');
-document.body.appendChild(holdTag);
 let holding = false, holdTimer = 0, holdId = null;
 const offCard = t => !(t.closest && t.closest('.card, a, button, .speed-zone, .site-top'));
-const startHold = () => { holding = true; holdTag.classList.add('on'); };
+const startHold = () => { holding = true; };
 const stopHold = () => {
   clearTimeout(holdTimer); holdId = null;
   if (!holding) return;
-  holding = false; holdTag.classList.remove('on');
+  holding = false;
 };
 addEventListener('pointerdown', e => {
   if (!offCard(e.target) || (e.pointerType === 'mouse' && e.button !== 0)) return;
