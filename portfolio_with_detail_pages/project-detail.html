@@ -3,61 +3,78 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
 <title>3D — SEOHYEON WI™</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#fff;color:#050505;font-family:Arial,Helvetica,sans-serif;font-weight:400}
-body{overflow-x:hidden}
+/* 3D / Product detail: like the Fashion detail page — the work's text at the top, its pictures side by side below,
+   dragged (or wheeled, arrow keys, arrows, dots) left and right. Filled by ../work-detail.js (the .swipe branch). */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#fff;color:#050505;font-family:Arial,Helvetica,sans-serif;font-weight:400;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none}
 a{color:inherit;text-decoration:none}
-p,h1{margin:0}
+::selection{background:none;color:#e6e6e6}
 
-.top-fade{position:fixed;top:0;left:0;right:0;height:46px;background:#fff;z-index:99}
-.page{padding:54px 24px 24px}
+.title{position:absolute;z-index:3;left:24px;right:24px;top:54px;pointer-events:none}
+.title a,.title button{pointer-events:auto}
+.title .desc{max-width:min(1080px,calc(100vw - 220px));margin-top:14px;white-space:pre-line}
+.title .meta{margin-top:6px}
+.crumb{color:#8c8c8c;transition:color .2s ease}
+.crumb:hover{color:#050505}
+.crumb-sep{color:#bdbdbd}
+.desc-more{display:none}
+/* the Korean wall label (work-detail.js) runs wide here, so it takes a few lines instead of a tall column */
+.title .wall-label{max-width:min(1080px,calc(100vw - 220px));margin-top:14px;white-space:normal}
+.title .wall-label .wl-rule{margin:12px 0 10px}
+.title .wall-label .wl-p{margin-top:6px}
 
-.head{display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:end}
-.head .desc{max-width:420px;margin-top:14px}
-.head .meta{text-align:right}
+.stage{position:fixed;inset:0;z-index:1;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage.is-grabbing{cursor:grabbing}
+.track{position:absolute;left:50%;top:50%;width:0;will-change:transform}
+.slide{position:absolute;top:0;opacity:0;will-change:transform,opacity}
+.slide img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.slide.is-side{cursor:pointer}
+.stage.is-empty{display:none}
 
-.hero{position:relative;margin-top:56px;height:min(76vh,760px);min-height:360px;background:#ebebeb;overflow:hidden}
-.gallery{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
-.shot{position:relative;aspect-ratio:4/5;background:#f0f0f0;overflow:hidden}
-.shot:nth-child(2),.shot:nth-child(3){background:#e6e6e6}
-.hero img,.shot img{display:block;width:100%;height:100%;object-fit:cover}
-.label{position:absolute;left:16px;bottom:14px}
+.bottom-info{position:absolute;z-index:5;left:24px;right:24px;bottom:24px;display:flex;justify-content:space-between;align-items:baseline;
+  font-size:15px;line-height:1;white-space:nowrap;pointer-events:none}
+.bottom-info a,.bottom-info .dots{pointer-events:auto}
+.bottom-info .muted{color:#8c8c8c;transition:color .2s ease}
+.bottom-info a:hover{color:#050505}
+.dots{position:absolute;left:50%;transform:translate(-50%,-2px);display:inline-flex;gap:6px;align-items:center}
+.dots button{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:#d2d2d2;cursor:pointer;transition:background .2s ease,width .25s ease}
+.dots button.on{background:#050505;width:20px;border-radius:4px}
 
-.pager{display:flex;justify-content:space-between;margin-top:96px;padding-top:14px;border-top:1px solid #050505}
-/* real images: show the whole page spread, no cropping */
-.hero.has-image{height:auto;min-height:0;background:none}
-.hero.has-image img{width:auto;height:auto;max-width:100%;max-height:82vh;margin:0 auto;object-fit:contain}
-.gallery:has(.has-image){grid-template-columns:1fr 1fr;align-items:start}
-.shot.has-image{aspect-ratio:auto;background:none}
-.shot.has-image img{height:auto}
-.gallery.is-empty{display:none}
-/* detail photos in even rows: each row one height, widths follow each photo's own shape (work-detail.js) */
-.gallery.rows{display:flex;flex-direction:column;gap:24px}
-.gallery.rows .shot-row{display:flex;gap:24px;align-items:flex-start}
-.gallery.rows .shot{flex:var(--ar) 1 0;min-width:0;aspect-ratio:var(--ar)}
-.gallery.rows .shot img{height:100%}
-.gallery.rows .shot-row.is-single .shot{flex:0 0 calc(50% - 12px)}
+.step-arrow{position:fixed;z-index:6;width:52px;height:52px;border-radius:50%;border:1px solid #dcdcdc;background:rgba(255,255,255,.92);color:#050505;
+  font:400 20px/1 Arial,Helvetica,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;transform:translateY(-50%);
+  transition:opacity .3s ease,background .2s ease,border-color .2s ease}
+.step-arrow:hover{background:#050505;color:#fff;border-color:#050505}
+.step-arrow.prev{left:24px}.step-arrow.next{right:24px}
+.step-arrow[hidden]{display:flex;opacity:0;pointer-events:none}
+
+.chrome{transition:opacity .6s cubic-bezier(.33,1,.68,1),transform .6s cubic-bezier(.33,1,.68,1)}
+.chrome.is-hidden{opacity:0;transform:translateY(-8px)}
+.step-arrow.chrome.is-hidden{transform:translateY(calc(-50% - 8px))}
+:focus-visible{outline:2px solid #777;outline-offset:2px}
 
 @media (max-width:700px){
-  .top-fade{height:62px}
-  .page{padding:64px 14px 18px}
-  .head{grid-template-columns:1fr}
-  .head .meta{text-align:left}
-  .hero{margin-top:32px;height:62vh;min-height:300px}
-  .gallery{grid-template-columns:1fr;gap:14px;margin-top:14px}
-  .gallery.rows,.gallery.rows .shot-row{gap:14px}
-  .gallery.rows .shot-row{flex-direction:column}
-  .gallery.rows .shot,.gallery.rows .shot-row.is-single .shot{flex:none;width:100%}
-  .pager{margin-top:56px}
+  .title{left:14px;right:14px;top:64px}
+  /* phones: 4 lines of text, "More +" opens the rest over the pictures */
+  .title .desc,.title .wall-label{max-width:none;margin-top:10px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+  .title.is-open .desc,.title.is-open .wall-label{display:block;-webkit-line-clamp:unset}
+  .title.is-open{background:rgba(255,255,255,.97);padding-bottom:10px;box-shadow:0 0 0 14px rgba(255,255,255,.97);max-height:calc(100vh - 150px);overflow:auto}
+  .desc-more{display:inline-block;margin-top:4px;font:inherit;font-size:12px;color:#050505;background:none;border:0;padding:4px 0;
+    text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+  .desc-more[hidden]{display:none}
+  .bottom-info{left:14px;right:14px;bottom:18px;font-size:12px}
+  .step-arrow{width:40px;height:40px;font-size:16px}
+  .step-arrow.prev{left:14px}.step-arrow.next{right:14px}
+  .dots{gap:5px}
 }
 </style>
 <link rel="stylesheet" href="../site-nav.css">
 <link rel="stylesheet" href="../site-cursor.css">
 </head>
-<body>
-<div class="top-fade" aria-hidden="true"></div>
+<body class="swipe">
 <header class="site-top">
   <a class="site-name" href="../index.html">SEOHYEON WI™</a>
   <nav class="site-cats" aria-label="Work categories">
@@ -73,29 +90,25 @@ p,h1{margin:0}
   </nav>
 </header>
 
-<main class="page">
-  <section class="head">
-    <div>
-      <h1 class="big-text" id="projectTitle">3D 01</h1>
-      <p class="desc ui-text">Replace this with the project description — the concept, your role, tools and process.</p>
-    </div>
-    <p class="meta ui-text muted" id="projectMeta">01 / 08 — 3D, 2026</p>
-  </section>
+<header class="title head chrome is-hidden" id="titleBox">
+  <h1 class="big-text"><a class="crumb" id="crumb" href="index.html">3D</a><span class="crumb-sep"> / </span><span id="projectTitle">3D 01</span></h1>
+  <p class="desc ui-text"></p>
+  <button type="button" class="desc-more" id="descMore" hidden>More +</button>
+  <p class="meta ui-text muted" id="projectMeta"></p>
+</header>
 
-  <section class="hero"><span class="label ui-text muted">Cover image</span></section>
-
-  <section class="gallery">
-    <div class="shot"><span class="label ui-text muted">Image 01</span></div>
-    <div class="shot"><span class="label ui-text muted">Image 02</span></div>
-    <div class="shot"><span class="label ui-text muted">Image 03</span></div>
-    <div class="shot"><span class="label ui-text muted">Image 04</span></div>
-  </section>
-
-  <nav class="pager ui-text">
-    <a class="muted" id="backLink" href="index.html">← Back to 3D</a>
-    <a class="muted" id="nextLink" href="project-detail.html?project=02">Next project →</a>
-  </nav>
+<main class="stage" id="stage" aria-label="Pictures of this work. Drag left or right to see them all.">
+  <div class="track" id="track"></div>
 </main>
+
+<nav class="bottom-info ui-text chrome is-hidden">
+  <a class="muted" id="backLink" href="index.html">← Back to 3D</a>
+  <span class="dots" id="dots" aria-label="Pictures in this work"></span>
+  <a class="muted" id="nextLink" href="project-detail.html?project=02">Next project →</a>
+</nav>
+
+<button type="button" class="step-arrow prev chrome is-hidden" id="prevBtn" aria-label="Previous picture" hidden>←</button>
+<button type="button" class="step-arrow next chrome is-hidden" id="nextBtn" aria-label="Next picture">→</button>
 <div class="cursor" aria-hidden="true"></div>
 
 <script src="../works-data.js"></script>

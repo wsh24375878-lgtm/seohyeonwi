@@ -91,6 +91,9 @@
 
   // images: the first one is the cover, the rest go below it
   const images = work ? work.images.filter(Boolean).map(src => prefix + src) : [];
+  // the 3D / Product page: the pictures side by side, swiped left and right like the Fashion detail page
+  // (a work with no photos shows the picture of its 3D model)
+  if (document.body.classList.contains('swipe')) return swipe(images.length ? images : work && work.render ? [prefix + work.render] : []);
   if (!images.length) return;
   const hero = document.querySelector('.hero');
   hero.innerHTML = `<img src="${images[0]}" alt="${title}">`;
@@ -112,4 +115,134 @@
   });
   gallery.classList.add('rows');
   gallery.classList.toggle('is-empty', images.length < 2);
+
+  function swipe(srcs) {
+    const stage = $('stage'), track = $('track'), titleBox = $('titleBox'), dotsBox = $('dots');
+    const prevBtn = $('prevBtn'), nextBtn = $('nextBtn'), descMore = $('descMore'), crumb = $('crumb');
+    const KO = window.SiteLang && window.SiteLang.lang === 'ko';
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // "3D / Title": the first word goes back to the list, like the back link
+    if (crumb && back) { crumb.href = back.href; crumb.textContent = label; }
+    const chrome = () => document.querySelectorAll('.chrome').forEach((el, i) => setTimeout(() => el.classList.remove('is-hidden'), i * 90));
+    // phones: long text is cut to 4 lines → "More +"
+    const descEl = document.querySelector('.head .desc');
+    const syncMore = () => { descMore.hidden = !descEl || descEl.scrollHeight <= descEl.clientHeight + 2; };
+    descMore.addEventListener('click', () => {
+      const open = titleBox.classList.toggle('is-open');
+      descMore.textContent = open ? (KO ? '접기 −' : 'Less −') : (KO ? '더보기 +' : 'More +');
+    });
+    if (KO) descMore.textContent = '더보기 +';
+    if (!srcs.length) { stage.classList.add('is-empty'); prevBtn.remove(); nextBtn.remove(); chrome(); syncMore(); return; }
+
+    let slides = [], index = 0, pos = 0, target = 0, reveal = 0, gap = 24, dragging = false;
+    function layout() {
+      const phone = innerWidth <= 700;
+      const was = titleBox.classList.contains('is-open'); titleBox.classList.remove('is-open');
+      const top = titleBox.getBoundingClientRect().bottom + (phone ? 22 : 34);   // below the text
+      if (was) titleBox.classList.add('is-open');
+      const bottom = innerHeight - (phone ? 52 : 70);                              // above the back / next line
+      const room = Math.max(phone ? 200 : 260, bottom - top);
+      const h = Math.min(room, innerHeight * (phone ? .62 : .74)), maxW = innerWidth * (phone ? .84 : .62);
+      gap = Math.max(14, Math.round(h * .06));
+      let x = 0;
+      slides.forEach((s, i) => {
+        let w = h * s.aspect, sh = h;
+        if (w > maxW) { w = maxW; sh = w / s.aspect; }
+        s.w = w;
+        if (i > 0) x += slides[i - 1].w / 2 + gap + w / 2;
+        s.x = x;
+        Object.assign(s.el.style, { width: `${w}px`, height: `${sh}px`, left: `${x - w / 2}px`, top: `${-sh / 2}px` });
+      });
+      track.style.top = `${Math.min(top + room / 2, bottom - h / 2)}px`;
+      const arrowsY = `${Math.min(top + room / 2, bottom - h / 2)}px`;
+      prevBtn.style.top = nextBtn.style.top = arrowsY;
+      target = -slides[index].x;
+      syncMore();
+    }
+    const minT = () => -slides[slides.length - 1].x, clampT = v => Math.min(0, Math.max(minT(), v));
+    const nearest = off => slides.reduce((b, s, i) => Math.abs(s.x + off) < Math.abs(slides[b].x + off) ? i : b, 0);
+    function sync() {
+      prevBtn.hidden = index <= 0; nextBtn.hidden = index >= slides.length - 1;
+      [...dotsBox.children].forEach((d, k) => d.classList.toggle('on', k === index));
+    }
+    function goTo(i) { index = Math.max(0, Math.min(slides.length - 1, i)); target = -slides[index].x; sync(); }
+    function frame() {
+      pos += (target - pos) * (dragging ? .35 : .1);
+      track.style.transform = `translate3d(${pos}px,0,0)`;
+      const span = slides[index].w / 2 + gap + 120;
+      slides.forEach((s, i) => {
+        const d = Math.min(1, Math.abs(s.x + pos) / span), side = Math.sign(i - index);
+        s.el.style.opacity = ((1 - d * .65) * (i === index ? 1 : reveal)).toFixed(3);   // the pictures beside are lighter
+        s.el.style.transform = `translate3d(${(1 - reveal) * 80 * side}px,0,0)`;
+        s.el.classList.toggle('is-side', i !== index);
+      });
+      requestAnimationFrame(frame);
+    }
+    [prevBtn, nextBtn, dotsBox].forEach(b => ['pointerdown', 'mousedown', 'touchstart'].forEach(t => b.addEventListener(t, e => e.stopPropagation())));
+    prevBtn.addEventListener('click', () => goTo(index - 1));
+    nextBtn.addEventListener('click', () => goTo(index + 1));
+
+    // drag: the track follows the finger / mouse, and settles on the picture nearest where it was flung
+    let startX = 0, startT = 0, lastX = 0, lastTime = 0, vel = 0, moved = 0, downSlide = -1;
+    stage.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true; startX = lastX = e.clientX; lastTime = performance.now(); startT = target; vel = 0; moved = 0;
+      const el = document.elementsFromPoint(e.clientX, e.clientY).find(n => n.classList && n.classList.contains('slide'));
+      downSlide = el ? slides.findIndex(s => s.el === el) : -1;
+      stage.setPointerCapture(e.pointerId); stage.classList.add('is-grabbing');
+    });
+    stage.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const now = performance.now(), dx = e.clientX - startX;
+      moved = Math.max(moved, Math.abs(dx));
+      let t = startT + dx;
+      if (t > 0) t *= .35;                       // rubber band past the first / last picture
+      if (t < minT()) t = minT() + (t - minT()) * .35;
+      target = t; vel = (e.clientX - lastX) / Math.max(8, now - lastTime); lastX = e.clientX; lastTime = now;
+    });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false; stage.classList.remove('is-grabbing');
+      if (moved < 6) return downSlide >= 0 && downSlide !== index ? goTo(downSlide) : goTo(index);   // a click on a side picture brings it in
+      goTo(nearest(clampT(target + vel * 220)));
+    };
+    stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+    let wheelTimer = 0;
+    addEventListener('wheel', e => {
+      if (titleBox.classList.contains('is-open') && titleBox.contains(e.target)) return;   // reading the opened text
+      e.preventDefault();
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      target = clampT(target - d);
+      clearTimeout(wheelTimer); wheelTimer = setTimeout(() => goTo(nearest(target)), 140);
+    }, { passive: false });
+    addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(index + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(index - 1); }
+    });
+    addEventListener('resize', () => { layout(); pos = target; });
+
+    Promise.all(srcs.map(src => new Promise(res => {
+      const im = new Image();
+      im.onload = () => res({ src, aspect: im.naturalWidth / im.naturalHeight || .8 });
+      im.onerror = () => res({ src, aspect: .8 });
+      im.src = src;
+    }))).then(loaded => {
+      slides = loaded.map((d, i) => {
+        const el = document.createElement('figure'); el.className = 'slide';
+        el.innerHTML = `<img src="${d.src}" alt="${title}, image ${i + 1}">`;
+        track.appendChild(el);
+        return { el, aspect: d.aspect, w: 0, x: 0 };
+      });
+      if (slides.length > 1) slides.forEach((_, k) => {
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Picture ${k + 1}`);
+        b.addEventListener('click', () => goTo(k)); dotsBox.appendChild(b);
+      });
+      if (slides.length < 2) { prevBtn.remove(); nextBtn.remove(); }
+      layout(); pos = target; sync();
+      requestAnimationFrame(frame);
+      chrome();
+      const t0 = performance.now();
+      (function tick(now) { const p = reduceMotion ? 1 : Math.min(1, (now - t0) / 750); reveal = 1 - Math.pow(1 - p, 3); if (p < 1) requestAnimationFrame(tick); })(t0);
+    });
+  }
 })();
