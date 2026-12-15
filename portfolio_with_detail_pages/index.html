@@ -119,11 +119,12 @@ window.__resumeWork = (function () {
   .spin-tag.on { opacity: 1; }
   /* 3D: "Drop & spin" button (the water drop + full turn that used to be on click) */
   .fx-btn { position: fixed; z-index: 7; right: var(--pad); top: calc(50% + 46px); padding: 0; border: 0; background: none;
-    font: 400 0/0 Arial, Helvetica, sans-serif; color: #8c8c8c; cursor: pointer; transition: color .2s ease; }
+    display: flex; align-items: center; gap: 8px; white-space: nowrap;
+    font: 400 13px/1 Arial, Helvetica, sans-serif; color: #8c8c8c; cursor: pointer; transition: color .2s ease; }
   .fx-btn:hover { color: #050505; }
   /* a small line drawing after each label, in the guestbook notebook's hand: what the motion does (a drop spinning, a case
      sliding off, a flame, a lid, linked bones, a watering can); it turns dark while that motion is on */
-  .fx-btn::after { content: ''; display: block; width: 34px; height: 34px;
+  .fx-btn::after { content: ''; display: block; flex: none; width: 26px; height: 26px;
     background: currentColor; -webkit-mask: var(--ico) no-repeat center / contain; mask: var(--ico) no-repeat center / contain;
     transition: transform .3s ease; }
   .fx-btn:hover::after { transform: rotate(-8deg) scale(1.08); }
@@ -143,7 +144,8 @@ window.__resumeWork = (function () {
   .fx-btn.flame-btn { top: calc(50% + 138px); }
   .fx-btn[hidden] { display: none; }
   @media (max-width: 700px) { .fx-btn { top: auto; right: 14px; bottom: calc(18px + 56px + 40px + env(safe-area-inset-bottom)); }
-    .fx-btn::after { width: 30px; height: 30px; }
+    .fx-btn { font-size: 12px; gap: 6px; }
+    .fx-btn::after { width: 24px; height: 24px; }
     .fx-btn.case-btn { top: auto; bottom: calc(18px + 56px + 82px + env(safe-area-inset-bottom)); }
     .fx-btn.flame-btn { top: auto; bottom: calc(18px + 56px + 124px + env(safe-area-inset-bottom)); } }
   /* 3D: finish picker under the menu (same place as the Product kind row) — plain flat squares in the finish's colour, no words.
@@ -604,7 +606,7 @@ const CASE_ONLY = 'Case only', WITH_DEVICE = 'With device';
 // a piece that fits onto something (the ornament dome): it arrives alone, and the button brings its ornament in
 const ON_ORNAMENT = 'On the ornament', DOME_ONLY = 'Dome only';
 const caseBtn = document.createElement('button');
-/* the buttons show only their icon; the label stays as the button's name (hover tooltip, screen readers) */
+/* each button shows its label with its icon after it; the label is also the button's name (hover tooltip, screen readers) */
 const fxLabel = b => { const sync = () => { b.title = b.textContent; b.setAttribute('aria-label', b.textContent); };
   sync(); new MutationObserver(sync).observe(b, { childList: true, characterData: true, subtree: true }); };
 caseBtn.type = 'button'; caseBtn.className = 'fx-btn case-btn'; caseBtn.hidden = true; caseBtn.dataset.ico = 'case'; caseBtn.textContent = CASE_ONLY;
