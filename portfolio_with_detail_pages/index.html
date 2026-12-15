@@ -1754,9 +1754,8 @@ function setSubject(obj) {
   // (no size pop on arrival — works keep the same size while switching)
   tease(obj);
 }
-/* a work with a motion: its button wiggles now and then — "click me" — so you see there is something to play.
-   It starts a moment after the work comes on and stops for good once any of the work's buttons is pressed. */
-const HINT_EVERY = 4200;
+/* a work with a motion: its button gives one little wiggle — "click me" — so you see there is something to play.
+   Just once, a moment after the work comes on (it kept popping up when it repeated); none once a button is pressed. */
 let hintTimer = 0, hintBtn = null;
 function tease(obj) {
   clearTimeout(hintTimer); if (hintBtn) hintBtn.classList.remove('fx-hint'); hintBtn = null;
@@ -1766,8 +1765,8 @@ function tease(obj) {
   hintBtn = btn;
   const wiggle = () => {
     if (subject !== obj || u.played) return;
-    if (introDone) { btn.classList.remove('fx-hint'); void btn.offsetWidth; btn.classList.add('fx-hint'); }
-    hintTimer = setTimeout(wiggle, introDone ? HINT_EVERY : 400);
+    if (introDone) { btn.classList.remove('fx-hint'); void btn.offsetWidth; btn.classList.add('fx-hint'); return; }   // once
+    hintTimer = setTimeout(wiggle, 400);   // the page is still opening: try again shortly
   };
   hintTimer = setTimeout(wiggle, 900);
 }
