@@ -46,7 +46,10 @@
   const css = document.createElement('style');
   css.textContent =
     '.lang-switch{display:inline-flex;gap:4px;align-items:baseline;margin-left:8px}' +
-    '.lang-switch button{font:inherit;color:#8c8c8c;background:none;border:0;padding:0;cursor:pointer}' +
+    // pointer-events: the top bar lets clicks through (only its links take them back), so the buttons must too
+    '.lang-switch button{font:inherit;color:#8c8c8c;background:none;border:0;padding:0;cursor:pointer;pointer-events:auto;touch-action:manipulation}' +
+    // phones: the letters are small, so each one answers a finger-sized area around it (the look is unchanged)
+    '@media (max-width:700px){.lang-switch button{padding:10px 6px;margin:-10px -6px}.lang-switch{gap:8px}}' +
     '.lang-switch button:hover,.lang-switch button.is-active{color:inherit}' +
     '.lang-switch button.is-active{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}' +
     '.lang-sep{color:#bdbdbd}' +
