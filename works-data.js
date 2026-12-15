@@ -63,6 +63,7 @@ window.OTHER_WORKS = {
       desc: 'An AirPods Max case built on the alien’s spine, holding function and form together. The body’s structure is exaggerated so it looks like a creature living on the device — a familiar yet strange form that blurs the line between the body and the object and gives a lifeless thing an organic life. Resin, finished by hand.',
       images: ['01', '02', '03'].map(n => `images/object/alien-airpods-max/${n}.jpg`),
       // 3D: "airpod max 최종버전.obj" (ZBrush, the finished case), 180k triangles, on the AirPods Max
+      turn: 90,   // the 3D view starts on its side: the arch of the band with both cups, instead of straight at one cup
       caseDir: [0, 1, 0],   // the case slips on from below: on "Case only" the headphones lift out upward, the case staying below
       models: ['models/object/alien-case-airpods-max-worn.glb'], size: 1.3 },   // big headphones: shown bigger
     { title: 'Ear Cuff', type: '3D · Ear Cuff', year: '2025',
