@@ -27,8 +27,8 @@ window.OTHER_WORKS = {
       images: ['images/object/reconstructing-fear/01.jpg', 'images/object/reconstructing-fear/02.jpg'] },
     { title: 'Bone Case — Phone', type: '3D · Phone Case', year: '2025',
       render: 'images/object/renders/vase.jpg',   // Archive: the 3D model as it shows on the 3D page
-      desc: 'The organic bone structure seen in the alien, turned into a phone case. The motif is hard bone, but because a phone lives in the hand, the form is finished in soft, organic curves. Sketch (left) and model (right). Phone model in 3D: “iPhone 16 Pro White Titanium” by EV_car2013 (Sketchfab), CC BY 4.0.',
-      images: ['images/object/bone-case-phone/01.jpg', 'images/object/bone-case-phone/02.jpg', 'images/object/bone-case-phone/03.jpg'],   // 03: the vase with the AirPods case (also on the AirPods page)
+      desc: 'The organic bone structure seen in the alien, turned into a phone case. The motif is hard bone, but because a phone lives in the hand, the form is finished in soft, organic curves. Phone model in 3D: “iPhone 16 Pro White Titanium” by EV_car2013 (Sketchfab), CC BY 4.0.',
+      images: ['images/object/bone-case-phone/03-vase.jpg'],   // the vase alone, cut from 03 (the vase with the AirPods case, which stays on the AirPods page); the phone case sketch/model (01, 02) taken off
       // 3D: vase + flower + stamen from "화병 작업 stl" (Metal Living Design, 2025-1), simplified to a 5 MB .glb
       // 2nd slot: "귀여운 16pro" (iPhone 16 Pro bone case, big cute bones), simplified to 160k triangles, with a textured
       // iPhone 16 Pro inside (sketchfab.com/3d-models/iphone-16-pro-white-titanium-d4f1ae79c6344e97855b5bd3893b2b12, CC BY 4.0)
