@@ -19,7 +19,8 @@
   $('projectTitle').textContent = title;
   const desc = document.querySelector('.head .desc');
   if (desc) desc.textContent = (work && work.desc) || '';
-  if (desc && work && window.SiteLang && window.SiteLang.lang === 'ko') wallLabel(desc, work);
+  // (the 3D / Product page sets its text plainly, like the Fashion detail page)
+  if (desc && work && window.SiteLang && window.SiteLang.lang === 'ko' && !document.body.classList.contains('swipe')) wallLabel(desc, work);
   const type = work && work.type ? work.type.split(label + ' · ').join('') : '';   // "3D · Resin" under 3D → "Resin"
   $('projectMeta').textContent = `${pad(n)} / ${pad(total)} — ${[label, type, work && work.year].filter(Boolean).join(', ')}`;
   const next = n % total + 1;
@@ -116,46 +117,44 @@
   gallery.classList.add('rows');
   gallery.classList.toggle('is-empty', images.length < 2);
 
+  /* the 3D / Product detail page, the same as the Fashion detail page (fashion-detail.html): the pictures side by side
+     at FashionData.heroSize, a little below the middle, the ones beside lighter; drag, wheel, arrow keys, the arrows or
+     the dots move along; pulled back past the first picture, it goes back to the list */
   function swipe(srcs) {
-    const stage = $('stage'), track = $('track'), titleBox = $('titleBox'), dotsBox = $('dots');
-    const prevBtn = $('prevBtn'), nextBtn = $('nextBtn'), descMore = $('descMore'), crumb = $('crumb');
+    const stage = $('stage'), track = $('track'), titleBox = document.querySelector('header.title'), dotsBox = $('dots');
+    const prevBtn = $('prevBtn'), nextBtn = $('nextBtn'), descMore = $('descMore'), crumb = $('crumb'), counter = $('counter');
     const KO = window.SiteLang && window.SiteLang.lang === 'ko';
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // "3D / Title": the first word goes back to the list, like the back link
-    if (crumb && back) { crumb.href = back.href; crumb.textContent = label; }
-    const chrome = () => document.querySelectorAll('.chrome').forEach((el, i) => setTimeout(() => el.classList.remove('is-hidden'), i * 90));
-    // phones: long text is cut to 4 lines → "More +"
-    const descEl = document.querySelector('.head .desc');
+    const listUrl = back ? back.href : 'index.html';
+    if (crumb) { crumb.href = listUrl; crumb.textContent = label; }
+    if (back) back.textContent = `← ${label}`;
+    $('projectMeta').textContent = [type, work && work.year].filter(Boolean).join(' — ');
+    // the text runs wide in a few lines (like the first picture of a Fashion project); phones: 4 lines, "More +"
+    titleBox.classList.add('is-wide');
+    const descEl = $('workDesc');
     const syncMore = () => { descMore.hidden = !descEl || descEl.scrollHeight <= descEl.clientHeight + 2; };
-    descMore.addEventListener('click', () => {
+    descMore.textContent = KO ? '더보기 +' : 'More +';
+    descMore.addEventListener('click', e => {
+      e.stopPropagation();
       const open = titleBox.classList.toggle('is-open');
       descMore.textContent = open ? (KO ? '접기 −' : 'Less −') : (KO ? '더보기 +' : 'More +');
     });
-    if (KO) descMore.textContent = '더보기 +';
-    if (!srcs.length) { stage.classList.add('is-empty'); prevBtn.remove(); nextBtn.remove(); chrome(); syncMore(); return; }
+    const showChrome = () => document.querySelectorAll('.chrome').forEach((el, i) => setTimeout(() => el.classList.remove('is-hidden'), i * 100));
+    const pad2 = v => String(v).padStart(2, '0');
+    if (!srcs.length) { stage.classList.add('is-empty'); prevBtn.remove(); nextBtn.remove(); counter.textContent = ''; showChrome(); syncMore(); return; }
 
-    let slides = [], index = 0, pos = 0, target = 0, reveal = 0, gap = 24, dragging = false;
+    let slides = [], index = 0, pos = 0, target = 0, reveal = 0, gap = 24, dragging = false, leaving = false;
     function layout() {
-      const phone = innerWidth <= 700;
-      const was = titleBox.classList.contains('is-open'); titleBox.classList.remove('is-open');
-      const top = titleBox.getBoundingClientRect().bottom + (phone ? 22 : 34);   // below the text
-      if (was) titleBox.classList.add('is-open');
-      const bottom = innerHeight - (phone ? 52 : 70);                              // above the back / next line
-      const room = Math.max(phone ? 200 : 260, bottom - top);
-      const h = Math.min(room, innerHeight * (phone ? .62 : .74)), maxW = innerWidth * (phone ? .84 : .62);
-      gap = Math.max(14, Math.round(h * .06));
+      gap = Math.max(14, Math.round(FashionData.heroHeight() * .06));
       let x = 0;
       slides.forEach((s, i) => {
-        let w = h * s.aspect, sh = h;
-        if (w > maxW) { w = maxW; sh = w / s.aspect; }
-        s.w = w;
-        if (i > 0) x += slides[i - 1].w / 2 + gap + w / 2;
+        const size = FashionData.heroSize(s.aspect);
+        s.w = size.w;
+        if (i > 0) x += slides[i - 1].w / 2 + gap + s.w / 2;
         s.x = x;
-        Object.assign(s.el.style, { width: `${w}px`, height: `${sh}px`, left: `${x - w / 2}px`, top: `${-sh / 2}px` });
+        Object.assign(s.el.style, { width: `${s.w}px`, height: `${size.h}px`, left: `${x - s.w / 2}px`,
+          top: `${-size.h / 2 + (innerWidth <= 700 ? 12 : 34)}px` });   // a little below the middle: room for the text above
       });
-      track.style.top = `${Math.min(top + room / 2, bottom - h / 2)}px`;
-      const arrowsY = `${Math.min(top + room / 2, bottom - h / 2)}px`;
-      prevBtn.style.top = nextBtn.style.top = arrowsY;
       target = -slides[index].x;
       syncMore();
     }
@@ -164,28 +163,51 @@
     function sync() {
       prevBtn.hidden = index <= 0; nextBtn.hidden = index >= slides.length - 1;
       [...dotsBox.children].forEach((d, k) => d.classList.toggle('on', k === index));
+      counter.textContent = `${pad2(index + 1)} / ${pad2(slides.length)}`;
     }
     function goTo(i) { index = Math.max(0, Math.min(slides.length - 1, i)); target = -slides[index].x; sync(); }
     function frame() {
       pos += (target - pos) * (dragging ? .35 : .1);
-      track.style.transform = `translate3d(${pos}px,0,0)`;
+      track.style.transform = `translate3d(${pos}px, 0, 0)`;
       const span = slides[index].w / 2 + gap + 120;
       slides.forEach((s, i) => {
-        const d = Math.min(1, Math.abs(s.x + pos) / span), side = Math.sign(i - index);
-        s.el.style.opacity = ((1 - d * .65) * (i === index ? 1 : reveal)).toFixed(3);   // the pictures beside are lighter
-        s.el.style.transform = `translate3d(${(1 - reveal) * 80 * side}px,0,0)`;
-        s.el.classList.toggle('is-side', i !== index);
+        const d = Math.min(1, Math.abs(s.x + pos) / span), cur = i === index, r = cur ? 1 : reveal;
+        s.el.style.opacity = ((1 - d * .65) * r).toFixed(3);                       // side pictures are lighter
+        s.el.style.transform = `translate3d(${(1 - r) * 80 * (Math.sign(i - index) || 0)}px, 0, 0)`;
+        s.el.classList.toggle('is-side', !cur);
       });
       requestAnimationFrame(frame);
     }
-    [prevBtn, nextBtn, dotsBox].forEach(b => ['pointerdown', 'mousedown', 'touchstart'].forEach(t => b.addEventListener(t, e => e.stopPropagation())));
-    prevBtn.addEventListener('click', () => goTo(index - 1));
-    nextBtn.addEventListener('click', () => goTo(index + 1));
+    prevBtn.addEventListener('click', e => { e.stopPropagation(); goTo(index - 1); });
+    nextBtn.addEventListener('click', e => { e.stopPropagation(); goTo(index + 1); nextBtn.classList.add('quiet'); nextBtn.classList.remove('nudge'); });
+    ['pointerdown', 'mousedown', 'touchstart'].forEach(t => [prevBtn, nextBtn, dotsBox].forEach(b => b.addEventListener(t, e => e.stopPropagation())));
 
-    // drag: the track follows the finger / mouse, and settles on the picture nearest where it was flung
-    let startX = 0, startT = 0, lastX = 0, lastTime = 0, vel = 0, moved = 0, downSlide = -1;
+    // pulled past the first picture: "← Back to 3D" slides in at the left edge; let go far enough and the page goes back
+    const PULL_BACK = 150;
+    const pullTag = document.createElement('div');
+    pullTag.className = 'pull-back';
+    pullTag.innerHTML = `<span class="pull-arrow">←</span> Back to ${label}`;
+    document.body.appendChild(pullTag);
+    const showPull = px => {
+      const k = Math.max(0, Math.min(1, px / PULL_BACK));
+      pullTag.style.opacity = k ? (.25 + k * .75).toFixed(3) : '0';
+      pullTag.style.transform = `translate(${(-24 + k * 24).toFixed(1)}px, -50%)`;
+      pullTag.classList.toggle('ready', k >= 1);
+    };
+    function leave() {
+      if (leaving) return;
+      if (reduceMotion) { location.href = listUrl; return; }
+      leaving = true; target = -slides[index].x;
+      document.body.classList.add('is-leaving');
+      const t0 = performance.now();
+      (function tick(now) { const p = Math.min(1, (now - t0) / 400); reveal = 1 - p; if (p < 1) requestAnimationFrame(tick); })(t0);
+      setTimeout(() => { location.href = listUrl; }, 450);
+    }
+    addEventListener('pageshow', e => { if (e.persisted && leaving) { leaving = false; reveal = 1; document.body.classList.remove('is-leaving'); } });
+
+    let startX = 0, startT = 0, lastX = 0, lastTime = 0, vel = 0, moved = 0, downSlide = -1, pull = 0;
     stage.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (leaving || (e.pointerType === 'mouse' && e.button !== 0)) return;
       dragging = true; startX = lastX = e.clientX; lastTime = performance.now(); startT = target; vel = 0; moved = 0;
       const el = document.elementsFromPoint(e.clientX, e.clientY).find(n => n.classList && n.classList.contains('slide'));
       downSlide = el ? slides.findIndex(s => s.el === el) : -1;
@@ -196,28 +218,40 @@
       const now = performance.now(), dx = e.clientX - startX;
       moved = Math.max(moved, Math.abs(dx));
       let t = startT + dx;
-      if (t > 0) t *= .35;                       // rubber band past the first / last picture
+      pull = Math.max(0, t); showPull(pull);
+      if (t > 0) t *= .35;                                   // rubber band past the first / last picture
       if (t < minT()) t = minT() + (t - minT()) * .35;
       target = t; vel = (e.clientX - lastX) / Math.max(8, now - lastTime); lastX = e.clientX; lastTime = now;
     });
     const end = () => {
       if (!dragging) return;
       dragging = false; stage.classList.remove('is-grabbing');
+      const pulled = pull >= PULL_BACK; pull = 0; showPull(0);
+      if (pulled) return leave();
       if (moved < 6) return downSlide >= 0 && downSlide !== index ? goTo(downSlide) : goTo(index);   // a click on a side picture brings it in
       goTo(nearest(clampT(target + vel * 220)));
     };
     stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
-    let wheelTimer = 0;
+
+    let wheelTimer = 0, wheelPull = 0, wheelPullTimer = 0;
     addEventListener('wheel', e => {
       if (titleBox.classList.contains('is-open') && titleBox.contains(e.target)) return;   // reading the opened text
       e.preventDefault();
+      if (leaving) return;
       const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (d < 0 && index === 0 && target >= -1) {            // wheeling back on the first picture builds up the same pull
+        wheelPull += -d * .6; showPull(wheelPull); clearTimeout(wheelPullTimer);
+        if (wheelPull >= PULL_BACK * 1.6) { wheelPull = 0; showPull(0); return leave(); }
+        wheelPullTimer = setTimeout(() => { wheelPull = 0; showPull(0); }, 420);
+      } else if (wheelPull) { wheelPull = 0; showPull(0); }
       target = clampT(target - d);
       clearTimeout(wheelTimer); wheelTimer = setTimeout(() => goTo(nearest(target)), 140);
     }, { passive: false });
     addEventListener('keydown', e => {
+      if (leaving) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); goTo(index + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(index - 1); }
+      if (e.key === 'Escape') leave();
     });
     addEventListener('resize', () => { layout(); pos = target; });
 
@@ -235,12 +269,13 @@
       });
       if (slides.length > 1) slides.forEach((_, k) => {
         const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Picture ${k + 1}`);
-        b.addEventListener('click', () => goTo(k)); dotsBox.appendChild(b);
+        b.addEventListener('click', e => { e.stopPropagation(); goTo(k); }); dotsBox.appendChild(b);
       });
       if (slides.length < 2) { prevBtn.remove(); nextBtn.remove(); }
       layout(); pos = target; sync();
+      setTimeout(() => { if (index < slides.length - 1) nextBtn.classList.add('nudge'); }, 1400);   // "there's more this way"
       requestAnimationFrame(frame);
-      chrome();
+      showChrome();
       const t0 = performance.now();
       (function tick(now) { const p = reduceMotion ? 1 : Math.min(1, (now - t0) / 750); reveal = 1 - Math.pow(1 - p, 3); if (p < 1) requestAnimationFrame(tick); })(t0);
     });
