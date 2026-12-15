@@ -144,13 +144,13 @@ window.__resumeWork = (function () {
   .fx-btn.flame-btn { top: calc(50% + 138px); }
   .fx-btn[hidden] { display: none; }
   .m-dock, .fx-row { display: contents; }   /* on a computer the buttons stay fixed at the right edge */
-  /* phones: the buttons in one centred row, just above the work's name */
+  /* phones: the buttons in one column at the right edge, centred top to bottom */
   @media (max-width: 700px) {
     .m-dock { display: flex; flex-direction: column; align-items: center; gap: 12px; position: fixed; left: 14px; right: 14px;
       bottom: calc(18px + 56px + 22px + env(safe-area-inset-bottom)); z-index: 7; pointer-events: none; }
-    .fx-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; pointer-events: auto; }
+    .fx-row { display: flex; flex-direction: column; align-items: center; gap: 16px; position: fixed; right: 14px; top: 50%; transform: translateY(-50%); pointer-events: auto; }
     .fx-btn, .fx-btn.case-btn, .fx-btn.flame-btn { position: static; }
-    .fx-btn.fx-hint { transform-origin: 50% 50%; }
+    .fx-btn.fx-hint { transform-origin: 100% 50%; }
     .fx-btn::after { width: 28px; height: 28px; } }
   /* 3D: finish picker under the menu (same place as the Product kind row) — plain flat squares in the finish's colour, no words.
      The chosen one is "lit": full strength with a soft glow; the others are dimmed. No size change. */
@@ -598,8 +598,8 @@ function playEffect() {
   }
   setTimeout(() => { if (spinT < 0) { spinT = 0; spinDir = 1; } }, 260);
 }
-// the motion buttons live in one row: on a computer each sits on its own at the right edge, on a phone the row sits
-// centred just above the work's name, over the strip
+// the motion buttons live in one box: on a computer each sits on its own at the right edge, on a phone they stand in one
+// column at the right edge, centred top to bottom
 const fxRow = document.getElementById('fxRow');
 {
   const b = document.createElement('button');
